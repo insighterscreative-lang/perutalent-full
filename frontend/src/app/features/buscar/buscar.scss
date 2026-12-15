@@ -1,0 +1,80 @@
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ancho {
+  grid-column: 1 / -1;
+}
+
+.tarjeta {
+  gap: 10px;
+  padding: 20px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: #08A35F;
+    transform: translateY(-1px);
+  }
+}
+
+.fila,
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fila {
+  justify-content: space-between;
+}
+
+.nombre {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titulo {
+  font-size: 16px;
+  color: var(--pt-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pago {
+  flex: 0 0 auto;
+  font-weight: 800;
+  color: #08A35F;
+}
+
+.nota {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--pt-ink);
+}
+
+.texto {
+  margin: 0;
+  color: var(--pt-ink2);
+  font-size: 14px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .rejilla {
+    grid-template-columns: 1fr;
+  }
+}

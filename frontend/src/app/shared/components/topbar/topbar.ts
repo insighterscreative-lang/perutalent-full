@@ -142,7 +142,7 @@ export class TopbarComponent implements OnInit {
 
   buscar(): void {
     const q = this.busqueda.trim();
-    this.router.navigate(['/ofertas'], { queryParams: q ? { q } : {} });
+    this.router.navigate(['/buscar'], { queryParams: q ? { q } : {} });
   }
 
   toggleMenu(): void {

@@ -38,6 +38,7 @@ import { ReportarProblemaComponent } from './features/soporte/reportar-problema/
 import { TrabajosComponent } from './features/trabajos/trabajos';
 import { CalificacionesComponent } from './features/calificaciones/calificaciones';
 import { PagosComponent } from './features/pagos/pagos';
+import { BuscarComponent } from './features/buscar/buscar';
 
 export const routes: Routes = [
 
@@ -260,6 +261,11 @@ export const routes: Routes = [
     path: 'pagos',
     component: PagosComponent,
     canActivate: [AuthGuard]
+  },
+
+  {
+    path: 'buscar',
+    component: BuscarComponent
   },
 
   {

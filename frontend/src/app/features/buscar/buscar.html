@@ -1,0 +1,50 @@
+<app-topbar></app-topbar>
+
+<main class="pt-pagina">
+  <div class="pt-contenido">
+    <div class="pt-fila-tabs">
+      <h1 class="pt-h1">{{ q() ? 'Resultados para “' + q() + '”' : 'Explorar' }}</h1>
+      <div class="pt-tabs" role="tablist">
+        <button type="button" role="tab" class="pt-tab" *ngFor="let t of pestanas()" [class.activa]="pestana() === t.id" (click)="pestana.set(t.id)">
+          {{ t.nombre }} <span class="pt-tab-n">{{ t.n }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-vacio" *ngIf="cargando()">Buscando...</div>
+
+    <ng-container *ngIf="!cargando()">
+      <section class="rejilla" *ngIf="pestana() === 'ofertas'">
+        <button type="button" class="pt-tarjeta pt-clic tarjeta" *ngFor="let o of ofertas()" (click)="abrirOferta(o)">
+          <div class="fila">
+            <strong class="titulo">{{ o.titulo }}</strong>
+            <span class="pago">{{ monto(o.montoTotal) }}</span>
+          </div>
+          <span class="pt-muted">{{ o.empleador }} · {{ o.distrito }}<ng-container *ngIf="o.modalidad"> · {{ o.modalidad }}</ng-container></span>
+          <p class="texto">{{ o.descripcion }}</p>
+        </button>
+        <div class="pt-vacio ancho" *ngIf="!ofertas().length">No hay ofertas con esa búsqueda.</div>
+      </section>
+
+      <section class="rejilla" *ngIf="pestana() !== 'ofertas'">
+        <button type="button" class="pt-tarjeta pt-clic tarjeta" *ngFor="let p of (pestana() === 'freelancers' ? freelancers() : empresas())" (click)="abrirPerfil(p)">
+          <div class="cabeza">
+            <pt-avatar [persona]="persona(p)" [tam]="52" [radio]="p.tipo === 'EMPLEADO' ? 26 : 14"></pt-avatar>
+            <div class="nombre">
+              <strong class="titulo">{{ p.nombre }}</strong>
+              <span class="pt-muted" *ngIf="p.subtitulo">{{ p.subtitulo }}</span>
+            </div>
+            <span class="nota" *ngIf="p.calificaciones"><pt-estrellas [valor]="p.promedio || 0"></pt-estrellas> {{ p.promedio }}</span>
+          </div>
+          <p class="texto" *ngIf="p.descripcion">{{ p.descripcion }}</p>
+          <div class="pt-chips" *ngIf="p.categorias.length">
+            <span class="pt-chip" *ngFor="let c of p.categorias.slice(0, 3)">{{ c }}</span>
+          </div>
+        </button>
+        <div class="pt-vacio ancho" *ngIf="!(pestana() === 'freelancers' ? freelancers() : empresas()).length">
+          {{ pestana() === 'freelancers' ? 'No hay freelancers con esa búsqueda.' : 'No hay empresas con esa búsqueda.' }}
+        </div>
+      </section>
+    </ng-container>
+  </div>
+</main>

@@ -57,6 +57,7 @@ public class SecurityConfig {
                 ).permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/catalogos/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/buscar/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/filtros/ofertas").permitAll()
                 .requestMatchers(HttpMethod.GET, "/filtros/ofertas/**").permitAll()
 
