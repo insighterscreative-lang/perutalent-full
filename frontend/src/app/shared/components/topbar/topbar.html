@@ -1,63 +1,92 @@
 <header class="topbar">
+  <div class="topbar-inner">
 
-  <div class="topbar-left">
-    <app-logo size="sm"></app-logo>
-  </div>
+    <a class="marca" [routerLink]="inicio" aria-label="TalentPerú, ir al inicio">
+      <span class="marca-logo">TP</span>
+    </a>
 
-  <div class="topbar-right">
+    <form *ngIf="esEmpleado" class="buscador" role="search" (ngSubmit)="buscar()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M21 21l-4.3-4.3"></path>
+      </svg>
+      <input
+        type="search"
+        name="busqueda"
+        placeholder="Buscar ofertas"
+        aria-label="Buscar ofertas"
+        [(ngModel)]="busqueda">
+    </form>
 
-    <div class="user-menu">
+    <nav *ngIf="autenticado; else invitado" class="navegacion" aria-label="Navegación principal">
 
-      <button
-        type="button"
-        class="user-button"
-        (click)="toggleMenu()">
-
-        <span class="user-icon">
-          👤
+      <a
+        *ngFor="let item of menu"
+        class="nav-item"
+        [routerLink]="item.ruta"
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="item.opciones || coincideExacta"
+        [attr.aria-label]="item.nombre">
+        <span class="nav-icono">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="item.icono"></path>
+          </svg>
+          <span class="contador" *ngIf="item.nombre === 'Trabajos' && trabajoService.noLeidos() > 0">{{ trabajoService.noLeidos() }}</span>
         </span>
+        <span class="nav-texto">{{ item.nombre }}</span>
+      </a>
 
-        <span class="chevron">
-          ▾
-        </span>
-
-      </button>
-
-      <div class="dropdown" *ngIf="menuAbierto">
-
-        <button
-          *ngIf="esEmpleado"
-          type="button"
-          class="dropdown-item"
-          (click)="irMisPostulaciones()">
-          Mis postulaciones
-        </button>
-
+      <div class="yo">
         <button
           type="button"
-          class="dropdown-item"
-          (click)="irEditarCuenta()">
-          Editar cuenta
+          class="nav-item yo-boton"
+          [attr.aria-expanded]="menuAbierto"
+          (click)="toggleMenu()">
+          <span class="yo-avatar">{{ iniciales }}</span>
+          <span class="nav-texto">Yo ▾</span>
         </button>
 
-        <button
-          type="button"
-          class="dropdown-item"
-          (click)="irSuscripciones()">
-          Suscripciones
-        </button>
+        <div class="dropdown" *ngIf="menuAbierto">
+          <button type="button" class="dropdown-item" (click)="irEditarCuenta()">
+            Editar cuenta
+          </button>
 
-        <button
-          type="button"
-          class="dropdown-item danger"
-          (click)="cerrarSesion()">
-          Cerrar sesión
-        </button>
+          <button type="button" class="dropdown-item" (click)="ir('/pagos')">
+            {{ esEmpleado ? 'Billetera' : 'Pagos' }}
+          </button>
 
+          <button type="button" class="dropdown-item" (click)="ir('/suscripciones')">
+            Suscripción
+          </button>
+
+          <button
+            type="button"
+            class="dropdown-item tema-item"
+            role="switch"
+            [attr.aria-checked]="temaService.esOscuro"
+            (click)="temaService.alternar()">
+            <span>Modo oscuro</span>
+            <span class="switch" [class.activo]="temaService.esOscuro">
+              <span class="switch-bola"></span>
+            </span>
+          </button>
+
+          <button type="button" class="dropdown-item danger" (click)="cerrarSesion()">
+            Cerrar sesión
+          </button>
+
+          <div class="credito">Powered by Insighters</div>
+        </div>
       </div>
 
-    </div>
+    </nav>
+
+    <ng-template #invitado>
+      <nav class="navegacion" aria-label="Acceso">
+        <a class="acceso" routerLink="/login">Iniciar sesión</a>
+        <a class="acceso principal" routerLink="/register">Crear cuenta</a>
+      </nav>
+    </ng-template>
 
   </div>
-
 </header>

@@ -12,6 +12,8 @@ import {
 } from '../../../core/services/postulacion';
 
 import { TopbarComponent } from '../../../shared/components/topbar/topbar';
+import { TrabajoService } from 'src/app/core/services/trabajo.service';
+import { OfertaService } from 'src/app/core/services/oferta.service';
 
 @Component({
   selector: 'app-postulantes-oferta',
@@ -56,11 +58,24 @@ export class PostulantesOfertaComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private postulacionService: PostulacionService,
+    private trabajoService: TrabajoService,
+    private ofertaService: OfertaService,
     private cdr: ChangeDetectorRef
   ) {}
 
+  categoriaOferta = '';
+
   ngOnInit(): void {
     this.idOferta = Number(this.route.snapshot.paramMap.get('id'));
+    if (this.idOferta) {
+      this.ofertaService.getOfertaById(this.idOferta).subscribe({
+        next: (o) => {
+          const datos = o as unknown as { categoria?: string; data?: { categoria?: string } };
+          this.categoriaOferta = datos?.categoria || datos?.data?.categoria || '';
+        },
+        error: () => {}
+      });
+    }
 
     if (!this.idOferta) {
       this.mensajeError = 'No se encontró la oferta laboral.';
@@ -175,6 +190,48 @@ export class PostulantesOfertaComponent implements OnInit {
     this.cambiarEstadoPostulacion(postulante, 'RECHAZADA');
   }
 
+  formatearFecha(fecha: string | null | undefined): string {
+    if (!fecha) {
+      return '';
+    }
+
+    const partes = fecha.substring(0, 10).split('-');
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
+  }
+
+  contratar(postulante: PostulacionResponseDTO): void {
+    const nombre = `${postulante.nombreEmpleado} ${postulante.apellidoEmpleado}`.trim();
+    if (!confirm(`¿Contratar a ${nombre} para esta oferta? La oferta se cerrará para nuevas postulaciones.`)) return;
+    this.accionandoId = postulante.idPostulacion;
+    this.trabajoService.contratar(postulante.idPostulacion).subscribe({
+      next: () => {
+        this.accionandoId = null;
+        this.router.navigate(['/trabajos', postulante.idPostulacion]);
+      },
+      error: (err) => {
+        this.accionandoId = null;
+        this.mensajeError = err?.error?.message || 'No se pudo registrar la contratación.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  abrirTrabajo(postulante: PostulacionResponseDTO, tab: string): void {
+    this.router.navigate(['/trabajos', postulante.idPostulacion], { queryParams: { tab } });
+  }
+
+  claseEstado(estado: string): string {
+    if (estado === 'ACEPTADA' || estado === 'CONTRATADA') {
+      return 'ok';
+    }
+
+    if (estado === 'RECHAZADA') {
+      return 'no';
+    }
+
+    return 'espera';
+  }
+
   esPremium(postulante: PostulacionResponseDTO): boolean {
     return Boolean(postulante.empleadoPremium) ||
       postulante.planEmpleado?.toUpperCase() === 'PREMIUM';
@@ -194,6 +251,8 @@ export class PostulantesOfertaComponent implements OnInit {
         return 'Pendiente de revisión';
       case 'ACEPTADA':
         return 'Preseleccionado';
+      case 'CONTRATADA':
+        return 'Contratado';
       case 'RECHAZADA':
         return 'No seleccionado';
       default:
@@ -264,10 +323,10 @@ export class PostulantesOfertaComponent implements OnInit {
   }
 
   verPerfilEmpleado(postulante: PostulacionResponseDTO): void {
-    this.router.navigate([
-      '/empleado/perfil-publico',
-      postulante.idEmpleado
-    ]);
+    this.router.navigate(
+      ['/empleado/perfil-publico', postulante.idEmpleado],
+      this.categoriaOferta ? { queryParams: { categoria: this.categoriaOferta } } : {}
+    );
   }
 
   private construirFiltros(): FiltrosPostulantesRequest {

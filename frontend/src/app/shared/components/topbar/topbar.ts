@@ -1,28 +1,112 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth';
-import { LogoComponent } from '../logo/logo';
+import { CLAVE_TEMA, TemaService } from '../../../core/services/tema.service';
+import { TrabajoService } from '../../../core/services/trabajo.service';
+
+interface ItemMenu {
+  nombre: string;
+  ruta: string;
+  icono: string;
+  opciones?: IsActiveMatchOptions;
+}
+
+// Ofertas queda marcada también en /ofertas/para-ti y con una búsqueda (?q=).
+const COINCIDE_SUBRUTAS: IsActiveMatchOptions = { paths: 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
+const COINCIDE_EXACTA: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
+
+const ICONOS = {
+  perfil: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  ofertas: 'M3 7h18v13H3zM8 7V4h8v3',
+  postulaciones: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',
+  suscripcion: 'M2 7h20v12H2zM2 11h20',
+  publicar: 'M12 5v14M5 12h14',
+  trabajos: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4',
+  calificaciones: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z'
+};
 
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [CommonModule, LogoComponent],
+  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss'
 })
-export class TopbarComponent {
+export class TopbarComponent implements OnInit {
 
   menuAbierto = false;
+  busqueda = '';
+
+  readonly coincideExacta = COINCIDE_EXACTA;
+  private menuCache?: { empleado: boolean; items: ItemMenu[] };
 
   constructor(
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    public temaService: TemaService,
+    public trabajoService: TrabajoService
   ) {}
+
+  ngOnInit(): void {
+    if (this.autenticado) {
+      this.trabajoService.actualizarNoLeidos();
+    }
+  }
+
+  get autenticado(): boolean {
+    return this.authService.estaAutenticado();
+  }
 
   get esEmpleado(): boolean {
     return this.authService.tieneRol('ROLE_EMPLEADO');
+  }
+
+  get inicio(): string {
+    if (!this.autenticado) return '/login';
+    return this.esEmpleado ? '/empleado/perfil' : '/empleador/perfil';
+  }
+
+  get iniciales(): string {
+    const email = localStorage.getItem('email') || '';
+    return (email.slice(0, 2) || 'TP').toUpperCase();
+  }
+
+  get menu(): ItemMenu[] {
+    const empleado = this.esEmpleado;
+
+    if (!this.menuCache || this.menuCache.empleado !== empleado) {
+      this.menuCache = { empleado, items: this.construirMenu(empleado) };
+    }
+
+    return this.menuCache.items;
+  }
+
+  private construirMenu(empleado: boolean): ItemMenu[] {
+    if (empleado) {
+      return [
+        { nombre: 'Mi perfil', ruta: '/empleado/perfil', icono: ICONOS.perfil },
+        { nombre: 'Ofertas', ruta: '/ofertas', icono: ICONOS.ofertas, opciones: COINCIDE_SUBRUTAS },
+        { nombre: 'Postulaciones', ruta: '/empleado/mis-postulaciones', icono: ICONOS.postulaciones },
+        { nombre: 'Trabajos', ruta: '/trabajos', icono: ICONOS.trabajos, opciones: COINCIDE_SUBRUTAS },
+        { nombre: 'Calificaciones', ruta: '/calificaciones', icono: ICONOS.calificaciones }
+      ];
+    }
+
+    return [
+      { nombre: 'Mi perfil', ruta: '/empleador/perfil', icono: ICONOS.perfil },
+      { nombre: 'Mis ofertas', ruta: '/empleador/mis-ofertas', icono: ICONOS.ofertas },
+      { nombre: 'Publicar', ruta: '/empleador/ofertas/crear', icono: ICONOS.publicar },
+      { nombre: 'Trabajos', ruta: '/trabajos', icono: ICONOS.trabajos, opciones: COINCIDE_SUBRUTAS },
+      { nombre: 'Calificaciones', ruta: '/calificaciones', icono: ICONOS.calificaciones }
+    ];
+  }
+
+  buscar(): void {
+    const q = this.busqueda.trim();
+    this.router.navigate(['/ofertas'], { queryParams: q ? { q } : {} });
   }
 
   toggleMenu(): void {
@@ -30,25 +114,21 @@ export class TopbarComponent {
   }
 
   irEditarCuenta(): void {
-    this.menuAbierto = false;
-
-    // Esta ruta la podemos crear luego.
-    // Por ahora puedes mandarlo a ofertas o dejarla preparada.
-    this.router.navigate(['/cuenta/editar']);
+    this.ir('/cuenta/editar');
   }
 
-  irSuscripciones(): void {
+  ir(ruta: string): void {
     this.menuAbierto = false;
-    this.router.navigate(['/suscripciones']);
+    this.router.navigate([ruta]);
   }
 
-  irMisPostulaciones(): void {
-    this.menuAbierto = false;
-    this.router.navigate(['/empleado/mis-postulaciones']);
-  }
-    
   cerrarSesion(): void {
+    // El tema es una preferencia del navegador: se conserva al cerrar sesión.
+    const tema = localStorage.getItem(CLAVE_TEMA);
     localStorage.clear();
+    if (tema) {
+      localStorage.setItem(CLAVE_TEMA, tema);
+    }
     this.menuAbierto = false;
     this.router.navigate(['/login']);
   }
@@ -57,7 +137,7 @@ export class TopbarComponent {
   cerrarMenuSiClickFuera(event: MouseEvent): void {
     const target = event.target as HTMLElement;
 
-    if (!target.closest('.user-menu')) {
+    if (!target.closest('.yo')) {
       this.menuAbierto = false;
     }
   }

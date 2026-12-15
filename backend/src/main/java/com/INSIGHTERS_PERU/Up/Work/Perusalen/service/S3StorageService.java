@@ -1,5 +1,6 @@
 package com.INSIGHTERS_PERU.Up.Work.Perusalen.service;
 
+import com.INSIGHTERS_PERU.Up.Work.Perusalen.exception.BadRequestException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,7 +24,17 @@ import java.util.UUID;
 @Service
 public class S3StorageService {
 
+    private static final java.util.Set<String> EXTENSIONES_GENERALES = java.util.Set.of(
+            ".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif",
+            ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+            ".txt", ".csv", ".zip", ".mp4", ".mov", ".psd", ".ai", ".svg"
+    );
+
     private final S3Client s3Client;
+    private final PdfCompressionService pdfCompressionService;
+
+    /** Peso máximo que se acepta al subir; luego se comprime hasta 5 MB. */
+    private static final long MAX_CV_SUBIDA_BYTES = 20L * 1024 * 1024;
 
     @Value("${aws.s3.bucket}")
     private String bucketName;
@@ -31,8 +42,9 @@ public class S3StorageService {
     @Value("${aws.s3.prefix:cvs}")
     private String prefix;
 
-    public S3StorageService(S3Client s3Client) {
+    public S3StorageService(S3Client s3Client, PdfCompressionService pdfCompressionService) {
         this.s3Client = s3Client;
+        this.pdfCompressionService = pdfCompressionService;
     }
 
     public String subirCvPostulacion(MultipartFile archivo, Long idUsuario, Long idOferta) {
@@ -154,6 +166,46 @@ public class S3StorageService {
         );
     }
 
+    public String subirArchivoGeneral(MultipartFile archivo, Long idUsuario, String carpeta) {
+        if (archivo == null || archivo.isEmpty()) {
+            throw new BadRequestException("Selecciona un archivo.");
+        }
+
+        if (archivo.getSize() > 20L * 1024 * 1024) {
+            throw new BadRequestException("El archivo puede pesar hasta 20 MB.");
+        }
+
+        String nombreOriginal = limpiarNombreArchivo(archivo.getOriginalFilename());
+        String extension = nombreOriginal != null && nombreOriginal.contains(".")
+                ? nombreOriginal.substring(nombreOriginal.lastIndexOf(".")).toLowerCase()
+                : "";
+
+        if (!EXTENSIONES_GENERALES.contains(extension)) {
+            throw new BadRequestException("Formato no permitido. Usa PDF, imágenes, documentos de Office, ZIP o video MP4.");
+        }
+
+        String fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        String key = "archivos/" + carpeta + "/usuario-" + idUsuario + "/" + fecha + "-" + UUID.randomUUID() + extension;
+
+        try {
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(key)
+                    .contentType(archivo.getContentType() != null ? archivo.getContentType() : "application/octet-stream")
+                    .contentLength(archivo.getSize())
+                    .metadata(Map.of("id-usuario", String.valueOf(idUsuario), "tipo", carpeta))
+                    .build();
+
+            s3Client.putObject(putObjectRequest, RequestBody.fromInputStream(archivo.getInputStream(), archivo.getSize()));
+
+            return key;
+        } catch (IOException e) {
+            throw new RuntimeException("No se pudo leer el archivo.");
+        } catch (Exception e) {
+            throw new RuntimeException("No se pudo subir el archivo: " + e.getMessage());
+        }
+    }
+
     private String subirImagenPerfil(
             MultipartFile archivo,
             Long idUsuario,
@@ -207,24 +259,27 @@ public class S3StorageService {
             Map<String, String> metadata,
             String mensajeError
     ) {
+        byte[] contenido;
+
+        try {
+            contenido = pdfCompressionService.ajustarCvAlLimite(archivo.getBytes());
+        } catch (IOException e) {
+            throw new RuntimeException("No se pudo leer el archivo CV para subirlo a S3.");
+        }
+
         try {
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                     .bucket(bucketName)
                     .key(key)
-                    .contentType(archivo.getContentType() != null ? archivo.getContentType() : "application/pdf")
-                    .contentLength(archivo.getSize())
+                    .contentType("application/pdf")
+                    .contentLength((long) contenido.length)
                     .metadata(metadata)
                     .build();
 
-            s3Client.putObject(
-                    putObjectRequest,
-                    RequestBody.fromInputStream(archivo.getInputStream(), archivo.getSize())
-            );
+            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(contenido));
 
             return key;
 
-        } catch (IOException e) {
-            throw new RuntimeException("No se pudo leer el archivo CV para subirlo a S3.");
         } catch (Exception e) {
             throw new RuntimeException(mensajeError + e.getMessage());
         }
@@ -329,10 +384,8 @@ public class S3StorageService {
             throw new RuntimeException("El CV debe estar en formato PDF.");
         }
 
-        long maxSizeBytes = 5 * 1024 * 1024;
-
-        if (archivo.getSize() > maxSizeBytes) {
-            throw new RuntimeException("El CV no debe superar los 5 MB.");
+        if (archivo.getSize() > MAX_CV_SUBIDA_BYTES) {
+            throw new RuntimeException("El CV no debe superar los 20 MB.");
         }
     }
 

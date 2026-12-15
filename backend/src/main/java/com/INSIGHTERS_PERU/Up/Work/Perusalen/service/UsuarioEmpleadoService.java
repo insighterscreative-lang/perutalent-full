@@ -1,5 +1,7 @@
 package com.INSIGHTERS_PERU.Up.Work.Perusalen.service;
 
+import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.TrabajoPerfilDTO;
+
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
@@ -71,6 +73,7 @@ public class UsuarioEmpleadoService {
     private final OfertaLaboralRepository ofertaLaboralRepository;
 
     private final S3StorageService s3StorageService;
+    private final TrabajoService trabajoService;
 
     @Transactional
     public void crearPerfil(UsuarioEmpleadoRequestDTO dto, Long idUsuario, MultipartFile cv, MultipartFile fotoPerfil) {
@@ -383,32 +386,26 @@ public class UsuarioEmpleadoService {
 
     private void llenarTrabajos(UsuarioEmpleadoResponseDTO response, UsuarioEmpleado empleado) {
 
-        List<OfertaLaboral> trabajosActivos =
-                ofertaLaboralRepository.findByEmpleadoSeleccionadoIdAndEstadoOferta(
-                        empleado.getId(),
-                        "ABIERTA"
-                );
+        List<com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Trabajo> trabajos =
+                trabajoService.trabajosDeEmpleado(empleado.getId());
 
-        List<OfertaLaboral> trabajosFinalizados =
-                ofertaLaboralRepository.findByEmpleadoSeleccionadoIdAndEstadoOferta(
-                        empleado.getId(),
-                        "FINALIZADA"
-                );
+        List<TrabajoPerfilDTO> activos = new java.util.ArrayList<>();
+        List<TrabajoPerfilDTO> finalizados = new java.util.ArrayList<>();
 
-        response.setTrabajosActivos(trabajosActivos.size());
-        response.setTrabajosFinalizados(trabajosFinalizados.size());
+        for (var trabajo : trabajos) {
+            TrabajoPerfilDTO dto = usuarioEmpleadoMapper.toTrabajoPerfilDTO(trabajo.getOferta());
+            trabajoService.completarPerfil(dto, trabajo, true);
+            if (TrabajoService.FINALIZADO.equals(trabajo.getEstado())) {
+                finalizados.add(dto);
+            } else {
+                activos.add(dto);
+            }
+        }
 
-        response.setTrabajosActivosDetalle(
-                trabajosActivos.stream()
-                        .map(usuarioEmpleadoMapper::toTrabajoPerfilDTO)
-                        .toList()
-        );
-
-        response.setTrabajosFinalizadosDetalle(
-                trabajosFinalizados.stream()
-                        .map(usuarioEmpleadoMapper::toTrabajoPerfilDTO)
-                        .toList()
-        );
+        response.setTrabajosActivos(activos.size());
+        response.setTrabajosFinalizados(finalizados.size());
+        response.setTrabajosActivosDetalle(activos);
+        response.setTrabajosFinalizadosDetalle(finalizados);
     }
 
     private void guardarHabilidades(UsuarioEmpleado empleado, List<Long> habilidadesId) {

@@ -1,310 +1,92 @@
-.legal-page {
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(34, 197, 94, 0.12), transparent 32rem),
-    radial-gradient(circle at top right, rgba(59, 130, 246, 0.13), transparent 34rem),
-    #f4f8fb;
-  padding: 3rem 5vw 1rem;
-}
+@use '../../../shared/styles/formulario';
 
-.legal-hero {
-  max-width: 1040px;
-  margin: 0 auto 2rem;
-
-  h1 {
-    margin: 0.8rem 0 1rem;
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    color: #102033;
-    font-weight: 900;
-    letter-spacing: -0.04em;
-  }
-
-  p {
-    max-width: 860px;
-    margin: 0;
-    color: #526173;
-    font-size: 1.08rem;
-    line-height: 1.8;
-    font-weight: 600;
-  }
-}
-
-.legal-badge {
-  display: inline-flex;
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  background: #dff8eb;
-  color: #137847;
-  font-weight: 900;
-  font-size: 0.9rem;
-}
-
-.legal-card {
-  max-width: 1040px;
-  margin: 0 auto;
-  background: #ffffff;
-  border-radius: 28px;
-  padding: clamp(1.4rem, 4vw, 3rem);
-  box-shadow: 0 18px 50px rgba(15, 47, 79, 0.08);
-  border: 1px solid rgba(15, 47, 79, 0.08);
-
-  h2 {
-    color: #0f2f4f;
-    margin: 0 0 0.7rem;
-    font-size: 1.25rem;
-    font-weight: 900;
-  }
-
-  p {
-    color: #526173;
-    line-height: 1.8;
-    font-weight: 600;
-    margin: 0 0 1rem;
-  }
-}
-
-.claim-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.claim-code {
-  flex-shrink: 0;
-  display: inline-flex;
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px;
-  background: #eef6ff;
-  color: #1d4ed8;
-  font-size: 0.88rem;
-  font-weight: 900;
-}
-
-.claims-form {
-  margin-top: 1.8rem;
+.formulario {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-
-  h3 {
-    margin: 1rem 0 0;
-    color: #0f2f4f;
-    font-size: 1.05rem;
-    font-weight: 900;
-  }
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    color: #0f2f4f;
-    font-weight: 900;
-  }
-
-  input,
-  select,
-  textarea {
-    width: 100%;
-    border: 1px solid rgba(15, 47, 79, 0.16);
-    border-radius: 16px;
-    padding: 0.9rem 1rem;
-    font-size: 1rem;
-    color: #102033;
-    background: #f9fbfd;
-    outline: none;
-    font-family: inherit;
-
-    &:focus {
-      border-color: #22c55e;
-      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
-      background: #ffffff;
-    }
-  }
-
-  textarea {
-    resize: vertical;
-  }
+  gap: 20px;
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2rem;
-}
-
-.claims-note {
-  border-radius: 18px;
-  padding: 1rem;
-  background: #fff7ed;
-  color: #9a3412;
-  font-weight: 700;
-  line-height: 1.6;
-
-  strong {
-    font-weight: 900;
-  }
-}
-
-.form-actions {
+.bloque {
   display: flex;
-  justify-content: flex-end;
-
-  button {
-    border: none;
-    border-radius: 999px;
-    padding: 0.95rem 1.6rem;
-    background: linear-gradient(135deg, #22c55e, #3b82f6);
-    color: #ffffff;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 14px 28px rgba(34, 197, 94, 0.22);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 34px rgba(34, 197, 94, 0.28);
-    }
-  }
+  flex-direction: column;
+  gap: 16px;
 }
 
-.success-message {
-  border-radius: 18px;
-  padding: 1rem;
-  background: #dcfce7;
-  color: #166534;
-  font-weight: 800;
-}
-
-.legal-note {
-  margin-top: 2rem !important;
-  padding-top: 1.3rem;
-  border-top: 1px solid rgba(15, 47, 79, 0.1);
-  color: #7a8796 !important;
-  font-size: 0.95rem;
-}
-
-@media (max-width: 720px) {
-  .claim-header {
-    flex-direction: column;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .legal-page {
-    padding: 2rem 1rem 0.5rem;
-  }
-
-  .legal-card {
-    border-radius: 22px;
-  }
-
-  .form-actions {
-    justify-content: stretch;
-
-    button {
-      width: 100%;
-    }
-  }
-}
-.result-card {
-  max-width: 1040px;
-  margin: 0 auto 1.25rem;
-  border-radius: 22px;
-  padding: 1.15rem 1.3rem;
+.bloque-titulo {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  box-shadow: 0 12px 30px rgba(15, 47, 79, 0.08);
-
-  h2 {
-    margin: 0 0 0.35rem;
-    font-size: 1.05rem;
-  }
-
-  p {
-    margin: 0;
-    line-height: 1.6;
-    font-weight: 700;
-  }
+  align-items: center;
+  gap: 10px;
 }
 
-.success-card {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #166534;
-}
-
-.error-card {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
-}
-
-.result-icon {
-  width: 2rem;
-  height: 2rem;
-  flex: 0 0 2rem;
-  border-radius: 999px;
-  display: inline-flex;
+.numero-bloque {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tc-bg-dbeafeff, #dbeafe);
+  color: var(--tc-fg-1e40afff, #1e40af);
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.8);
-  font-weight: 950;
-}
-
-.status-pill {
-  display: inline-flex;
-  margin-top: 0.75rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  background: #d1fae5;
+  font-size: 13px;
   font-weight: 900;
-  font-size: 0.85rem;
 }
 
-.claims-form small {
-  color: #64748b;
-  font-weight: 700;
-  text-align: right;
+.con-contador {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  small {
+    font-weight: 600;
+  }
 }
 
-.check-row {
-  display: grid !important;
-  grid-template-columns: auto 1fr;
-  align-items: flex-start;
-  gap: 0.75rem !important;
-  padding: 1rem;
-  border: 1px solid rgba(15, 47, 79, 0.12);
-  border-radius: 16px;
-  background: #f8fafc;
+.pie-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 
-  input {
-    width: 1.1rem !important;
-    height: 1.1rem;
-    margin-top: 0.15rem;
-    padding: 0 !important;
-    accent-color: #22c55e;
+  .boton {
+    padding: 0 22px;
+  }
+}
+
+.nota {
+  font-size: 13px;
+  color: var(--tc-fg-64748bff, #64748b);
+
+  a {
+    color: var(--tc-fg-2563ebff, #2563eb);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+.resultado {
+  flex-direction: row;
+  align-items: center;
+
+  h2 {
+    margin-bottom: 4px;
   }
 
   span {
-    line-height: 1.55;
-    font-weight: 750;
+    font-size: 14px;
+    color: var(--tc-fg-334155ff, #334155);
   }
 }
 
-.form-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-  transform: none;
-}
-
-.legal-note a {
-  color: #1d4ed8;
+.icono-resultado {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.16);
+  color: #22c55e !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px !important;
   font-weight: 900;
 }

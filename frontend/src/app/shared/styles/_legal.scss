@@ -1,0 +1,152 @@
+// Estilos comunes de las páginas legales.
+
+.pagina {
+  min-height: calc(100vh - 64px);
+  padding: 24px clamp(16px, 3vw, 40px) 48px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(900px 500px at 10% 0%, rgba(59, 130, 246, 0.10), transparent 60%),
+    radial-gradient(800px 500px at 95% 10%, rgba(34, 197, 94, 0.10), transparent 55%),
+    var(--tc-bg-eef4fbff, #eef4fb);
+  color: var(--tc-fg-0f172aff, #0f172a);
+  font-family: Inter, sans-serif;
+}
+
+.contenido {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.05;
+    font-weight: 900;
+    color: var(--tc-fg-0f172aff, #0f172a);
+  }
+
+  span {
+    font-size: 14px;
+    color: var(--tc-fg-64748bff, #64748b);
+  }
+}
+
+.columnas {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.indice {
+  flex: 0 0 260px;
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--tc-bg-ffffffff, #ffffff);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  button {
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tc-fg-64748bff, #64748b);
+    font: 600 13px Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &.activa {
+      background: var(--tc-bg-dbeafeff, #dbeafe);
+      color: var(--tc-fg-1e40afff, #1e40af);
+    }
+  }
+}
+
+.articulo {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 32px 32px;
+  border-radius: 20px;
+  background: var(--tc-bg-ffffffff, #ffffff);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .intro {
+    margin: 24px 0 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--tc-fg-334155ff, #334155);
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(148, 163, 184, 0.28);
+    scroll-margin-top: 84px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--tc-fg-0f172aff, #0f172a);
+  }
+
+  h3 {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: var(--tc-fg-0f172aff, #0f172a);
+  }
+
+  p,
+  li {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--tc-fg-334155ff, #334155);
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  a {
+    color: var(--tc-fg-2563ebff, #2563eb);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .indice {
+    display: none;
+  }
+
+  .articulo {
+    padding: 4px 20px 24px;
+  }
+}

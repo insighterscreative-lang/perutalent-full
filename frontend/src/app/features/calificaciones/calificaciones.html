@@ -1,0 +1,146 @@
+<app-topbar></app-topbar>
+
+<main class="pt-pagina">
+  <div class="pt-contenido">
+    <div class="filtros">
+      <input class="pt-campo buscar" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre" [(ngModel)]="busqueda" (ngModelChange)="buscar()">
+      <select class="pt-campo" aria-label="Rubro" [(ngModel)]="rubro" (ngModelChange)="cargarRanking()">
+        <option value="">Todos los rubros</option>
+        <option *ngFor="let r of rubros" [value]="r.nombre">{{ r.nombre }}</option>
+      </select>
+      <select class="pt-campo" aria-label="Ordenar" [(ngModel)]="orden" (ngModelChange)="cargarRanking()">
+        <option value="MEJOR">Mejor calificados</option>
+        <option value="MAS_RESENAS">Más reseñas</option>
+      </select>
+      <div class="pt-tabs" role="tablist">
+        <button type="button" role="tab" class="pt-tab" [class.activa]="tipo === 'EMPLEADOS'" (click)="cambiarTipo('EMPLEADOS')">Trabajadores</button>
+        <button type="button" role="tab" class="pt-tab" [class.activa]="tipo === 'EMPLEADORES'" (click)="cambiarTipo('EMPLEADORES')">Empresas</button>
+      </div>
+    </div>
+
+    <div class="columnas">
+      <section class="pt-tarjeta lista">
+        <div class="pt-vacio" *ngIf="cargando">Cargando...</div>
+        <div class="pt-error" *ngIf="error">{{ error }}</div>
+        <div class="pt-vacio" *ngIf="!cargando && !error && !ranking.length">Todavía no hay calificaciones para mostrar.</div>
+        <button type="button" class="fila" *ngFor="let item of ranking; let i = index" (click)="abrirResenas(item)">
+          <span class="puesto">{{ i + 1 }}</span>
+          <pt-avatar [persona]="item"></pt-avatar>
+          <span class="pt-item-texto">
+            <strong>{{ item.nombre }}</strong>
+            <span>{{ item.rubro || (item.tipo === 'EMPLEADOR' ? 'Empresa' : 'Trabajador') }}</span>
+          </span>
+          <span class="nota">
+            <pt-estrellas [valor]="item.promedio"></pt-estrellas>
+            <strong>{{ item.promedio | number: '1.1-1' }}</strong>
+          </span>
+          <span class="cuenta">{{ item.total }} {{ item.total === 1 ? 'calificación' : 'calificaciones' }}</span>
+        </button>
+      </section>
+
+      <aside class="lateral">
+        <section class="pt-tarjeta" *ngIf="mias">
+          <h2 class="pt-h2">Tu calificación</h2>
+          <div class="mi-nota">
+            <strong>{{ mias.total ? (mias.promedio | number: '1.1-1') : '—' }}</strong>
+            <div>
+              <pt-estrellas [valor]="mias.promedio" [tam]="16"></pt-estrellas>
+              <span class="pt-muted">{{ mias.total }} {{ mias.total === 1 ? 'calificación' : 'calificaciones' }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="pt-tarjeta" *ngIf="mias">
+          <h2 class="pt-h2">Por calificar</h2>
+          <div class="pt-vacio" *ngIf="!mias.porCalificar.length">No tienes trabajos pendientes de calificar.</div>
+          <div class="pt-item" *ngFor="let p of mias.porCalificar">
+            <pt-avatar [persona]="p.contraparte" [tam]="38"></pt-avatar>
+            <div class="pt-item-texto">
+              <strong>{{ p.contraparte.nombre }}</strong>
+              <span>{{ p.titulo }}</span>
+            </div>
+            <button type="button" class="pt-btn pt-btn-p pt-btn-sm" (click)="abrirCalificar(p)">Calificar</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<ng-container *ngIf="seleccionado">
+  <div class="pt-capa" (click)="cerrarResenas()"></div>
+  <div class="pt-panel-arriba" role="dialog" aria-label="Reseñas">
+    <div class="pt-dialogo-cab">
+      <div class="quien">
+        <pt-avatar [persona]="seleccionado"></pt-avatar>
+        <div>
+          <h2>{{ seleccionado.nombre }}</h2>
+          <span class="pt-muted">{{ seleccionado.rubro }}</span>
+        </div>
+      </div>
+      <button type="button" class="pt-cerrar" aria-label="Cerrar" (click)="cerrarResenas()">×</button>
+    </div>
+    <div class="pt-dialogo-cuerpo">
+      <div class="pt-vacio" *ngIf="cargandoResumen">Cargando reseñas...</div>
+      <ng-container *ngIf="resumen">
+        <div class="resumen">
+          <div class="resumen-nota">
+            <strong>{{ resumen.promedio | number: '1.1-1' }}</strong>
+            <pt-estrellas [valor]="resumen.promedio" [tam]="16"></pt-estrellas>
+            <span class="pt-muted">{{ resumen.total }} {{ resumen.total === 1 ? 'calificación' : 'calificaciones' }}</span>
+          </div>
+          <div class="barras">
+            <div class="barra-fila" *ngFor="let n of resumen.distribucion; let i = index">
+              <span>{{ 5 - i }}★</span>
+              <span class="barra"><span [style.width.%]="porcentaje(n)"></span></span>
+              <span class="pt-muted">{{ n }}</span>
+            </div>
+          </div>
+        </div>
+        <article class="resena" *ngFor="let r of resumen.resenas">
+          <div class="resena-cab">
+            <span class="pt-avatar ini">{{ r.autorIniciales }}</span>
+            <div class="pt-item-texto">
+              <strong>{{ r.autor }}</strong>
+              <span>{{ r.oferta }} · {{ r.fecha }}</span>
+            </div>
+            <pt-estrellas [valor]="r.puntuacion"></pt-estrellas>
+          </div>
+          <p class="pt-texto">{{ r.comentario }}</p>
+        </article>
+      </ng-container>
+    </div>
+    <div class="pt-dialogo-pie">
+      <button type="button" class="pt-btn" (click)="cerrarResenas()">Cerrar</button>
+      <button type="button" class="pt-btn pt-btn-p" (click)="verPerfil(seleccionado)">Ver perfil</button>
+    </div>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="porCalificar">
+  <div class="pt-capa" (click)="cerrarCalificar()"></div>
+  <div class="pt-dialogo" role="dialog">
+    <div class="pt-dialogo-cab">
+      <h2>Calificar</h2>
+      <button type="button" class="pt-cerrar" aria-label="Cerrar" (click)="cerrarCalificar()">×</button>
+    </div>
+    <div class="pt-dialogo-cuerpo">
+      <div class="pt-error" *ngIf="errorModal">{{ errorModal }}</div>
+      <div class="quien">
+        <pt-avatar [persona]="porCalificar.contraparte"></pt-avatar>
+        <div><strong>{{ porCalificar.contraparte.nombre }}</strong><span class="pt-muted">{{ porCalificar.titulo }}</span></div>
+      </div>
+      <div class="elegir-estrellas" role="radiogroup" aria-label="Puntuación">
+        <button type="button" *ngFor="let n of [1, 2, 3, 4, 5]" [class.activa]="n <= puntuacion" [attr.aria-label]="n + ' estrellas'" (click)="puntuacion = n">★</button>
+      </div>
+      <label class="pt-campo-grupo">
+        <span class="pt-lbl">Comentario</span>
+        <textarea class="pt-campo" [(ngModel)]="comentario" maxlength="1000"></textarea>
+      </label>
+    </div>
+    <div class="pt-dialogo-pie">
+      <button type="button" class="pt-btn" (click)="cerrarCalificar()">Cancelar</button>
+      <button type="button" class="pt-btn pt-btn-p" [disabled]="enviando" (click)="enviarCalificacion()">Enviar calificación</button>
+    </div>
+  </div>
+</ng-container>

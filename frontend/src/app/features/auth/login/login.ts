@@ -18,6 +18,7 @@ export class Login {
 
   loading: boolean = false;
   error: string = '';
+  verClave = false;
 
   constructor(
     private authService: AuthService,

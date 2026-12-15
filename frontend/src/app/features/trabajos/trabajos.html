@@ -1,0 +1,360 @@
+<app-topbar></app-topbar>
+
+<main class="pt-pagina trabajos-pagina">
+  <div class="espacio" [class.con-detalle]="idSeleccionado">
+
+    <aside class="pt-tarjeta bandeja">
+      <input class="pt-campo" type="search" placeholder="Buscar" aria-label="Buscar trabajos" [(ngModel)]="busqueda">
+
+      <div class="pt-vacio" *ngIf="cargandoBandeja">Cargando...</div>
+      <div class="pt-error" *ngIf="errorBandeja">{{ errorBandeja }}</div>
+      <div class="pt-vacio" *ngIf="!cargandoBandeja && !errorBandeja && !bandeja.length">
+        Aquí aparecerán tus conversaciones cuando una postulación sea preseleccionada.
+      </div>
+
+      <div class="grupo" *ngFor="let g of grupos">
+        <span class="grupo-titulo">{{ g.titulo }}</span>
+        <button
+          type="button"
+          class="conversacion"
+          *ngFor="let i of g.items"
+          [class.activa]="i.idPostulacion === idSeleccionado"
+          (click)="abrir(i.idPostulacion)">
+          <pt-avatar [persona]="i.contraparte"></pt-avatar>
+          <span class="conv-texto">
+            <span class="conv-fila">
+              <strong>{{ i.contraparte.nombre }}</strong>
+              <span class="conv-hora">{{ hora(i.fechaUltimo) }}</span>
+            </span>
+            <span class="conv-titulo">{{ i.titulo }}</span>
+            <span class="conv-fila">
+              <span class="conv-previa">{{ i.ultimoMensaje || estados[i.estado]?.texto }}</span>
+              <span class="conv-n" *ngIf="i.noLeidos">{{ i.noLeidos }}</span>
+            </span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <section class="detalle" *ngIf="idSeleccionado">
+      <div class="pt-vacio" *ngIf="cargandoDetalle">Cargando trabajo...</div>
+      <div class="pt-error" *ngIf="errorDetalle && !detalle">{{ errorDetalle }}</div>
+
+      <ng-container *ngIf="detalle && !cargandoDetalle">
+        <header class="pt-tarjeta cabecera">
+          <div class="cab-fila">
+            <button type="button" class="pt-btn pt-btn-icono volver" aria-label="Volver a la lista" (click)="volverALista()">
+              <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+            </button>
+            <pt-avatar [persona]="detalle.contraparte"></pt-avatar>
+            <div class="cab-texto">
+              <h1>{{ detalle.oferta.titulo }}</h1>
+              <span>{{ detalle.contraparte.nombre }}</span>
+            </div>
+            <span class="pt-badge" [ngClass]="estados[detalle.estado]?.clase">{{ estados[detalle.estado]?.texto }}</span>
+            <button type="button" class="pt-btn ver-contraparte" (click)="verContraparte()">
+              {{ esEmpleado ? 'Ver empresa' : 'Ver perfil' }}
+            </button>
+          </div>
+          <div class="pt-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              class="pt-tab"
+              *ngFor="let p of pestanas"
+              [class.activa]="pestana === p.id"
+              [attr.aria-selected]="pestana === p.id"
+              (click)="elegirPestana(p.id)">{{ p.nombre }}</button>
+          </div>
+        </header>
+
+        <div class="pt-aviso" *ngIf="aviso">{{ aviso }}</div>
+        <div class="pt-error" *ngIf="errorDetalle">{{ errorDetalle }}</div>
+
+        <ng-container *ngIf="pestana === 'resumen'">
+          <section class="pt-tarjeta pasos" *ngIf="detalle.idTrabajo">
+            <div class="paso" *ngFor="let p of pasos; let i = index; let ultimo = last" [ngClass]="p.estado">
+              <span class="paso-linea" *ngIf="!ultimo"></span>
+              <span class="paso-circulo">
+                <svg *ngIf="p.estado === 'hecho'" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"></path></svg>
+                <ng-container *ngIf="p.estado !== 'hecho'">{{ i + 1 }}</ng-container>
+              </span>
+              <span class="paso-nombre">{{ p.nombre }}</span>
+            </div>
+          </section>
+
+          <div class="dos-columnas">
+            <section class="pt-tarjeta">
+              <h2 class="pt-h2">Detalles</h2>
+              <dl class="filas">
+                <div><dt>{{ esEmpleado ? 'Empresa' : 'Trabajador' }}</dt><dd>{{ detalle.contraparte.nombre }}</dd></div>
+                <div *ngIf="detalle.oferta.modalidad"><dt>Modalidad</dt><dd>{{ detalle.oferta.modalidad }}</dd></div>
+                <div *ngIf="detalle.oferta.duracion"><dt>Duración</dt><dd>{{ detalle.oferta.duracion }}</dd></div>
+                <div *ngIf="detalle.fechaInicio"><dt>Contratado</dt><dd>{{ fecha(detalle.fechaInicio) }}</dd></div>
+                <div *ngIf="detalle.fechaFin"><dt>Finalizado</dt><dd>{{ fecha(detalle.fechaFin) }}</dd></div>
+                <div *ngIf="!detalle.idTrabajo && detalle.oferta.fechaTerminoPostulacion"><dt>Postulación hasta</dt><dd>{{ detalle.oferta.fechaTerminoPostulacion }}</dd></div>
+                <div><dt>{{ esEmpleado ? 'Recibirás' : 'Monto' }}</dt><dd class="pt-monto">{{ monto(detalle.oferta.monto) }}</dd></div>
+              </dl>
+
+              <div class="acciones-detalle">
+                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="puedeEntregar" (click)="abrirModal('entregar')">
+                  {{ detalle.estado === 'CAMBIOS_SOLICITADOS' ? 'Enviar nueva versión' : 'Entregar trabajo' }}
+                </button>
+                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="!esEmpleado && entregaPendiente" (click)="elegirPestana('entregas')">
+                  Revisar entrega
+                </button>
+                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="!esEmpleado && !detalle.idTrabajo" (click)="abrirModal('contratar')">
+                  Contratar
+                </button>
+                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="detalle.puedeCalificar" (click)="abrirModal('calificar')">
+                  Calificar {{ esEmpleado ? 'a la empresa' : 'al trabajador' }}
+                </button>
+                <a class="enlace-secundario" routerLink="/reportar-problema">Reportar un problema</a>
+              </div>
+            </section>
+
+            <section class="pt-tarjeta">
+              <h2 class="pt-h2">Descripción</h2>
+              <p class="pt-texto">{{ detalle.oferta.descripcion }}</p>
+
+              <div class="tareas-cab">
+                <h2 class="pt-h2">Tareas</h2>
+                <span class="pt-muted" *ngIf="detalle.tareas.length">{{ tareasHechas }} de {{ detalle.tareas.length }}</span>
+              </div>
+              <div class="barra" *ngIf="detalle.tareas.length">
+                <span [style.width.%]="detalle.tareas.length ? tareasHechas * 100 / detalle.tareas.length : 0"></span>
+              </div>
+              <div class="pt-vacio" *ngIf="!detalle.tareas.length">Sin tareas registradas.</div>
+              <ul class="tareas">
+                <li *ngFor="let t of detalle.tareas">
+                  <button type="button" class="tarea" [class.hecha]="t.hecha" [disabled]="!t.id || !abierto" (click)="marcarTarea(t)">
+                    <span class="caja"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"></path></svg></span>
+                    <span>{{ t.texto }}</span>
+                  </button>
+                </li>
+              </ul>
+              <form class="nueva-tarea" *ngIf="abierto" (ngSubmit)="agregarTarea()">
+                <input class="pt-campo" name="nuevaTarea" placeholder="Agregar una tarea" [(ngModel)]="nuevaTarea">
+                <button class="pt-btn" type="submit" [disabled]="!nuevaTarea.trim()">Agregar</button>
+              </form>
+            </section>
+          </div>
+        </ng-container>
+
+        <section class="pt-tarjeta chat" *ngIf="pestana === 'chat'">
+          <div class="mensajes" #listaMensajes>
+            <div class="pt-vacio" *ngIf="!mensajes.length">Escribe el primer mensaje.</div>
+            <div class="mensaje" *ngFor="let m of mensajes" [class.mio]="m.mio">
+              <div class="burbuja" *ngIf="m.texto">
+                <span class="texto">{{ m.texto }}</span>
+                <span class="hora">{{ hora(m.fecha) }}</span>
+              </div>
+              <button type="button" class="adjunto" *ngIf="m.idArchivo" (click)="abrirArchivoMensaje(m)">
+                <span class="ext">{{ extension(m.archivoNombre) }}</span>
+                <span class="adj-texto">
+                  <strong>{{ m.archivoNombre }}</strong>
+                  <span>{{ tamano(m.archivoTamano) }} · {{ hora(m.fecha) }}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div class="adjunto-listo" *ngIf="archivoMensaje">
+            <span>{{ archivoMensaje.name }}</span>
+            <button type="button" class="pt-cerrar" aria-label="Quitar archivo" (click)="archivoMensaje = null">×</button>
+          </div>
+          <form class="escribir" (ngSubmit)="enviarMensaje()">
+            <label class="pt-btn pt-btn-icono adjuntar" aria-label="Adjuntar archivo">
+              <svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"></path></svg>
+              <input type="file" hidden (change)="elegirArchivoMensaje($event)">
+            </label>
+            <textarea class="pt-campo" name="texto" rows="1" placeholder="Escribe un mensaje" [(ngModel)]="textoMensaje" (keydown)="teclaMensaje($event)"></textarea>
+            <button type="submit" class="pt-btn pt-btn-p pt-btn-icono enviar" aria-label="Enviar" [disabled]="enviando || (!textoMensaje.trim() && !archivoMensaje)">
+              <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
+            </button>
+          </form>
+        </section>
+
+        <section class="pt-tarjeta" *ngIf="pestana === 'entregas'">
+          <div class="fila-titulo">
+            <h2 class="pt-h2">Entregas</h2>
+            <button type="button" class="pt-btn pt-btn-p pt-btn-sm" *ngIf="puedeEntregar" (click)="abrirModal('entregar')">Nueva entrega</button>
+          </div>
+          <div class="pt-vacio" *ngIf="!detalle.entregas.length">Todavía no hay entregas.</div>
+          <article class="entrega" *ngFor="let e of detalle.entregas">
+            <div class="fila-titulo">
+              <div>
+                <strong>Versión {{ versionDe(e) }}</strong>
+                <span class="pt-muted">Entregada el {{ fecha(e.fecha) }}</span>
+              </div>
+              <span class="pt-badge" [ngClass]="textoEstadoEntrega(e).clase">{{ textoEstadoEntrega(e).texto }}</span>
+            </div>
+            <p class="pt-texto">{{ e.descripcion }}</p>
+            <div class="archivos-entrega" *ngIf="e.archivos.length">
+              <button type="button" class="adjunto" *ngFor="let a of e.archivos" (click)="abrirArchivo(a)">
+                <span class="ext">{{ extension(a.nombre) }}</span>
+                <span class="adj-texto"><strong>{{ a.nombre }}</strong><span>{{ tamano(a.tamano) }}</span></span>
+              </button>
+            </div>
+            <div class="comentario" *ngIf="e.comentario">
+              <strong>Cambios pedidos</strong>
+              <span>{{ e.comentario }}</span>
+            </div>
+            <div class="pt-g2" *ngIf="!esEmpleado && e.estado === 'ENVIADA'">
+              <button type="button" class="pt-btn" (click)="abrirModal('cambios', e)">Pedir cambios</button>
+              <button type="button" class="pt-btn pt-btn-p" [disabled]="procesando" (click)="aprobar(e)">Aprobar y liberar pago</button>
+            </div>
+            <button type="button" class="pt-btn pt-btn-sm" *ngIf="esEmpleado && e.estado === 'APROBADA' && e.archivos.length" (click)="agregarAlPortafolio(e)">
+              Agregar a mi portafolio
+            </button>
+          </article>
+        </section>
+
+        <section class="pt-tarjeta" *ngIf="pestana === 'archivos'">
+          <div class="fila-titulo">
+            <h2 class="pt-h2">Archivos</h2>
+            <label class="pt-btn pt-btn-sm" *ngIf="detalle.idTrabajo">
+              {{ procesando ? 'Subiendo...' : 'Subir archivo' }}
+              <input type="file" hidden (change)="subirArchivo($event)">
+            </label>
+          </div>
+          <div class="pt-vacio" *ngIf="!detalle.archivos.length">Aún no hay archivos compartidos.</div>
+          <div class="pt-item" *ngFor="let a of detalle.archivos">
+            <span class="ext">{{ extension(a.nombre) }}</span>
+            <div class="pt-item-texto">
+              <strong>{{ a.nombre }}</strong>
+              <span>{{ a.autor }} · {{ tamano(a.tamano) }} · {{ fecha(a.fecha) }}</span>
+            </div>
+            <button type="button" class="pt-btn pt-btn-sm" (click)="abrirArchivo(a)">Abrir</button>
+          </div>
+        </section>
+
+        <section class="pt-tarjeta" *ngIf="pestana === 'pagos'">
+          <h2 class="pt-h2">Pago del trabajo</h2>
+          <ng-container *ngIf="detalle.pago as p">
+            <div class="pago-cifra">
+              <span class="pt-muted">{{ esEmpleado ? 'Recibirás' : 'Monto acordado' }}</span>
+              <strong class="pt-monto">{{ monto(p.monto) }}</strong>
+              <span class="pt-badge" [ngClass]="p.estado === 'LIBERADO' ? 'ok' : 'warn'">{{ p.estado === 'LIBERADO' ? 'Liberado' : 'Pendiente de liberar' }}</span>
+            </div>
+            <dl class="filas">
+              <div><dt>Registrado</dt><dd>{{ fecha(p.fechaRegistro) }}</dd></div>
+              <div><dt>Liberado</dt><dd>{{ p.fechaLiberacion ? fecha(p.fechaLiberacion) : 'Al aprobar la entrega' }}</dd></div>
+            </dl>
+            <button type="button" class="pt-btn" (click)="abrirModal('comprobante')">Ver comprobante</button>
+          </ng-container>
+        </section>
+
+        <section class="pt-tarjeta" *ngIf="pestana === 'actividad'">
+          <h2 class="pt-h2">Actividad</h2>
+          <div class="pt-vacio" *ngIf="!detalle.actividad.length">Sin actividad todavía.</div>
+          <ol class="linea-tiempo">
+            <li *ngFor="let a of detalle.actividad">
+              <span class="punto"></span>
+              <div>
+                <strong>{{ a.descripcion }}</strong>
+                <span class="pt-muted">{{ a.autor }} · {{ fecha(a.fecha) }} {{ hora(a.fecha) }}</span>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </ng-container>
+    </section>
+
+    <section class="detalle vacio-detalle" *ngIf="!idSeleccionado && bandeja.length">
+      <div class="pt-vacio">Elige una conversación.</div>
+    </section>
+  </div>
+</main>
+
+<ng-container *ngIf="modal && detalle">
+  <div class="pt-capa" (click)="cerrarModal()"></div>
+  <div class="pt-dialogo" role="dialog" [class.ancho]="modal === 'comprobante'">
+    <div class="pt-dialogo-cab">
+      <h2>{{
+        modal === 'entregar' ? 'Entregar trabajo' :
+        modal === 'cambios' ? 'Pedir cambios' :
+        modal === 'calificar' ? 'Calificar' :
+        modal === 'contratar' ? 'Contratar' : 'Comprobante'
+      }}</h2>
+      <button type="button" class="pt-cerrar" aria-label="Cerrar" (click)="cerrarModal()">×</button>
+    </div>
+
+    <div class="pt-dialogo-cuerpo">
+      <div class="pt-error" *ngIf="errorModal">{{ errorModal }}</div>
+
+      <ng-container *ngIf="modal === 'entregar'">
+        <label class="pt-campo-grupo">
+          <span class="pt-lbl">Qué estás entregando</span>
+          <textarea class="pt-campo" [(ngModel)]="descripcionEntrega" maxlength="2000"></textarea>
+        </label>
+        <div class="pt-campo-grupo">
+          <span class="pt-lbl">Archivos (hasta 5)</span>
+          <div class="pt-item" *ngFor="let a of archivosEntrega; let i = index">
+            <span class="ext">{{ extension(a.name) }}</span>
+            <div class="pt-item-texto"><strong>{{ a.name }}</strong><span>{{ tamano(a.size) }}</span></div>
+            <button type="button" class="pt-cerrar" aria-label="Quitar" (click)="quitarArchivoEntrega(i)">×</button>
+          </div>
+          <label class="pt-btn" *ngIf="archivosEntrega.length < 5">
+            Adjuntar archivos
+            <input type="file" multiple hidden (change)="elegirArchivosEntrega($event)">
+          </label>
+        </div>
+      </ng-container>
+
+      <label class="pt-campo-grupo" *ngIf="modal === 'cambios'">
+        <span class="pt-lbl">Qué debe cambiar</span>
+        <textarea class="pt-campo" [(ngModel)]="comentarioCambios" maxlength="2000"></textarea>
+      </label>
+
+      <ng-container *ngIf="modal === 'calificar'">
+        <div class="calificar-quien">
+          <pt-avatar [persona]="detalle.contraparte"></pt-avatar>
+          <div><strong>{{ detalle.contraparte.nombre }}</strong><span class="pt-muted">{{ detalle.oferta.titulo }}</span></div>
+        </div>
+        <div class="elegir-estrellas" role="radiogroup" aria-label="Puntuación">
+          <button type="button" *ngFor="let n of [1, 2, 3, 4, 5]" [class.activa]="n <= puntuacion" [attr.aria-label]="n + ' estrellas'" (click)="puntuacion = n">★</button>
+        </div>
+        <label class="pt-campo-grupo">
+          <span class="pt-lbl">Comentario</span>
+          <textarea class="pt-campo" [(ngModel)]="comentarioCalificacion" maxlength="1000"></textarea>
+        </label>
+      </ng-container>
+
+      <ng-container *ngIf="modal === 'contratar'">
+        <div class="calificar-quien">
+          <pt-avatar [persona]="detalle.contraparte"></pt-avatar>
+          <div><strong>{{ detalle.contraparte.nombre }}</strong><span class="pt-muted">{{ detalle.oferta.titulo }}</span></div>
+        </div>
+        <dl class="filas">
+          <div><dt>Monto</dt><dd class="pt-monto">{{ monto(detalle.oferta.monto) }}</dd></div>
+          <div *ngIf="detalle.oferta.duracion"><dt>Duración</dt><dd>{{ detalle.oferta.duracion }}</dd></div>
+        </dl>
+      </ng-container>
+
+      <div class="comprobante" *ngIf="modal === 'comprobante' && detalle.pago as p">
+        <div class="comp-cab">
+          <span class="logo">TP</span>
+          <div><strong>PeruTalent</strong><span class="pt-muted">Comprobante de registro N.º {{ p.id }}</span></div>
+        </div>
+        <dl class="filas">
+          <div><dt>Trabajo</dt><dd>{{ p.titulo }}</dd></div>
+          <div><dt>Empresa</dt><dd>{{ esEmpleado ? detalle.contraparte.nombre : detalle.oferta.empresa.nombre }}</dd></div>
+          <div><dt>Trabajador</dt><dd>{{ detalle.empleado.nombre }}</dd></div>
+          <div><dt>Monto</dt><dd class="pt-monto">{{ monto(p.monto) }}</dd></div>
+          <div><dt>Estado</dt><dd>{{ p.estado === 'LIBERADO' ? 'Liberado' : 'Pendiente de liberar' }}</dd></div>
+          <div><dt>Registrado</dt><dd>{{ fecha(p.fechaRegistro) }}</dd></div>
+          <div *ngIf="p.fechaLiberacion"><dt>Liberado</dt><dd>{{ fecha(p.fechaLiberacion) }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="pt-dialogo-pie">
+      <button type="button" class="pt-btn" (click)="cerrarModal()">{{ modal === 'comprobante' ? 'Cerrar' : 'Cancelar' }}</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'entregar'" [disabled]="procesando" (click)="confirmarEntrega()">{{ procesando ? 'Enviando...' : 'Enviar entrega' }}</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'cambios'" [disabled]="procesando" (click)="confirmarCambios()">Enviar</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'calificar'" [disabled]="procesando" (click)="confirmarCalificacion()">Enviar calificación</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'contratar'" [disabled]="procesando" (click)="contratar()">Confirmar contratación</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'comprobante'" (click)="imprimirComprobante()">Imprimir</button>
+    </div>
+  </div>
+</ng-container>

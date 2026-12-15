@@ -1,17 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import { EmpleadorPublicoResponse } from 'src/app/core/models/empleador';
+import { EmpleadorPublicoResponse, TrabajoPerfil } from 'src/app/core/models/empleador';
 import { EmpleadorService } from 'src/app/core/services/empleador';
+import { AuthService } from 'src/app/core/services/auth';
+import { CalificacionService, ResumenCalificaciones } from 'src/app/core/services/calificacion.service';
+import { EstrellasComponent, bloquearScroll, formatoFecha, formatoMonto } from 'src/app/shared/components/comunes/comunes';
+import { PortafolioComponent } from 'src/app/shared/components/perfil/portafolio';
 import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
 
 @Component({
   selector: 'app-perfil-empleador-publico',
   standalone: true,
-  imports: [CommonModule, TopbarComponent],
+  imports: [CommonModule, TopbarComponent, EstrellasComponent, PortafolioComponent],
   templateUrl: './perfil-empleador-publico.html',
-  styleUrl: './perfil-empleador-publico.scss'
+  styleUrls: ['../../empleado/perfil-empleado/perfil-empleado.scss', '../../empleado/perfil-empleado-publico/perfil-empleado-publico.scss', './perfil-empleador-publico.scss']
 })
 export class PerfilEmpleadorPublicoComponent implements OnInit {
 
@@ -22,12 +26,60 @@ export class PerfilEmpleadorPublicoComponent implements OnInit {
   mensajeError = '';
 
   tabActiva: 'finalizados' | 'activos' = 'activos';
+  seccion: 'sobre' | 'galeria' = 'sobre';
+  calificaciones?: ResumenCalificaciones;
+  ofertaAbierta: TrabajoPerfil | null = null;
+  verResenas = false;
+
+  readonly monto = formatoMonto;
+  readonly fecha = formatoFecha;
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
+    private auth: AuthService,
+    private calificacionService: CalificacionService,
     private empleadorService: EmpleadorService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  get esEmpleado(): boolean {
+    return this.auth.tieneRol('ROLE_EMPLEADO');
+  }
+
+  abrirOferta(t: TrabajoPerfil): void {
+    this.ofertaAbierta = t;
+    bloquearScroll(true);
+  }
+
+  cerrarOferta(): void {
+    this.ofertaAbierta = null;
+    bloquearScroll(false);
+  }
+
+  postular(t: TrabajoPerfil): void {
+    bloquearScroll(false);
+    this.router.navigate(['/postulaciones/ofertas', t.idOferta, 'postular']);
+  }
+
+  abrirResenas(): void {
+    this.verResenas = true;
+    bloquearScroll(true);
+  }
+
+  cerrarResenas(): void {
+    this.verResenas = false;
+    bloquearScroll(false);
+  }
+
+  obtenerSubtitulo(): string {
+    const partes = [this.perfil?.tipoEmpleador, ...(this.perfil?.categorias ?? [])].filter(Boolean);
+    return partes.join(' · ');
+  }
+
+  obtenerDetalleTrabajo(trabajo: TrabajoPerfil): string {
+    return [trabajo.categoria, trabajo.modalidad].filter(Boolean).join(' · ');
+  }
 
   ngOnInit(): void {
     this.idEmpleador = Number(this.route.snapshot.paramMap.get('idEmpleador'));
@@ -40,6 +92,9 @@ export class PerfilEmpleadorPublicoComponent implements OnInit {
     }
 
     this.obtenerPerfilPublico();
+    this.calificacionService.deEmpleador(this.idEmpleador).subscribe({
+      next: c => { this.calificaciones = c; this.cdr.detectChanges(); }
+    });
   }
 
   obtenerPerfilPublico(): void {

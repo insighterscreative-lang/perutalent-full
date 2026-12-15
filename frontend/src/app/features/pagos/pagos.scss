@@ -1,0 +1,32 @@
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cifra {
+  gap: 6px;
+
+  span {
+    font-size: 14px;
+  }
+
+  strong {
+    font-family: 'Space Grotesk', Inter, sans-serif;
+    font-size: 30px;
+    color: var(--pt-ink);
+  }
+}
+
+.importe {
+  flex: 0 0 auto;
+  min-width: 100px;
+  font-size: 15px;
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .cifras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

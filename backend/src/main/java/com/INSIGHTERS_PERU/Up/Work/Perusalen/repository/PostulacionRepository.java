@@ -19,6 +19,10 @@ public interface PostulacionRepository extends JpaRepository<Postulacion, Long> 
 
     List<Postulacion> findByIdOfertaId(Long idOferta);
 
+    List<Postulacion> findByIdEmpleadoIdAndEstadoPostulacionIn(Long idEmpleado, java.util.Collection<String> estados);
+
+    List<Postulacion> findByIdOfertaIdEmpleadorIdAndEstadoPostulacionIn(Long idEmpleador, java.util.Collection<String> estados);
+
     List<Postulacion> findByIdEmpleadoId(Long idEmpleado);
 
     @EntityGraph(attributePaths = {

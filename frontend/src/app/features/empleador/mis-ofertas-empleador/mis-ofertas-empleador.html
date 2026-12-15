@@ -1,459 +1,140 @@
 <app-topbar></app-topbar>
 
-<div class="page">
+<div class="pagina">
+  <div class="contenido">
 
-  <div class="container">
-
-    <header class="header">
-
-      <div>
-        <h1>Mis ofertas laborales</h1>
-        <p>Administra tus trabajos activos y revisa tus trabajos finalizados.</p>
+    <header class="encabezado">
+      <div class="titulo-fila">
+        <div class="pestanas" role="tablist" *ngIf="!cargando">
+          <button type="button" role="tab" [class.activa]="tabActiva === 'activos'" [attr.aria-selected]="tabActiva === 'activos'" (click)="cambiarTab('activos')">Activas <span class="numero">{{ totalActivos }}</span></button>
+          <button type="button" role="tab" [class.activa]="tabActiva === 'finalizados'" [attr.aria-selected]="tabActiva === 'finalizados'" (click)="cambiarTab('finalizados')">Finalizadas <span class="numero">{{ totalFinalizados }}</span></button>
+        </div>
       </div>
 
-      <div class="header-actions">
-
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="volverPerfil()">
-          Volver al perfil
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-primary"
-          [disabled]="cargandoUsoPlan || limiteOfertasAlcanzado"
-          (click)="crearOferta()">
-          {{ limiteOfertasAlcanzado ? 'Límite de ofertas alcanzado' : 'Crear oferta' }}
-        </button>
-
-      </div>
-
+      <button type="button" class="boton principal con-icono" [disabled]="cargandoUsoPlan || limiteOfertasAlcanzado" (click)="crearOferta()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{ limiteOfertasAlcanzado ? 'Límite alcanzado' : 'Publicar oferta' }}
+      </button>
     </header>
 
-    <div class="plan-limit-box" *ngIf="!cargando && limiteOfertasAlcanzado">
-      <div>
-        <span class="limit-label">Límite alcanzado</span>
-        <h3>No puedes crear más ofertas activas con tu plan actual</h3>
-        <p>
-          {{ detalleUsoOfertas }} Finaliza una oferta abierta o mejora a Premium para publicar más ofertas activas.
-        </p>
-      </div>
-
-      <button type="button" class="btn btn-upgrade" (click)="irSuscripciones()">
-        Ver planes
-      </button>
+    <div class="limite" *ngIf="!cargando && limiteOfertasAlcanzado">
+      <span>{{ detalleUsoOfertas }}</span>
+      <button type="button" class="boton principal" (click)="irSuscripciones()">Ver planes</button>
     </div>
 
-    <div class="loading" *ngIf="cargando">
-      Cargando tus ofertas...
-    </div>
+    <div class="aviso" *ngIf="cargando || cargandoOfertas">Cargando ofertas...</div>
+    <div class="aviso error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
+    <div class="aviso exito" *ngIf="!cargando && mensajeExito">{{ mensajeExito }}</div>
 
-    <div class="error-box" *ngIf="!cargando && mensajeError">
-      {{ mensajeError }}
-    </div>
+    <ng-container *ngIf="!cargando && !cargandoOfertas">
+      <div class="aviso vacio" *ngIf="tabActiva === 'activos' && ofertasActivas.length === 0">No tienes ofertas activas.</div>
+      <div class="aviso vacio" *ngIf="tabActiva === 'finalizados' && ofertasFinalizadas.length === 0">Aún no tienes ofertas finalizadas.</div>
 
-    <div class="success-box" *ngIf="!cargando && mensajeExito">
-      {{ mensajeExito }}
-    </div>
-
-    <ng-container *ngIf="!cargando">
-
-      <section class="summary-grid">
-
-        <div class="summary-card">
-          <span>Trabajos activos</span>
-          <strong>{{ totalActivos }}</strong>
-        </div>
-
-        <div class="summary-card">
-          <span>Trabajos finalizados</span>
-          <strong>{{ totalFinalizados }}</strong>
-        </div>
-
+      <section class="rejilla dos" *ngIf="tabActiva === 'activos' && ofertasActivas.length > 0">
+        <article class="tarjeta" *ngFor="let oferta of ofertasActivas">
+          <div class="fila-entre">
+            <h2>{{ oferta.titulo }}</h2>
+            <span class="etiqueta" [ngClass]="claseEstado(oferta)">{{ obtenerTextoEstadoOferta(oferta) }}</span>
+          </div>
+          <span class="secundario">{{ obtenerDetalleOferta(oferta) }}</span>
+          <div class="pie-tarjeta">
+            <span class="secundario">{{ oferta.fechaTerminoPostulacion ? ('Cierra el ' + oferta.fechaTerminoPostulacion) : '' }}</span>
+            <div class="acciones-tarjeta">
+              <button type="button" class="icono-boton" *ngIf="puedeEditar(oferta)" aria-label="Editar oferta" title="Editar oferta" (click)="editarOferta(oferta)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button>
+              <button type="button" class="boton borde" (click)="verDetalle(oferta)">Ver detalle</button>
+              <button type="button" class="boton principal" (click)="verPostulantes(oferta)">Postulantes</button>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <section class="card">
-
-        <div class="tabs">
-
-          <button
-            type="button"
-            class="tab"
-            [class.active]="tabActiva === 'activos'"
-            (click)="cambiarTab('activos')">
-            Activos
-          </button>
-
-          <button
-            type="button"
-            class="tab"
-            [class.active]="tabActiva === 'finalizados'"
-            (click)="cambiarTab('finalizados')">
-            Finalizados
-          </button>
-
-        </div>
-
-        <div class="list-loading" *ngIf="cargandoOfertas">
-          Cargando página de ofertas...
-        </div>
-
-        <div class="job-list" *ngIf="tabActiva === 'activos' && !cargandoOfertas">
-
-          <div class="empty" *ngIf="ofertasActivas.length === 0">
-            No tienes ofertas activas actualmente.
+      <section class="rejilla dos" *ngIf="tabActiva === 'finalizados' && ofertasFinalizadas.length > 0">
+        <article class="tarjeta" *ngFor="let oferta of ofertasFinalizadas">
+          <div class="fila-entre">
+            <h2>{{ oferta.titulo }}</h2>
+            <span class="etiqueta" [ngClass]="claseEstado(oferta)">{{ obtenerTextoEstadoOferta(oferta) }}</span>
           </div>
-
-          <article class="job-item active-job" *ngFor="let oferta of ofertasActivas">
-
-            <div class="job-header">
-
-              <div>
-                <h2>{{ oferta.titulo }}</h2>
-                <p>{{ oferta.descripcion }}</p>
-              </div>
-
-              <span class="state active">
-                {{ obtenerTextoEstadoOferta(oferta) }}
-              </span>
-
+          <span class="secundario">{{ obtenerDetalleOferta(oferta) }}</span>
+          <div class="pie-tarjeta">
+            <span class="secundario">{{ oferta.fechaTerminoPostulacion ? ('Cerró el ' + oferta.fechaTerminoPostulacion) : '' }}</span>
+            <div class="acciones-tarjeta">
+              <button type="button" class="boton borde" (click)="verDetalle(oferta)">Ver detalle</button>
+              <button type="button" class="boton principal" (click)="volverAPublicar(oferta)">Volver a publicar</button>
             </div>
-
-            <div class="job-meta">
-
-              <span *ngIf="oferta.distrito">
-                {{ oferta.distrito }}
-              </span>
-
-              <span *ngIf="oferta.categoria">
-                {{ oferta.categoria }}
-              </span>
-
-              <span *ngIf="oferta.modalidad">
-                {{ oferta.modalidad }}
-              </span>
-
-              <span *ngIf="oferta.experiencia">
-                {{ oferta.experiencia }}
-              </span>
-
-            </div>
-
-            <div class="job-actions">
-
-              <button
-                type="button"
-                class="btn btn-secondary"
-                (click)="verDetalle(oferta)">
-                Ver detalle
-              </button>
-
-              <button
-                type="button"
-                class="btn btn-primary"
-                *ngIf="puedeEditar(oferta)"
-                (click)="editarOferta(oferta)">
-                Editar
-              </button>
-
-            </div>
-
-          </article>
-
-        </div>
-
-        <div class="job-list" *ngIf="tabActiva === 'finalizados' && !cargandoOfertas">
-
-          <div class="empty" *ngIf="ofertasFinalizadas.length === 0">
-            Aún no tienes ofertas finalizadas.
           </div>
-
-          <article class="job-item" *ngFor="let oferta of ofertasFinalizadas">
-
-            <div class="job-header">
-
-              <div>
-                <h2>{{ oferta.titulo }}</h2>
-                <p>{{ oferta.descripcion }}</p>
-              </div>
-
-              <span class="state finished">
-                {{ oferta.estadoOferta }}
-              </span>
-
-            </div>
-
-            <div class="job-meta">
-
-              <span *ngIf="oferta.distrito">
-                {{ oferta.distrito }}
-              </span>
-
-              <span *ngIf="oferta.categoria">
-                {{ oferta.categoria }}
-              </span>
-
-              <span *ngIf="oferta.modalidad">
-                {{ oferta.modalidad }}
-              </span>
-
-              <span *ngIf="oferta.experiencia">
-                {{ oferta.experiencia }}
-              </span>
-
-            </div>
-
-            <div class="job-actions">
-
-              <button
-                type="button"
-                class="btn btn-secondary"
-                (click)="verDetalle(oferta)">
-                Ver detalle
-              </button>
-
-            </div>
-
-          </article>
-
-        </div>
-
-        <div class="pagination" *ngIf="!cargandoOfertas && totalPaginasActual > 1">
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="paginaActualIndice === 0"
-            (click)="cambiarPagina(paginaActualIndice - 1)">
-            Anterior
-          </button>
-
-          <span>
-            Página {{ paginaActualVisible }} de {{ totalPaginasActual }}
-          </span>
-
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="paginaActualIndice + 1 >= totalPaginasActual"
-            (click)="cambiarPagina(paginaActualIndice + 1)">
-            Siguiente
-          </button>
-        </div>
-
+        </article>
       </section>
 
+      <nav class="paginacion" aria-label="Paginación" *ngIf="totalPaginasActual > 1">
+        <button type="button" class="boton borde" [disabled]="paginaActualIndice === 0" (click)="cambiarPagina(paginaActualIndice - 1)">Anterior</button>
+        <span>Página {{ paginaActualVisible }} de {{ totalPaginasActual }}</span>
+        <button type="button" class="boton borde" [disabled]="paginaActualIndice + 1 >= totalPaginasActual" (click)="cambiarPagina(paginaActualIndice + 1)">Siguiente</button>
+      </nav>
     </ng-container>
-
   </div>
-
 </div>
 
-<div
-  class="drawer-overlay"
-  [class.open]="drawerOpen"
-  (click)="cerrarDetalle()">
-</div>
+<div class="velo" [class.abierto]="drawerOpen" (click)="cerrarDetalle()"></div>
 
-<aside
-  class="drawer"
-  [class.open]="drawerOpen"
-  *ngIf="ofertaSeleccionada">
+<aside class="detalle" [class.abierto]="drawerOpen" *ngIf="ofertaSeleccionada" aria-label="Detalle de la oferta">
+  <div class="detalle-scroll">
 
-  <div class="d-topbar">
-    <div class="back" (click)="cerrarDetalle()">
-      <span class="arrow">←</span>
-      Volver
+    <div class="detalle-principal">
+      <div class="detalle-cabecera">
+        <h2>{{ ofertaSeleccionada.titulo }}</h2>
+        <div class="pastillas">
+          <span class="pastilla" *ngIf="ofertaSeleccionada.distrito">{{ ofertaSeleccionada.distrito }}</span>
+          <span class="pastilla" *ngIf="ofertaSeleccionada.montoTotal !== undefined && ofertaSeleccionada.montoTotal !== null">S/&nbsp;{{ ofertaSeleccionada.montoTotal }}</span>
+          <span class="pastilla">{{ obtenerTextoEstadoOferta(ofertaSeleccionada) }}</span>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3>Descripción</h3>
+        <p>{{ ofertaSeleccionada.descripcion || 'Esta oferta no tiene descripción.' }}</p>
+      </div>
+
+      <div class="bloque">
+        <h3>Información de la oferta</h3>
+        <div class="pastillas">
+          <span class="chip" *ngIf="ofertaSeleccionada.categoria">{{ ofertaSeleccionada.categoria }}</span>
+          <span class="chip" *ngIf="ofertaSeleccionada.modalidad">{{ ofertaSeleccionada.modalidad }}</span>
+          <span class="chip" *ngIf="ofertaSeleccionada.experiencia">{{ ofertaSeleccionada.experiencia }}</span>
+          <span class="chip" *ngIf="ofertaSeleccionada.tipoDuracion">{{ ofertaSeleccionada.tipoDuracion }}</span>
+          <span class="chip" *ngIf="ofertaSeleccionada.fechaPublicacion">Publicado {{ ofertaSeleccionada.fechaPublicacion }}</span>
+          <span class="chip" *ngIf="ofertaSeleccionada.fechaTerminoPostulacion">Postula hasta {{ ofertaSeleccionada.fechaTerminoPostulacion }}</span>
+        </div>
+      </div>
+
+      <div class="bloque" *ngIf="ofertaSeleccionada.habilidades && ofertaSeleccionada.habilidades.length">
+        <h3>Habilidades requeridas</h3>
+        <div class="pastillas">
+          <span class="chip" *ngFor="let habilidad of ofertaSeleccionada.habilidades">{{ habilidad.nombre }}</span>
+        </div>
+      </div>
     </div>
 
-    <div
-      class="opennew"
-      *ngIf="puedeEditar(ofertaSeleccionada)"
-      (click)="editarOferta(ofertaSeleccionada)">
-      Editar oferta
+    <div class="detalle-lateral">
+      <div class="caja">
+        <button type="button" class="boton principal" (click)="verPostulantes(ofertaSeleccionada)">Ver postulantes</button>
+        <button type="button" class="boton principal" *ngIf="!puedeEditar(ofertaSeleccionada)" (click)="volverAPublicar(ofertaSeleccionada)">Volver a publicar</button>
+        <button type="button" class="boton borde" *ngIf="puedeEditar(ofertaSeleccionada)" [disabled]="gestionandoOferta" (click)="editarOferta(ofertaSeleccionada)">Editar oferta</button>
+        <button type="button" class="boton borde" *ngIf="puedeEditar(ofertaSeleccionada)" [disabled]="gestionandoOferta" (click)="finalizarOfertaDesdeDetalle(ofertaSeleccionada)">{{ gestionandoOferta ? 'Procesando...' : 'Finalizar oferta' }}</button>
+        <button type="button" class="boton borde" [disabled]="gestionandoOferta" (click)="cerrarDetalle()">Cerrar</button>
+        <button type="button" class="eliminar" [disabled]="gestionandoOferta" (click)="eliminarOferta(ofertaSeleccionada)">{{ gestionandoOferta ? 'Procesando...' : 'Eliminar oferta' }}</button>
+      </div>
+
+      <div class="caja">
+        <div class="caja-titulo">Resumen</div>
+        <div>
+          <div class="resumen-fila" *ngIf="ofertaSeleccionada.montoTotal !== undefined && ofertaSeleccionada.montoTotal !== null"><span>Monto</span><strong>S/&nbsp;{{ ofertaSeleccionada.montoTotal }}</strong></div>
+          <div class="resumen-fila" *ngIf="ofertaSeleccionada.categoria"><span>Categoría</span><strong>{{ ofertaSeleccionada.categoria }}</strong></div>
+          <div class="resumen-fila" *ngIf="ofertaSeleccionada.modalidad"><span>Modalidad</span><strong>{{ ofertaSeleccionada.modalidad }}</strong></div>
+          <div class="resumen-fila" *ngIf="ofertaSeleccionada.experiencia"><span>Experiencia</span><strong>{{ ofertaSeleccionada.experiencia }}</strong></div>
+          <div class="resumen-fila" *ngIf="ofertaSeleccionada.distrito"><span>Ubicación</span><strong>{{ ofertaSeleccionada.distrito }}</strong></div>
+          <div class="resumen-fila" *ngIf="ofertaSeleccionada.tipoDuracion"><span>Duración</span><strong>{{ ofertaSeleccionada.tipoDuracion }}</strong></div>
+          <div class="resumen-fila"><span>Estado</span><strong>{{ obtenerTextoEstadoOferta(ofertaSeleccionada) }}</strong></div>
+        </div>
+      </div>
     </div>
   </div>
-
-  <div class="d-content">
-
-    <div class="d-left">
-
-      <h2 class="d-title">
-        {{ ofertaSeleccionada.titulo }}
-      </h2>
-
-      <div class="d-meta">
-        <span *ngIf="ofertaSeleccionada.empleador">
-          {{ ofertaSeleccionada.empleador }}
-        </span>
-
-        <span *ngIf="ofertaSeleccionada.distrito">
-          {{ ofertaSeleccionada.distrito }}
-        </span>
-
-        <span *ngIf="ofertaSeleccionada.montoTotal !== undefined && ofertaSeleccionada.montoTotal !== null">
-          S/ {{ ofertaSeleccionada.montoTotal }}
-        </span>
-      </div>
-
-      <div class="section">
-        <h3 class="sec-title">Descripción</h3>
-        <p class="p">
-          {{ ofertaSeleccionada.descripcion || 'Esta oferta no tiene descripción registrada.' }}
-        </p>
-      </div>
-
-      <div class="section">
-        <h3 class="sec-title">Información de la oferta</h3>
-
-        <div class="chipslight">
-          <span class="chiplight" *ngIf="ofertaSeleccionada.categoria">
-            {{ ofertaSeleccionada.categoria }}
-          </span>
-
-          <span class="chiplight" *ngIf="ofertaSeleccionada.modalidad">
-            {{ ofertaSeleccionada.modalidad }}
-          </span>
-
-          <span class="chiplight" *ngIf="ofertaSeleccionada.experiencia">
-            {{ ofertaSeleccionada.experiencia }}
-          </span>
-
-          <span class="chiplight" *ngIf="ofertaSeleccionada.tipoDuracion">
-            {{ ofertaSeleccionada.tipoDuracion }}
-          </span>
-
-          <span class="chiplight">
-            Estado: {{ obtenerTextoEstadoOferta(ofertaSeleccionada) }}
-          </span>
-
-          <span class="chiplight" *ngIf="ofertaSeleccionada.fechaPublicacion">
-            Publicado: {{ ofertaSeleccionada.fechaPublicacion }}
-          </span>
-
-          <span class="chiplight" *ngIf="ofertaSeleccionada.fechaTerminoPostulacion">
-            Postulaciones hasta: {{ ofertaSeleccionada.fechaTerminoPostulacion }}
-          </span>
-        </div>
-      </div>
-
-      <div class="section" *ngIf="ofertaSeleccionada.habilidades && ofertaSeleccionada.habilidades.length">
-        <h3 class="sec-title">Habilidades requeridas</h3>
-
-        <div class="chipslight">
-          <span class="chiplight" *ngFor="let habilidad of ofertaSeleccionada.habilidades">
-            {{ habilidad.nombre }}
-          </span>
-        </div>
-      </div>
-
-      <div class="section" *ngIf="ofertaSeleccionada.estadoOferta === 'FINALIZADA'">
-        <h3 class="sec-title">Oferta finalizada</h3>
-
-        <p class="p">
-          Esta oferta ya fue finalizada, ya sea manualmente o porque terminó su periodo de postulación.
-          Puedes seguir revisando los postulantes recibidos, pero no se aceptan nuevas postulaciones.
-        </p>
-      </div>
-
-    </div>
-
-    <div class="d-right">
-
-      <div class="applyBox">
-
-        <div class="applyActions">
-          <button
-            class="applyBtn primary"
-            type="button"
-            (click)="verPostulantes(ofertaSeleccionada)">
-            Ver postulantes
-          </button>
-
-          <button
-            class="applyBtn secondary"
-            type="button"
-            *ngIf="puedeEditar(ofertaSeleccionada)"
-            [disabled]="gestionandoOferta"
-            (click)="editarOferta(ofertaSeleccionada)">
-            Editar oferta
-          </button>
-
-          <button
-            class="applyBtn warning"
-            type="button"
-            *ngIf="puedeEditar(ofertaSeleccionada)"
-            [disabled]="gestionandoOferta"
-            (click)="finalizarOfertaDesdeDetalle(ofertaSeleccionada)">
-            {{ gestionandoOferta ? 'Procesando...' : 'Finalizar oferta' }}
-          </button>
-
-          <button
-            class="applyBtn danger"
-            type="button"
-            [disabled]="gestionandoOferta"
-            (click)="eliminarOferta(ofertaSeleccionada)">
-            {{ gestionandoOferta ? 'Procesando...' : 'Eliminar oferta' }}
-          </button>
-
-          <button
-            class="applyBtn secondary"
-            type="button"
-            [disabled]="gestionandoOferta"
-            (click)="cerrarDetalle()">
-            Cerrar
-          </button>
-        </div>
-
-        <div class="applyMeta">
-          Aquí puedes revisar cómo se ve tu oferta para los empleados y gestionar sus postulaciones.
-        </div>
-
-      </div>
-
-      <div class="rightBlock">
-        <p class="rbTitle">Resumen</p>
-
-        <div class="rbRow" *ngIf="ofertaSeleccionada.montoTotal !== undefined && ofertaSeleccionada.montoTotal !== null">
-          <span>Monto</span>
-          <strong>S/ {{ ofertaSeleccionada.montoTotal }}</strong>
-        </div>
-
-        <div class="rbRow" *ngIf="ofertaSeleccionada.categoria">
-          <span>Categoría</span>
-          <strong>{{ ofertaSeleccionada.categoria }}</strong>
-        </div>
-
-        <div class="rbRow" *ngIf="ofertaSeleccionada.experiencia">
-          <span>Experiencia</span>
-          <strong>{{ ofertaSeleccionada.experiencia }}</strong>
-        </div>
-
-        <div class="rbRow" *ngIf="ofertaSeleccionada.distrito">
-          <span>Ubicación</span>
-          <strong>{{ ofertaSeleccionada.distrito }}</strong>
-        </div>
-
-        <div class="rbRow" *ngIf="ofertaSeleccionada.modalidad">
-          <span>Modalidad</span>
-          <strong>{{ ofertaSeleccionada.modalidad }}</strong>
-        </div>
-
-        <div class="rbRow" *ngIf="ofertaSeleccionada.tipoDuracion">
-          <span>Duración</span>
-          <strong>{{ ofertaSeleccionada.tipoDuracion }}</strong>
-        </div>
-
-        <div class="rbRow">
-          <span>Estado</span>
-          <strong>{{ obtenerTextoEstadoOferta(ofertaSeleccionada) }}</strong>
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
 </aside>

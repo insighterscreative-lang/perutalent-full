@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.response.ApiError;
@@ -41,6 +42,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiError> handleForbidden(ForbiddenException ex) {
+        return buildResponse(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -59,6 +65,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateApplicationException.class)
     public ResponseEntity<ApiError> handleDuplicate(DuplicateApplicationException ex) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleMaxUpload(MaxUploadSizeExceededException ex) {
+        return buildResponse(
+                HttpStatus.PAYLOAD_TOO_LARGE,
+                "Los archivos son demasiado pesados. Cada archivo puede pesar hasta 20 MB y las imágenes de perfil hasta 2 MB."
+        );
     }
 
     @ExceptionHandler(RuntimeException.class)

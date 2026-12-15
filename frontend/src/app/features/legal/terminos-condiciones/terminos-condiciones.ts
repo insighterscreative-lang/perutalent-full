@@ -9,4 +9,8 @@ import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
   templateUrl: './terminos-condiciones.html',
   styleUrl: './terminos-condiciones.scss'
 })
-export class TerminosCondicionesComponent {}
+export class TerminosCondicionesComponent {
+  ir(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}

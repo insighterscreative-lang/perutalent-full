@@ -77,6 +77,8 @@ public class OfertaLaboralService {
     private final OfertaHabilidadRepository ofertaHabilidadRepository;
     private final PostulacionRepository postulacionRepository;
     private final CalificacionRepository calificacionRepository;
+    private final com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.TrabajoRepository trabajoRepository;
+    private final com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.MensajeChatRepository mensajeChatRepository;
     private final S3StorageService s3StorageService;
     private final EmpleadoCategoriaRepository empleadoCategoriaRepository;
     private final SuscripcionService suscripcionService;
@@ -225,6 +227,10 @@ public class OfertaLaboralService {
 
         validarPropietarioOferta(oferta, empleador);
 
+        if (trabajoRepository.findFirstByOfertaId(idOferta).isPresent()) {
+            throw new ConflictException("Esta oferta tiene un trabajo contratado y no se puede eliminar");
+        }
+
         // Eliminación real: se borra la oferta y todo lo que depende directamente de ella.
         // Si el empleador solo quiere conservar historial, debe usar "Finalizar oferta".
         // Antes de borrar las postulaciones en BD, limpiamos sus CVs propios en S3.
@@ -232,6 +238,7 @@ public class OfertaLaboralService {
         eliminarCvsDePostulacionEnS3(idOferta);
 
         calificacionRepository.deleteByOfertaId(idOferta);
+        mensajeChatRepository.deleteByOfertaId(idOferta);
         postulacionRepository.deleteByIdOfertaId(idOferta);
         ofertaHabilidadRepository.deleteByOfertaId(idOferta);
         ofertaLaboralRepository.delete(oferta);

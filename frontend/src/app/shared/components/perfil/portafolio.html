@@ -1,0 +1,96 @@
+<div class="pt-vacio" *ngIf="!cargando && !lista.length">{{ editable ? 'Agrega piezas de tu trabajo: imágenes, videos, PDF o enlaces de Instagram, Facebook o Drive.' : 'Sin piezas publicadas.' }}</div>
+<div class="rejilla" [class.tres]="tres" *ngIf="lista.length">
+  <button type="button" class="pieza" *ngFor="let p of ordenadas" (click)="ver(p)">
+    <div class="vista">
+      <img *ngIf="esImagen(p)" [ptSrc]="ruta(p)" [alt]="p.titulo">
+      <video *ngIf="esVideo(p)" [ptSrc]="ruta(p)" muted preload="metadata"></video>
+      <iframe *ngIf="esPdf(p)" [ptSrc]="ruta(p)" [title]="p.titulo" tabindex="-1"></iframe>
+      <ng-container *ngIf="p.tipo === 'ENLACE'">
+        <iframe *ngIf="embed(p.enlace) as url" [src]="url" [title]="p.titulo" tabindex="-1" loading="lazy"></iframe>
+        <span class="vista-icono" *ngIf="!embed(p.enlace)"><b>URL</b>{{ p.enlace }}</span>
+        <span class="plataforma">{{ nombrePlataforma(p) }}</span>
+      </ng-container>
+    </div>
+    <span class="pieza-texto">
+      <strong>{{ p.titulo }}</strong>
+      <span>{{ p.categoria || (p.idTrabajo ? 'Trabajo en PeruTalent' : '') }}</span>
+    </span>
+  </button>
+</div>
+
+<ng-container *ngIf="modo">
+  <div class="pt-capa" (click)="cerrar()"></div>
+  <div class="pt-dialogo ancho" role="dialog">
+    <div class="pt-dialogo-cab">
+      <h2>{{ modo === 'ver' ? actual?.titulo : (actual ? 'Editar pieza' : 'Agregar pieza') }}</h2>
+      <button type="button" class="pt-cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
+    </div>
+
+    <div class="pt-dialogo-cuerpo" *ngIf="modo === 'ver' && actual">
+      <div class="visor" [class.ig]="esInstagram(actual.enlace)">
+        <img *ngIf="esImagen(actual)" [ptSrc]="ruta(actual)" [alt]="actual.titulo">
+        <video *ngIf="esVideo(actual)" [ptSrc]="ruta(actual)" controls></video>
+        <iframe *ngIf="esPdf(actual)" [ptSrc]="ruta(actual)" [title]="actual.titulo"></iframe>
+        <iframe *ngIf="actual.tipo === 'ENLACE' && embed(actual.enlace) as url" [src]="url" [title]="actual.titulo" allowfullscreen></iframe>
+        <button type="button" class="pt-btn" *ngIf="actual.tipo === 'ENLACE' && !embed(actual.enlace)" (click)="abrirEnlace(actual)">Abrir enlace</button>
+      </div>
+      <div class="pt-chips" *ngIf="actual.categoria || actual.idTrabajo">
+        <span class="pt-chip" *ngIf="actual.categoria">{{ actual.categoria }}</span>
+        <span class="pt-chip" *ngIf="actual.idTrabajo">Trabajo en PeruTalent</span>
+      </div>
+      <p class="pt-texto" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
+    </div>
+
+    <div class="pt-dialogo-cuerpo" *ngIf="modo === 'editar'">
+      <div class="pt-error" *ngIf="error">{{ error }}</div>
+      <div class="pt-tabs modo-subida" role="tablist">
+        <button type="button" role="tab" class="pt-tab" [class.activa]="fuente === 'archivo'" (click)="fuente = 'archivo'">Subir archivo</button>
+        <button type="button" role="tab" class="pt-tab" [class.activa]="fuente === 'enlace'" (click)="fuente = 'enlace'">Pegar enlace</button>
+      </div>
+
+      <ng-container *ngIf="fuente === 'archivo'">
+        <div class="visor" *ngIf="vistaLocal">
+          <img *ngIf="archivo?.type?.startsWith('image/')" [src]="vistaLocal" alt="">
+          <video *ngIf="archivo?.type?.startsWith('video/')" [src]="vistaLocal" controls></video>
+        </div>
+        <div class="fila-campo">
+          <span class="pt-campo campo-archivo">{{ archivo?.name || actual?.archivoNombre || 'Imagen, video o PDF' }}</span>
+          <label class="pt-btn">{{ archivo || actual?.tieneArchivo ? 'Cambiar archivo' : 'Subir' }}<input type="file" accept="image/*,video/*,application/pdf" hidden (change)="elegirArchivo($event)"></label>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="fuente === 'enlace'">
+        <label class="pt-campo-grupo">
+          <span class="pt-lbl">Enlace de Instagram, Facebook o Drive</span>
+          <input class="pt-campo" [(ngModel)]="form.enlace" placeholder="https://www.instagram.com/p/...">
+        </label>
+        <div class="visor" [class.ig]="esInstagram(form.enlace)" *ngIf="embed(form.enlace.trim()) as url">
+          <iframe [src]="url" title="Vista previa"></iframe>
+        </div>
+      </ng-container>
+
+      <div class="pt-g2">
+        <label class="pt-campo-grupo"><span class="pt-lbl">Título</span><input class="pt-campo" [(ngModel)]="form.titulo" maxlength="150"></label>
+        <label class="pt-campo-grupo">
+          <span class="pt-lbl">Categoría</span>
+          <select class="pt-campo" [(ngModel)]="form.idCategoria">
+            <option value="">Sin categoría</option>
+            <option *ngFor="let c of categorias" [value]="c.id">{{ c.nombre }}</option>
+          </select>
+        </label>
+      </div>
+      <label class="pt-campo-grupo"><span class="pt-lbl">Descripción</span><textarea class="pt-campo" [(ngModel)]="form.descripcion" maxlength="1000"></textarea></label>
+    </div>
+
+    <div class="pt-dialogo-pie">
+      <ng-container *ngIf="modo === 'ver'">
+        <button type="button" class="pt-btn" (click)="cerrar()">Cerrar</button>
+        <button type="button" class="pt-btn pt-btn-p" *ngIf="editable && actual" (click)="editar(actual)">Editar</button>
+      </ng-container>
+      <ng-container *ngIf="modo === 'editar'">
+        <button type="button" class="pt-btn" [class.pt-btn-peligro]="actual" (click)="actual ? eliminar() : cerrar()">{{ actual ? 'Eliminar' : 'Cancelar' }}</button>
+        <button type="button" class="pt-btn pt-btn-p" [disabled]="guardando" (click)="guardar()">Guardar</button>
+      </ng-container>
+    </div>
+  </div>
+</ng-container>

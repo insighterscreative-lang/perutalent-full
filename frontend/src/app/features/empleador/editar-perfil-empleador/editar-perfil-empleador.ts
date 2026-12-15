@@ -29,6 +29,7 @@ export class EditarPerfilEmpleadorComponent implements OnInit {
   logoSeleccionado: File | null = null;
   nombreLogoSeleccionado = '';
   previewLogo = '';
+  idEmpleador = 0;
 
   categorias: CatalogoItem[] = [];
   busquedaCategorias = '';
@@ -57,6 +58,42 @@ export class EditarPerfilEmpleadorComponent implements OnInit {
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
+
+  selectorAbierto = false;
+
+  categoriasElegidas(): CatalogoItem[] {
+    const ids = this.perfil.categoriasId ?? [];
+    return this.categorias.filter(item => ids.includes(item.id));
+  }
+
+  categoriasSugeridas(): CatalogoItem[] {
+    const ids = this.perfil.categoriasId ?? [];
+    return this.filtrarCatalogo(this.categorias, this.busquedaCategorias).filter(item => !ids.includes(item.id));
+  }
+
+  cerrarSelector(): void {
+    setTimeout(() => {
+      this.selectorAbierto = false;
+      this.cdr.detectChanges();
+    }, 150);
+  }
+
+  obtenerUrlLogoActual(): string {
+    if (this.previewLogo) {
+      return this.previewLogo;
+    }
+
+    if (!this.perfil.logoEmpleador || !this.idEmpleador) {
+      return '';
+    }
+
+    return this.empleadorService.obtenerUrlLogoPublico(this.idEmpleador, this.perfil.logoEmpleador);
+  }
+
+  obtenerInicialesLogo(): string {
+    const palabras = (this.perfil.nombreComercial || '').trim().split(/\s+/).filter(Boolean);
+    return palabras.slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('') || 'TP';
+  }
 
   ngOnInit(): void {
     this.cargarCatalogosYPerfil();
@@ -110,6 +147,7 @@ export class EditarPerfilEmpleadorComponent implements OnInit {
   }
 
   private mapearResponseAFormulario(data: EmpleadorResponse): void {
+    this.idEmpleador = data.idEmpleador || 0;
     this.perfil = {
       tipoEmpleador: data.tipoEmpleador || '',
       nombreComercial: data.nombreComercial || '',

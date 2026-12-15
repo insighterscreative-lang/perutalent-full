@@ -1,234 +1,123 @@
 <app-topbar></app-topbar>
 
-<main class="legal-page">
-  <section class="legal-hero">
-    <span class="legal-badge">Atención al usuario</span>
+<div class="pagina">
+  <div class="contenido estrecho">
 
-    <h1>Libro de Reclamaciones</h1>
-
-    <p>
-      Registra una queja o reclamo relacionado con el uso de PeruTalent. La solicitud
-      quedará guardada y se enviará al equipo responsable para su revisión.
-    </p>
-  </section>
-
-  <section class="result-card success-card" *ngIf="resultado">
-    <span class="result-icon">✓</span>
-    <div>
-      <h2>Solicitud registrada correctamente</h2>
-      <p>
-        Tu código de seguimiento es
-        <strong>{{ resultado.codigoReclamo }}</strong>.
-        También enviamos una constancia al correo indicado.
-      </p>
-      <span class="status-pill">Estado: {{ resultado.estado }}</span>
+    <div class="titulo-fila">
+      <h1>Libro de Reclamaciones</h1>
+      <span class="estado curso">Hoja de reclamación digital</span>
     </div>
-  </section>
 
-  <section class="result-card error-card" *ngIf="error">
-    <span class="result-icon">!</span>
-    <div>
-      <h2>No se pudo completar el registro</h2>
-      <p>{{ error }}</p>
-    </div>
-  </section>
-
-  <section class="legal-card">
-    <div class="claim-header">
+    <section class="tarjeta resultado" *ngIf="resultado">
+      <span class="icono-resultado">✓</span>
       <div>
-        <h2>Registrar reclamo o queja</h2>
-        <p>
-          Completa la información con datos claros y veraces. Los campos marcados
-          como obligatorios son necesarios para registrar la solicitud.
-        </p>
+        <h2>Solicitud registrada</h2>
+        <span>Código de seguimiento <strong>{{ resultado.codigoReclamo }}</strong> · Estado: {{ resultado.estado }}</span>
       </div>
+    </section>
 
-      <span class="claim-code">Hoja de reclamación digital</span>
-    </div>
+    <p class="mensaje error" *ngIf="error">{{ error }}</p>
 
-    <form
-      #reclamoForm="ngForm"
-      class="claims-form"
-      novalidate
-      (ngSubmit)="enviarReclamo(reclamoForm)">
+    <section class="tarjeta">
+      <form #reclamoForm="ngForm" class="formulario" (ngSubmit)="enviarReclamo(reclamoForm)">
 
-      <h3>1. Datos del consumidor</h3>
+        <div class="bloque">
+          <div class="bloque-titulo"><span class="numero-bloque">1</span><h2>Tus datos</h2></div>
+          <div class="rejilla tres">
+            <label class="campo">
+              <span>Nombre completo</span>
+              <input type="text" name="nombreCompleto" [(ngModel)]="reclamo.nombreCompleto" maxlength="120" required>
+            </label>
+            <label class="campo">
+              <span>Correo electrónico</span>
+              <input type="email" name="email" [(ngModel)]="reclamo.email" maxlength="150" placeholder="correo@ejemplo.com" required>
+            </label>
+            <label class="campo">
+              <span>Teléfono</span>
+              <input type="tel" name="telefono" [(ngModel)]="reclamo.telefono" maxlength="30">
+            </label>
+            <label class="campo">
+              <span>Tipo de documento</span>
+              <select name="tipoDocumento" [(ngModel)]="reclamo.tipoDocumento" required>
+                <option value="">Seleccionar</option>
+                <option value="DNI">DNI</option>
+                <option value="CE">Carné de extranjería</option>
+                <option value="PASAPORTE">Pasaporte</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span>Número de documento</span>
+              <input type="text" name="numeroDocumento" [(ngModel)]="reclamo.numeroDocumento" minlength="5" maxlength="30" pattern="[A-Za-z0-9.-]+" required>
+            </label>
+          </div>
+        </div>
 
-      <div class="form-grid">
-        <label>
-          Nombre completo *
-          <input
-            type="text"
-            name="nombreCompleto"
-            [(ngModel)]="reclamo.nombreCompleto"
-            minlength="3"
-            maxlength="120"
-            placeholder="Ej. Juan Pérez"
-            required>
+        <div class="separador"></div>
+
+        <div class="bloque">
+          <div class="bloque-titulo"><span class="numero-bloque">2</span><h2>Servicio</h2></div>
+          <div class="rejilla dos">
+            <label class="campo">
+              <span>Servicio relacionado</span>
+              <select name="servicioRelacionado" [(ngModel)]="reclamo.servicioRelacionado" required>
+                <option value="">Seleccionar</option>
+                <option value="PLAN">Plan o suscripción</option>
+                <option value="POSTULACION">Postulación laboral</option>
+                <option value="OFERTA">Publicación de oferta</option>
+                <option value="CUENTA">Cuenta de usuario</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span>Monto reclamado (opcional)</span>
+              <input type="number" name="montoReclamado" [(ngModel)]="reclamo.montoReclamado" min="0" step="0.01">
+            </label>
+          </div>
+        </div>
+
+        <div class="separador"></div>
+
+        <div class="bloque">
+          <div class="bloque-titulo"><span class="numero-bloque">3</span><h2>Tu solicitud</h2></div>
+          <div class="rejilla dos">
+            <label class="campo">
+              <span>Tipo de solicitud</span>
+              <select name="tipoSolicitud" [(ngModel)]="reclamo.tipoSolicitud" required>
+                <option value="">Seleccionar</option>
+                <option value="RECLAMO">Reclamo</option>
+                <option value="QUEJA">Queja</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span>Asunto</span>
+              <input type="text" name="asunto" [(ngModel)]="reclamo.asunto" maxlength="150" required>
+            </label>
+          </div>
+
+          <label class="campo">
+            <span class="con-contador">Detalle <small>{{ reclamo.detalle.length }}/2500</small></span>
+            <textarea name="detalle" rows="4" [(ngModel)]="reclamo.detalle" minlength="10" maxlength="2500" placeholder="Cuéntanos qué pasó" required></textarea>
+          </label>
+
+          <label class="campo">
+            <span class="con-contador">Tu pedido <small>{{ reclamo.pedido.length }}/1500</small></span>
+            <textarea name="pedido" rows="3" [(ngModel)]="reclamo.pedido" minlength="5" maxlength="1500" placeholder="Qué solución esperas" required></textarea>
+          </label>
+        </div>
+
+        <label class="casilla">
+          <input type="checkbox" name="aceptaDeclaracion" [(ngModel)]="reclamo.aceptaDeclaracion" required>
+          <span>Declaro que la información es correcta y verdadera</span>
         </label>
 
-        <label>
-          Correo electrónico *
-          <input
-            type="email"
-            name="email"
-            [(ngModel)]="reclamo.email"
-            maxlength="150"
-            placeholder="correo@ejemplo.com"
-            required
-            email>
-        </label>
-
-        <label>
-          Teléfono
-          <input
-            type="tel"
-            name="telefono"
-            [(ngModel)]="reclamo.telefono"
-            maxlength="30"
-            placeholder="+51 999 999 999">
-        </label>
-
-        <label>
-          Tipo de documento *
-          <select
-            name="tipoDocumento"
-            [(ngModel)]="reclamo.tipoDocumento"
-            required>
-            <option value="">Selecciona una opción</option>
-            <option value="DNI">DNI</option>
-            <option value="CE">Carné de extranjería</option>
-            <option value="PASAPORTE">Pasaporte</option>
-            <option value="OTRO">Otro</option>
-          </select>
-        </label>
-
-        <label>
-          Número de documento *
-          <input
-            type="text"
-            name="numeroDocumento"
-            [(ngModel)]="reclamo.numeroDocumento"
-            minlength="5"
-            maxlength="30"
-            pattern="[A-Za-z0-9.-]+"
-            placeholder="Número de identificación"
-            required>
-        </label>
-      </div>
-
-      <h3>2. Identificación del servicio</h3>
-
-      <div class="form-grid">
-        <label>
-          Servicio relacionado *
-          <select
-            name="servicioRelacionado"
-            [(ngModel)]="reclamo.servicioRelacionado"
-            required>
-            <option value="">Selecciona una opción</option>
-            <option value="PLAN">Plan o suscripción</option>
-            <option value="POSTULACION">Postulación laboral</option>
-            <option value="OFERTA">Publicación de oferta</option>
-            <option value="CUENTA">Cuenta de usuario</option>
-            <option value="OTRO">Otro</option>
-          </select>
-        </label>
-
-        <label>
-          Monto reclamado, si aplica
-          <input
-            type="number"
-            name="montoReclamado"
-            [(ngModel)]="reclamo.montoReclamado"
-            min="0"
-            step="0.01"
-            placeholder="Ej. 19.90">
-        </label>
-      </div>
-
-      <h3>3. Detalle de la solicitud</h3>
-
-      <div class="form-grid">
-        <label>
-          Tipo de solicitud *
-          <select
-            name="tipoSolicitud"
-            [(ngModel)]="reclamo.tipoSolicitud"
-            required>
-            <option value="">Selecciona una opción</option>
-            <option value="RECLAMO">Reclamo</option>
-            <option value="QUEJA">Queja</option>
-          </select>
-        </label>
-
-        <label>
-          Asunto *
-          <input
-            type="text"
-            name="asunto"
-            [(ngModel)]="reclamo.asunto"
-            minlength="5"
-            maxlength="150"
-            placeholder="Describe brevemente el motivo"
-            required>
-        </label>
-      </div>
-
-      <label>
-        Detalle del reclamo o queja *
-        <textarea
-          name="detalle"
-          [(ngModel)]="reclamo.detalle"
-          rows="6"
-          minlength="10"
-          maxlength="2500"
-          placeholder="Explica el caso con el mayor detalle posible"
-          required></textarea>
-        <small>{{ reclamo.detalle.length }}/2500</small>
-      </label>
-
-      <label>
-        Pedido del consumidor *
-        <textarea
-          name="pedido"
-          [(ngModel)]="reclamo.pedido"
-          rows="4"
-          minlength="5"
-          maxlength="1500"
-          placeholder="Indica qué solución solicitas"
-          required></textarea>
-        <small>{{ reclamo.pedido.length }}/1500</small>
-      </label>
-
-      <label class="check-row">
-        <input
-          type="checkbox"
-          name="aceptaDeclaracion"
-          [(ngModel)]="reclamo.aceptaDeclaracion"
-          required>
-        <span>
-          Declaro que la información proporcionada es correcta y autorizo su uso
-          para atender esta solicitud.
-        </span>
-      </label>
-
-      <div class="claims-note">
-        <strong>Nota:</strong>
-        La presentación de un reclamo no impide acudir a otros mecanismos de
-        solución de controversias ni limita los derechos del consumidor.
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" [disabled]="enviando">
-          {{ enviando ? 'Registrando solicitud...' : 'Enviar solicitud' }}
-        </button>
-      </div>
-    </form>
-
-    <p class="legal-note">
-      Las solicitudes se guardan en la plataforma y se envían a
-      <a href="mailto:insighters.creative@gmail.com">insighters.creative@gmail.com</a>.
-    </p>
-  </section>
-</main>
+        <div class="pie-formulario">
+          <span class="nota">También llega a <a href="mailto:insighters.creative@gmail.com">insighters.creative&#64;gmail.com</a></span>
+          <button type="submit" class="boton principal" [disabled]="enviando">
+            {{ enviando ? 'Enviando...' : 'Enviar solicitud' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

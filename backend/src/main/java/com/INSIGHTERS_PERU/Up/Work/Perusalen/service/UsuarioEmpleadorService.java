@@ -53,6 +53,7 @@ public class UsuarioEmpleadorService {
     private final OfertaLaboralRepository ofertaLaboralRepository;
 
     private final S3StorageService s3StorageService;
+    private final TrabajoService trabajoService;
     private final EmailService emailService;
 
     @Transactional
@@ -466,14 +467,21 @@ public class UsuarioEmpleadorService {
 
         response.setTrabajosActivosDetalle(
                 trabajosActivos.stream()
-                        .map(usuarioEmpleadorMapper::toTrabajoPerfilDTO)
+                        .map(this::trabajoPerfil)
                         .toList()
         );
 
         response.setTrabajosFinalizadosDetalle(
                 trabajosFinalizados.stream()
-                        .map(usuarioEmpleadorMapper::toTrabajoPerfilDTO)
+                        .map(this::trabajoPerfil)
                         .toList()
         );
+    }
+
+    private com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.TrabajoPerfilDTO trabajoPerfil(OfertaLaboral oferta) {
+        var dto = usuarioEmpleadorMapper.toTrabajoPerfilDTO(oferta);
+        trabajoService.trabajoDeOferta(oferta.getId())
+                .ifPresent(trabajo -> trabajoService.completarPerfil(dto, trabajo, false));
+        return dto;
     }
 }

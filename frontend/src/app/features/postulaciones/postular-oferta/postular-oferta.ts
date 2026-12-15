@@ -9,10 +9,11 @@ import { OfertaService } from '../../../core/services/oferta.service';
 import { PostulacionService } from '../../../core/services/postulacion';
 import { SuscripcionService } from '../../../core/services/suscripcion';
 
+import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
 @Component({
   selector: 'app-postular-oferta',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TopbarComponent],
   templateUrl: './postular-oferta.html',
   styleUrl: './postular-oferta.scss'
 })
@@ -166,6 +167,13 @@ export class PostularOfertaComponent implements OnInit {
 
     if (archivo.type !== 'application/pdf') {
       this.mensajeError = 'El CV debe ser un archivo PDF.';
+      this.cvSeleccionado = null;
+      input.value = '';
+      return;
+    }
+
+    if (archivo.size > 20 * 1024 * 1024) {
+      this.mensajeError = 'El CV no debe superar los 20 MB.';
       this.cvSeleccionado = null;
       input.value = '';
       return;

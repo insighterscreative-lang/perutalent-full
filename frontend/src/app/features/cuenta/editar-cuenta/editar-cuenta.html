@@ -1,182 +1,111 @@
 <app-topbar></app-topbar>
 
-<section class="account-page">
-  <div class="account-header">
-    <div>
-      <p class="eyebrow">Configuración</p>
-      <h1>Información de la cuenta</h1>
-      <p>
-        Administra los datos de acceso de tu cuenta. Esta sección es independiente
-        del perfil público de empleado o empleador.
-      </p>
-    </div>
+<div class="pagina">
+  <div class="contenido">
 
-    <button type="button" class="btn-secondary" (click)="volver()">
-      Volver
-    </button>
-  </div>
+    <h1>Cuenta</h1>
 
-  <div class="state-card" *ngIf="cargando">
-    Cargando información de cuenta...
-  </div>
+    <div class="aviso" *ngIf="cargando">Cargando información de la cuenta...</div>
+    <p class="mensaje error" *ngIf="mensajeError">{{ mensajeError }}</p>
+    <p class="mensaje exito" *ngIf="mensajeExito">{{ mensajeExito }}</p>
 
-  <div class="alert error" *ngIf="mensajeError">
-    {{ mensajeError }}
-  </div>
+    <ng-container *ngIf="!cargando && cuenta">
 
-  <div class="alert success" *ngIf="mensajeExito">
-    {{ mensajeExito }}
-  </div>
-
-  <div class="account-grid" *ngIf="!cargando && cuenta">
-
-    <article class="account-card summary-card">
-      <h2>Resumen</h2>
-
-      <div class="summary-row">
-        <span>Correo actual</span>
-        <strong>{{ cuenta.email }}</strong>
+      <div class="resumen-cuenta">
+        <div class="dato-caja">
+          <span>Correo actual</span>
+          <strong>{{ cuenta.email }}</strong>
+        </div>
+        <div class="dato-caja">
+          <span>Tipo de cuenta</span>
+          <strong>{{ tipoCuenta }}</strong>
+        </div>
+        <div class="dato-caja">
+          <span>Miembro desde</span>
+          <strong>{{ cuenta.fechaRegistro }}</strong>
+        </div>
       </div>
 
-      <div class="summary-row">
-        <span>Tipo de cuenta</span>
-        <strong>{{ tipoCuenta }}</strong>
+      <div class="dos-columnas">
+        <section class="tarjeta">
+          <h2>Cambiar correo</h2>
+
+          <form class="formulario" (ngSubmit)="actualizarEmail()">
+            <label class="campo">
+              <span>Nuevo correo</span>
+              <input type="email" name="nuevoEmail" [(ngModel)]="nuevoEmail" placeholder="nuevo.correo@ejemplo.com" required>
+            </label>
+
+            <label class="campo">
+              <span>Contraseña actual</span>
+              <input type="password" name="passwordActualEmail" [(ngModel)]="passwordActualEmail" placeholder="Confirma tu contraseña" required>
+            </label>
+
+            <button type="submit" class="boton principal al-final" [disabled]="guardandoEmail">
+              {{ guardandoEmail ? 'Actualizando...' : 'Actualizar correo' }}
+            </button>
+          </form>
+        </section>
+
+        <section class="tarjeta">
+          <h2>Cambiar contraseña</h2>
+
+          <form class="formulario" (ngSubmit)="actualizarPassword()">
+            <label class="campo">
+              <span>Contraseña actual</span>
+              <input type="password" name="passwordActual" [(ngModel)]="passwordActual" required>
+            </label>
+
+            <label class="campo">
+              <span>Nueva contraseña</span>
+              <input type="password" name="nuevaPassword" [(ngModel)]="nuevaPassword" required>
+            </label>
+
+            <ul class="reglas" aria-label="Requisitos de contraseña">
+              <li [class.valid]="passwordTieneLongitud">Mínimo 8 caracteres</li>
+              <li [class.valid]="passwordTieneMayuscula">Una mayúscula</li>
+              <li [class.valid]="passwordTieneMinuscula">Una minúscula</li>
+              <li [class.valid]="passwordTieneNumero">Un número</li>
+              <li [class.valid]="passwordTieneEspecial">Un carácter especial: @$!%*?&amp;</li>
+            </ul>
+
+            <label class="campo">
+              <span>Confirmar nueva contraseña</span>
+              <input type="password" name="confirmarPassword" [(ngModel)]="confirmarPassword" required>
+            </label>
+
+            <button type="submit" class="boton principal" [disabled]="guardandoPassword || !passwordValida || nuevaPassword !== confirmarPassword">
+              {{ guardandoPassword ? 'Actualizando...' : 'Actualizar contraseña' }}
+            </button>
+          </form>
+        </section>
       </div>
 
-      <div class="summary-row">
-        <span>Fecha de registro</span>
-        <strong>{{ cuenta.fechaRegistro }}</strong>
-      </div>
-    </article>
+      <section class="tarjeta peligro">
+        <div class="tarjeta-cabecera">
+          <h2>Eliminar cuenta</h2>
+          <span class="estado no">No se puede deshacer</span>
+        </div>
 
-    <article class="account-card">
-      <h2>Cambiar correo</h2>
-      <p>
-        Al cambiar el correo, se actualizará también tu sesión actual para que puedas
-        seguir usando la plataforma sin cerrar sesión.
-      </p>
+        <span class="nota">Si tienes Premium con renovación automática, cancélala primero en Suscripción.</span>
 
-      <form (ngSubmit)="actualizarEmail()">
-        <label>
-          Nuevo correo electrónico
-          <input
-            type="email"
-            name="nuevoEmail"
-            [(ngModel)]="nuevoEmail"
-            placeholder="nuevo.correo@ejemplo.com"
-            required
-          >
-        </label>
+        <form class="fila-eliminar" (ngSubmit)="eliminarCuenta()">
+          <label class="campo">
+            <span>Contraseña actual</span>
+            <input type="password" name="passwordEliminar" [(ngModel)]="passwordEliminar" placeholder="Confirma tu contraseña" required>
+          </label>
 
-        <label>
-          Contraseña actual
-          <input
-            type="password"
-            name="passwordActualEmail"
-            [(ngModel)]="passwordActualEmail"
-            placeholder="Confirma tu contraseña actual"
-            required
-          >
-        </label>
+          <label class="campo">
+            <span>Escribe ELIMINAR</span>
+            <input type="text" name="confirmacionEliminar" [(ngModel)]="confirmacionEliminar" placeholder="ELIMINAR" required>
+          </label>
 
-        <button type="submit" class="btn-primary" [disabled]="guardandoEmail">
-          {{ guardandoEmail ? 'Actualizando...' : 'Actualizar correo' }}
-        </button>
-      </form>
-    </article>
+          <button type="submit" class="boton eliminar" [disabled]="eliminandoCuenta">
+            {{ eliminandoCuenta ? 'Eliminando...' : 'Eliminar cuenta' }}
+          </button>
+        </form>
+      </section>
 
-    <article class="account-card">
-      <h2>Cambiar contraseña</h2>
-      <p>
-        Usa una contraseña segura con mayúsculas, minúsculas, números y un carácter especial.
-      </p>
-
-      <form (ngSubmit)="actualizarPassword()">
-        <label>
-          Contraseña actual
-          <input
-            type="password"
-            name="passwordActual"
-            [(ngModel)]="passwordActual"
-            placeholder="Contraseña actual"
-            required
-          >
-        </label>
-
-        <label>
-          Nueva contraseña
-          <input
-            type="password"
-            name="nuevaPassword"
-            [(ngModel)]="nuevaPassword"
-            placeholder="Nueva contraseña"
-            required
-          >
-        </label>
-
-        <ul class="password-rules" aria-label="Requisitos de contraseña">
-          <li [class.valid]="passwordTieneLongitud">Mínimo 8 caracteres</li>
-          <li [class.valid]="passwordTieneMayuscula">Una letra mayúscula</li>
-          <li [class.valid]="passwordTieneMinuscula">Una letra minúscula</li>
-          <li [class.valid]="passwordTieneNumero">Un número</li>
-          <li [class.valid]="passwordTieneEspecial">Un carácter especial: @$!%*?&</li>
-        </ul>
-
-        <label>
-          Confirmar nueva contraseña
-          <input
-            type="password"
-            name="confirmarPassword"
-            [(ngModel)]="confirmarPassword"
-            placeholder="Repite la nueva contraseña"
-            required
-          >
-        </label>
-
-        <button type="submit" class="btn-primary" [disabled]="guardandoPassword || !passwordValida || nuevaPassword !== confirmarPassword">
-          {{ guardandoPassword ? 'Actualizando...' : 'Actualizar contraseña' }}
-        </button>
-      </form>
-    </article>
-
-    <article class="account-card danger-card">
-      <h2>Eliminar cuenta</h2>
-      <p>
-        Esta acción eliminará tu cuenta, perfil, postulaciones, ofertas asociadas y archivos relacionados.
-        No se puede deshacer.
-      </p>
-      <p class="danger-text">
-        Si tienes una suscripción Premium recurrente activa, cancélala primero desde Suscripciones antes de eliminar la cuenta.
-      </p>
-
-      <form (ngSubmit)="eliminarCuenta()">
-        <label>
-          Contraseña actual
-          <input
-            type="password"
-            name="passwordEliminar"
-            [(ngModel)]="passwordEliminar"
-            placeholder="Confirma tu contraseña actual"
-            required
-          >
-        </label>
-
-        <label>
-          Escribe ELIMINAR para confirmar
-          <input
-            type="text"
-            name="confirmacionEliminar"
-            [(ngModel)]="confirmacionEliminar"
-            placeholder="ELIMINAR"
-            required
-          >
-        </label>
-
-        <button type="submit" class="btn-danger" [disabled]="eliminandoCuenta">
-          {{ eliminandoCuenta ? 'Eliminando...' : 'Eliminar cuenta definitivamente' }}
-        </button>
-      </form>
-    </article>
-
+    </ng-container>
   </div>
-</section>
+</div>

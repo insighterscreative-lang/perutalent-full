@@ -34,6 +34,9 @@ import { PoliticaPrivacidadComponent } from './features/legal/politica-privacida
 import { PoliticaDevolucionesComponent } from './features/legal/politica-devoluciones/politica-devoluciones';
 import { LibroReclamacionesComponent } from './features/legal/libro-reclamaciones/libro-reclamaciones';
 import { ReportarProblemaComponent } from './features/soporte/reportar-problema/reportar-problema';
+import { TrabajosComponent } from './features/trabajos/trabajos';
+import { CalificacionesComponent } from './features/calificaciones/calificaciones';
+import { PagosComponent } from './features/pagos/pagos';
 
 export const routes: Routes = [
 
@@ -103,7 +106,7 @@ export const routes: Routes = [
     component: PerfilEmpleadorPublicoComponent,
     canActivate: [RoleGuard],
     data: {
-      roles: ['ROLE_EMPLEADO']
+      roles: ['ROLE_EMPLEADO', 'ROLE_EMPLEADOR']
     }
   },
 
@@ -234,6 +237,30 @@ export const routes: Routes = [
   {
     path: 'reportar-problema',
     component: ReportarProblemaComponent
+  },
+
+  {
+    path: 'trabajos',
+    component: TrabajosComponent,
+    canActivate: [AuthGuard]
+  },
+
+  {
+    path: 'trabajos/:idPostulacion',
+    component: TrabajosComponent,
+    canActivate: [AuthGuard]
+  },
+
+  {
+    path: 'calificaciones',
+    component: CalificacionesComponent,
+    canActivate: [AuthGuard]
+  },
+
+  {
+    path: 'pagos',
+    component: PagosComponent,
+    canActivate: [AuthGuard]
   },
 
   {

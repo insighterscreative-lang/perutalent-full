@@ -1,0 +1,231 @@
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  .buscar {
+    flex: 1 1 240px;
+  }
+
+  select.pt-campo {
+    flex: 0 1 200px;
+    width: auto;
+  }
+
+  .pt-tabs {
+    margin-left: auto;
+  }
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.lista {
+  gap: 0;
+  padding: 8px 20px;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-bottom: 1px solid var(--pt-line);
+  background: transparent;
+  color: var(--pt-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.puesto {
+  flex: 0 0 24px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pt-muted);
+  text-align: center;
+}
+
+.nota {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  strong {
+    font-size: 15px;
+  }
+}
+
+.cuenta {
+  flex: 0 0 120px;
+  font-size: 13px;
+  color: var(--pt-muted);
+  text-align: right;
+}
+
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mi-nota {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  > strong {
+    font-family: 'Space Grotesk', Inter, sans-serif;
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+
+.quien {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+}
+
+.resumen {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pt-line);
+}
+
+.resumen-nota {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+
+  strong {
+    font-family: 'Space Grotesk', Inter, sans-serif;
+    font-size: 40px;
+    line-height: 1;
+  }
+}
+
+.barras {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barra-fila {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pt-line);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: #f59e0b;
+  }
+}
+
+.resena {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--pt-line);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.resena-cab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ini {
+  flex-basis: 38px;
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+
+.elegir-estrellas {
+  display: flex;
+  gap: 6px;
+
+  button {
+    border: none;
+    background: transparent;
+    font-size: 34px;
+    line-height: 1;
+    color: var(--pt-line);
+    cursor: pointer;
+    padding: 0;
+
+    &.activa {
+      color: #f59e0b;
+    }
+  }
+}
+
+@media (max-width: 980px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .cuenta {
+    display: none;
+  }
+
+  .filtros .pt-tabs {
+    margin-left: 0;
+  }
+}

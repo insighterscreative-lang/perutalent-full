@@ -535,7 +535,7 @@ export class SuscripcionesComponent implements OnInit {
     const monto = plan.precioCentimos / 100;
     const moneda = plan.moneda === 'PEN' ? 'S/' : plan.moneda;
 
-    return `${moneda} ${monto.toFixed(2)}`;
+    return `${moneda}\u00a0${monto.toFixed(2)}`;
   }
 
   obtenerPeriodo(plan: PlanSuscripcion): string {
@@ -605,6 +605,45 @@ export class SuscripcionesComponent implements OnInit {
     }
 
     return Math.min((usado / maximo) * 100, 100);
+  }
+
+  obtenerTextoUso(usado: number, maximo: number | null | undefined): string {
+    if (maximo === null || maximo === undefined) {
+      return `${usado ?? 0}`;
+    }
+
+    return `${usado ?? 0} de ${maximo}`;
+  }
+
+  obtenerNotaLimite(maximo: number | null | undefined): string {
+    return maximo === null || maximo === undefined ? 'Ilimitadas' : `Máximo ${maximo}`;
+  }
+
+  obtenerEtiquetaEstado(): string {
+    if (this.tienePremiumSinRenovacion()) {
+      return 'Sin renovación';
+    }
+
+    const estado = (this.miSuscripcion?.estadoSuscripcion || 'Activo').toLowerCase().replace(/_/g, ' ');
+    return estado === 'activa' ? 'Activo' : estado.charAt(0).toUpperCase() + estado.slice(1);
+  }
+
+  obtenerDetallePlan(): string {
+    const suscripcion = this.miSuscripcion;
+
+    if (!suscripcion) {
+      return '';
+    }
+
+    if (this.tienePremiumRenovable() && suscripcion.fechaProximoCobro) {
+      return `Próximo cobro ${suscripcion.fechaProximoCobro}`;
+    }
+
+    if (this.tienePremiumSinRenovacion() && suscripcion.fechaFin) {
+      return `Premium hasta ${suscripcion.fechaFin}`;
+    }
+
+    return suscripcion.fechaFin ? `Vigente hasta ${suscripcion.fechaFin}` : 'Sin fecha de vencimiento';
   }
 
   obtenerTextoBoton(plan: PlanSuscripcion): string {

@@ -1,20 +1,32 @@
 <app-topbar></app-topbar>
 
-<main class="legal-page">
-  <section class="legal-hero">
-    <span class="legal-badge">Información legal</span>
+<div class="pagina">
+  <div class="contenido">
+    <div class="cabecera">
+      <h1>Términos y Condiciones</h1>
+      <span>Última actualización: julio de 2026.</span>
+    </div>
 
-    <h1>Términos y Condiciones</h1>
+    <div class="columnas">
+      <nav class="indice" aria-label="Secciones">
+        <button type="button" (click)="ir('s1')">1. Identificación del servicio</button>
+        <button type="button" (click)="ir('s2')">2. Aceptación de los términos</button>
+        <button type="button" (click)="ir('s3')">3. Naturaleza de la plataforma</button>
+        <button type="button" (click)="ir('s4')">4. Registro de usuarios</button>
+        <button type="button" (click)="ir('s5')">5. Roles de usuario</button>
+        <button type="button" (click)="ir('s6')">6. Publicación de ofertas laborales</button>
+        <button type="button" (click)="ir('s7')">7. Postulaciones</button>
+        <button type="button" (click)="ir('s8')">8. Planes y suscripciones</button>
+        <button type="button" (click)="ir('s9')">9. Pagos</button>
+        <button type="button" (click)="ir('s10')">10. Uso permitido</button>
+        <button type="button" (click)="ir('s11')">11. Suspensión o restricción de cuentas</button>
+        <button type="button" (click)="ir('s12')">12. Contacto</button>
+      </nav>
 
-    <p>
-      Estos términos regulan el uso de PeruTalent, una plataforma digital que
-      conecta personas que buscan oportunidades laborales con empleadores que
-      publican ofertas de trabajo, servicios temporales o proyectos.
-    </p>
-  </section>
-
-  <section class="legal-card">
-    <h2>1. Identificación del servicio</h2>
+      <article class="articulo">
+        <p class="intro">Estos términos regulan el uso de PeruTalent, una plataforma digital que conecta personas que buscan oportunidades laborales con empleadores que publican ofertas de trabajo, servicios temporales o proyectos.</p>
+      <section id="s1">
+      <h2>1. Identificación del servicio</h2>
     <p>
       PeruTalent es una plataforma digital orientada a facilitar la conexión entre
       usuarios empleados y usuarios empleadores. El servicio permite crear perfiles,
@@ -22,90 +34,100 @@
       y acceder a planes de suscripción con beneficios adicionales dentro de la
       plataforma.
     </p>
-
-    <h2>2. Aceptación de los términos</h2>
+      </section>
+      <section id="s2">
+      <h2>2. Aceptación de los términos</h2>
     <p>
       Al registrarte, navegar o utilizar PeruTalent, declaras haber leído y aceptado
       estos Términos y Condiciones. Si no estás de acuerdo con alguna disposición,
       debes abstenerte de utilizar la plataforma.
     </p>
-
-    <h2>3. Naturaleza de la plataforma</h2>
+      </section>
+      <section id="s3">
+      <h2>3. Naturaleza de la plataforma</h2>
     <p>
       PeruTalent actúa como intermediario tecnológico entre usuarios. La plataforma
       no es empleador directo de los usuarios empleados, no garantiza contratación
       y no participa necesariamente en los acuerdos finales que puedan realizarse
       entre empleados y empleadores fuera de la plataforma.
     </p>
-
-    <h2>4. Registro de usuarios</h2>
+      </section>
+      <section id="s4">
+      <h2>4. Registro de usuarios</h2>
     <p>
       Para usar determinadas funcionalidades, el usuario debe registrarse brindando
       información real, actualizada y verificable. El usuario es responsable de
       mantener la confidencialidad de sus credenciales y de toda actividad realizada
       desde su cuenta.
     </p>
-
-    <h2>5. Roles de usuario</h2>
+      </section>
+      <section id="s5">
+      <h2>5. Roles de usuario</h2>
     <p>
       Durante esta primera versión, cada cuenta debe registrarse con un único rol:
       empleado o empleador. Cada tipo de cuenta tiene permisos, restricciones y
       acciones específicas dentro de PeruTalent.
     </p>
-
-    <h2>6. Publicación de ofertas laborales</h2>
+      </section>
+      <section id="s6">
+      <h2>6. Publicación de ofertas laborales</h2>
     <p>
       Los usuarios empleadores son responsables de la veracidad, claridad y legalidad
       de las ofertas que publiquen. Está prohibida la publicación de ofertas falsas,
       discriminatorias, engañosas, abusivas o que vulneren derechos de terceros.
     </p>
-
-    <h2>7. Postulaciones</h2>
+      </section>
+      <section id="s7">
+      <h2>7. Postulaciones</h2>
     <p>
       Los usuarios empleados pueden postular a ofertas disponibles según las
       condiciones de su plan. La postulación no garantiza selección, contratación,
       respuesta del empleador ni generación de ingresos.
     </p>
-
-    <h2>8. Planes y suscripciones</h2>
+      </section>
+      <section id="s8">
+      <h2>8. Planes y suscripciones</h2>
     <p>
       PeruTalent puede ofrecer planes gratuitos y planes de pago. Los planes de
       pago pueden incluir beneficios como mayor cantidad de postulaciones,
       recomendaciones ampliadas, prioridad en la lista de postulantes o límites de uso superiores.
       Las condiciones del plan se muestran antes de realizar el pago.
     </p>
-
-    <h2>9. Pagos</h2>
+      </section>
+      <section id="s9">
+      <h2>9. Pagos</h2>
     <p>
       Los pagos realizados dentro de PeruTalent se procesan mediante una pasarela
       de pagos externa. Antes de confirmar una compra, el usuario debe revisar el
       monto, duración, beneficios y condiciones del plan seleccionado.
     </p>
-
-    <h2>10. Uso permitido</h2>
+      </section>
+      <section id="s10">
+      <h2>10. Uso permitido</h2>
     <p>
       El usuario se compromete a utilizar PeruTalent de manera responsable,
       respetando la ley, los derechos de terceros y las reglas de la plataforma.
       Está prohibido intentar vulnerar la seguridad del sistema, manipular datos,
       suplantar identidades o utilizar la plataforma con fines fraudulentos.
     </p>
-
-    <h2>11. Suspensión o restricción de cuentas</h2>
+      </section>
+      <section id="s11">
+      <h2>11. Suspensión o restricción de cuentas</h2>
     <p>
       PeruTalent podrá suspender, restringir o eliminar cuentas que incumplan estos
       términos, publiquen información falsa, realicen actividades fraudulentas o
       afecten la seguridad y confianza de la comunidad.
     </p>
-
-    <h2>12. Contacto</h2>
+      </section>
+      <section id="s12">
+      <h2>12. Contacto</h2>
     <p>
       Para consultas relacionadas con estos términos, puedes comunicarte al correo
       <a href="mailto:insighters.creative@gmail.com">insighters.creative@gmail.com</a>
       o al teléfono <a href="tel:+51976254837">+51 976254837</a>.
     </p>
-
-    <p class="legal-note">
-      Última actualización: julio de 2026.
-    </p>
-  </section>
-</main>
+      </section>
+      </article>
+    </div>
+  </div>
+</div>

@@ -1,64 +1,44 @@
-<div class="container">
-
-    <!-- IZQUIERDA -->
-    <div class="left">
-        <h1>Conecta talento con oportunidades reales</h1>
-        <p>
-            Encuentra trabajos, genera ingresos o contrata profesionales de forma rápida, segura y sin fricción.
-        </p>
+<div class="acceso">
+  <div class="acceso-contenido">
+    <div class="marca-lado">
+      <div class="marca"><span class="logo">PT</span><span>PeruTalent</span></div>
+      <h1>Conecta talento con oportunidades reales</h1>
+      <div class="puntos">
+        <div class="punto"><span class="check">✓</span><div><strong>Ofertas cerca de ti</strong><span>Trabajos por proyecto, temporales o flexibles.</span></div></div>
+        <div class="punto"><span class="check">✓</span><div><strong>Postula con tu CV</strong><span>Envía tu CV guardado o uno distinto para cada oferta.</span></div></div>
+        <div class="punto"><span class="check">✓</span><div><strong>Conoce a la empresa</strong><span>Revisa su perfil y sus trabajos antes de postular.</span></div></div>
+      </div>
     </div>
 
-    <!-- DERECHA -->
-    <div class="right">
-        <div class="card">
+    <div class="tarjeta-acceso">
+      <h2>Iniciar sesión</h2>
 
-            <h2>Iniciar sesión</h2>
+      <form (ngSubmit)="login()">
+        <label class="campo">
+          <span>Correo electrónico</span>
+          <input type="email" name="email" [(ngModel)]="email" placeholder="correo@ejemplo.com" required (input)="error = ''">
+        </label>
 
-            <form (ngSubmit)="login()">
+        <label class="campo">
+          <span>Contraseña</span>
+          <div class="con-ojo">
+            <input [type]="verClave ? 'text' : 'password'" name="password" [(ngModel)]="password" placeholder="Tu contraseña" required (input)="error = ''">
+            <button type="button" [attr.aria-label]="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="verClave = !verClave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+          </div>
+        </label>
 
-                <input 
-                    class="input"
-                    type="email"
-                    placeholder="Correo electrónico"
-                    [(ngModel)]="email"
-                    name="email"
-                    required
-                    (input)="error=''"
-                >
+        <div class="enlace-derecha"><a class="enlace" routerLink="/recuperar-password">¿Olvidaste tu contraseña?</a></div>
 
-                <input 
-                    class="input"
-                    type="password"
-                    placeholder="Contraseña"
-                    [(ngModel)]="password"
-                    name="password"
-                    required
-                    (input)="error=''"
-                >
+        <p class="mensaje error" *ngIf="error">{{ error }}</p>
 
-                <p *ngIf="error" class="error">
-                    {{ error }}
-                </p>
+        <button class="boton-acceso" type="submit" [disabled]="loading">
+          {{ loading ? 'Ingresando...' : 'Ingresar' }}
+        </button>
+      </form>
 
-                <button 
-                    class="btn primary" 
-                    type="submit" 
-                    [disabled]="loading"
-                >
-                    {{ loading ? 'Ingresando...' : 'Ingresar' }}
-                </button>
+      <div class="separador"></div>
 
-            </form>
-
-            <div class="forgot-link">
-                <a routerLink="/recuperar-password">¿Olvidaste tu contraseña?</a>
-            </div>
-
-            <div class="link">
-                ¿No tienes cuenta? <a href="/register">Regístrate</a>
-            </div>
-
-        </div>
+      <div class="pie-acceso">¿No tienes cuenta? <a routerLink="/register">Regístrate</a></div>
     </div>
-
+  </div>
 </div>

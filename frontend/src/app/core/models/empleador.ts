@@ -37,6 +37,16 @@ export interface TrabajoPerfil {
   fechaTerminoPostulacion?: string;
 
   habilidades?: HabilidadTrabajo[];
+
+  idTrabajo?: number | null;
+  idPostulacion?: number | null;
+  estadoTrabajo?: string | null;
+  contraparte?: string | null;
+  idContraparte?: number | null;
+  fechaInicio?: string | null;
+  fechaFin?: string | null;
+  puntuacion?: number | null;
+  comentario?: string | null;
 }
 
 export interface EmpleadorResponse {

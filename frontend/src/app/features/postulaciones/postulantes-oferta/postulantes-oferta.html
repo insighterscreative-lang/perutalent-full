@@ -1,294 +1,127 @@
 <app-topbar></app-topbar>
 
-<div class="postulantes-page">
-  <div class="postulantes-container">
+<div class="pagina">
+  <div class="contenido">
 
-    <header class="postulantes-header">
-      <div>
-        <h1>Postulantes de la oferta</h1>
-        <p>
-          Revisa, filtra y gestiona los empleados que postularon a esta oferta laboral.
-          Los postulantes Premium aparecen destacados para facilitar la revisión.
-        </p>
-      </div>
-
-      <div class="header-actions">
-        <button
-          type="button"
-          class="btn-secondary"
-          (click)="volverAMisOfertas()">
-          Volver a mis ofertas
-        </button>
-      </div>
-    </header>
-
-    <div class="premium-note" *ngIf="!cargando && postulantes.length > 0">
-      <strong>Prioridad Premium:</strong>
-      los postulantes con plan Premium se muestran primero y aparecen con una insignia destacada.
+    <div class="cabecera">
+      <h1>Postulantes</h1>
+      <span *ngIf="!cargando">{{ totalElementos }} postulante{{ totalElementos === 1 ? '' : 's' }}</span>
     </div>
 
-    <div class="loading-box" *ngIf="cargando">
-      Cargando postulantes...
-    </div>
+    <div class="zona-filtros">
+      <section class="filtros">
+        <div class="filtros-fila">
+          <div class="pestanas" role="tablist" aria-label="Estado">
+          <button type="button" role="tab" [class.activa]="filtroEstado === 'TODOS'" [attr.aria-selected]="filtroEstado === 'TODOS'" (click)="filtroEstado = 'TODOS'; aplicarFiltros()">Todos</button>
+          <button type="button" role="tab" [class.activa]="filtroEstado === 'PENDIENTE'" [attr.aria-selected]="filtroEstado === 'PENDIENTE'" (click)="filtroEstado = 'PENDIENTE'; aplicarFiltros()">En revisión</button>
+          <button type="button" role="tab" [class.activa]="filtroEstado === 'ACEPTADA'" [attr.aria-selected]="filtroEstado === 'ACEPTADA'" (click)="filtroEstado = 'ACEPTADA'; aplicarFiltros()">Preseleccionados</button>
+          <button type="button" role="tab" [class.activa]="filtroEstado === 'CONTRATADA'" [attr.aria-selected]="filtroEstado === 'CONTRATADA'" (click)="filtroEstado = 'CONTRATADA'; aplicarFiltros()">Contratados</button>
+          <button type="button" role="tab" [class.activa]="filtroEstado === 'RECHAZADA'" [attr.aria-selected]="filtroEstado === 'RECHAZADA'" (click)="filtroEstado = 'RECHAZADA'; aplicarFiltros()">No seleccionados</button>
+          </div>
 
-    <div class="error-box" *ngIf="!cargando && mensajeError">
-      {{ mensajeError }}
-    </div>
-
-    <div class="success-box" *ngIf="!cargando && mensajeExito">
-      {{ mensajeExito }}
-    </div>
-
-    <div
-      class="empty-box"
-      *ngIf="!cargando && postulantes.length === 0">
-      Esta oferta todavía no tiene postulantes.
-    </div>
-
-    <div class="postulantes-layout" *ngIf="!cargando && postulantes.length > 0">
-
-      <aside class="filters-card">
-        <div class="filters-title">
-          <h2>Filtros</h2>
-          <p>Encuentra postulantes por estado, ubicación, modalidad, habilidades o herramientas.</p>
+          <label class="buscador">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+            <input type="text" [(ngModel)]="filtroNombre" placeholder="Nombre o correo" aria-label="Buscar por nombre o correo" (keyup.enter)="aplicarFiltros()">
+          </label>
         </div>
 
-        <div class="filter-grid">
-          <div class="field">
-            <label>Estado de postulación</label>
-            <select [(ngModel)]="filtroEstado">
-              <option value="TODOS">Todos</option>
-              <option value="PENDIENTE">Pendiente de revisión</option>
-              <option value="ACEPTADA">Preseleccionado</option>
-              <option value="RECHAZADA">No seleccionado</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Buscar por nombre o correo</label>
-            <input
-              type="text"
-              placeholder="Juan, María, correo@email.com"
-              [(ngModel)]="filtroNombre">
-          </div>
-
-          <div class="field">
-            <label>Distrito</label>
-            <select [(ngModel)]="filtroDistritoId">
-              <option value="">Todos</option>
-              <option
-                *ngFor="let distrito of distritosDisponibles"
-                [value]="distrito.id">
-                {{ distrito.nombre }}
-              </option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Modalidad</label>
-            <select [(ngModel)]="filtroModalidadId">
-              <option value="">Todas</option>
-              <option
-                *ngFor="let modalidad of modalidadesDisponibles"
-                [value]="modalidad.id">
-                {{ modalidad.nombre }}
-              </option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Habilidad</label>
-            <select [(ngModel)]="filtroHabilidadId">
-              <option value="">Todas</option>
-              <option
-                *ngFor="let habilidad of habilidadesDisponibles"
-                [value]="habilidad.id">
-                {{ habilidad.nombre }}
-              </option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Herramienta</label>
-            <select [(ngModel)]="filtroHerramientaId">
-              <option value="">Todas</option>
-              <option
-                *ngFor="let herramienta of herramientasDisponibles"
-                [value]="herramienta.id">
-                {{ herramienta.nombre }}
-              </option>
-            </select>
-          </div>
+        <div class="filtros-selects">
+      <label class="filtro">
+        <span class="oculto-visual">Distrito</span>
+        <select [(ngModel)]="filtroDistritoId" (ngModelChange)="aplicarFiltros()" [attr.aria-label]="'Distrito'">
+          <option value="">Distrito: todos</option>
+          <option *ngFor="let distrito of distritosDisponibles" [value]="distrito.id">{{ distrito.nombre }}</option>
+        </select>
+      </label>
+      <label class="filtro">
+        <span class="oculto-visual">Modalidad</span>
+        <select [(ngModel)]="filtroModalidadId" (ngModelChange)="aplicarFiltros()" [attr.aria-label]="'Modalidad'">
+          <option value="">Modalidad: todas</option>
+          <option *ngFor="let modalidad of modalidadesDisponibles" [value]="modalidad.id">{{ modalidad.nombre }}</option>
+        </select>
+      </label>
+      <label class="filtro">
+        <span class="oculto-visual">Habilidad</span>
+        <select [(ngModel)]="filtroHabilidadId" (ngModelChange)="aplicarFiltros()" [attr.aria-label]="'Habilidad'">
+          <option value="">Habilidad: todas</option>
+          <option *ngFor="let habilidad of habilidadesDisponibles" [value]="habilidad.id">{{ habilidad.nombre }}</option>
+        </select>
+      </label>
+      <label class="filtro">
+        <span class="oculto-visual">Herramienta</span>
+        <select [(ngModel)]="filtroHerramientaId" (ngModelChange)="aplicarFiltros()" [attr.aria-label]="'Herramienta'">
+          <option value="">Herramienta: todas</option>
+          <option *ngFor="let herramienta of herramientasDisponibles" [value]="herramienta.id">{{ herramienta.nombre }}</option>
+        </select>
+      </label>
         </div>
 
-        <div class="filter-actions">
-          <span class="filter-result">
-            Mostrando {{ postulantes.length }} de {{ totalElementos }} postulantes
-          </span>
+        <div class="filtros-pie">
+          <span>Mostrando {{ postulantes.length }} de {{ totalElementos }}</span>
+          <button type="button" class="limpiar" [disabled]="cargando" (click)="limpiarFiltros()">Limpiar filtros</button>
+        </div>
+      </section>
+    </div>
 
-          <div class="filter-buttons">
-            <button
-              type="button"
-              class="btn-primary"
-              [disabled]="cargando || cargandoFiltros"
-              (click)="aplicarFiltros()">
-              Aplicar filtros
+    <div class="aviso" *ngIf="cargando">Cargando postulantes...</div>
+    <div class="aviso error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
+    <div class="aviso exito" *ngIf="!cargando && mensajeExito">{{ mensajeExito }}</div>
+    <div class="aviso vacio" *ngIf="!cargando && postulantes.length === 0">No hay postulantes con estos filtros.</div>
+
+    <section class="rejilla dos" *ngIf="!cargando && postulantes.length > 0">
+      <article class="tarjeta" *ngFor="let postulante of postulantes">
+        <div class="persona">
+          <span class="avatar">{{ (postulante.nombreEmpleado || '').charAt(0) }}{{ (postulante.apellidoEmpleado || '').charAt(0) }}</span>
+          <div class="persona-texto">
+            <div class="nombre-fila">
+              <strong>{{ postulante.nombreEmpleado }} {{ postulante.apellidoEmpleado }}</strong>
+              <span class="etiqueta espera" *ngIf="esPremium(postulante)">Premium</span>
+            </div>
+            <span>{{ postulante.emailEmpleado }}</span>
+          </div>
+          <span class="etiqueta" [ngClass]="claseEstado(postulante.estadoPostulacion)">{{ obtenerTextoEstado(postulante.estadoPostulacion) }}</span>
+        </div>
+
+        <div class="tres-datos">
+          <div><span>Teléfono</span><strong>{{ postulante.telefonoEmpleado || 'No registrado' }}</strong></div>
+          <div><span>Distrito</span><strong>{{ postulante.distrito || 'No registrado' }}</strong></div>
+          <div><span>Postuló</span><strong>{{ formatearFecha(postulante.fechaPostulacion) }}</strong></div>
+        </div>
+
+        <div class="etiquetas" *ngIf="postulante.modalidades.length || postulante.habilidades.length || postulante.herramientas.length">
+          <span class="chip-mini" *ngFor="let modalidad of postulante.modalidades">{{ modalidad }}</span>
+          <span class="chip-mini" *ngFor="let habilidad of postulante.habilidades">{{ habilidad }}</span>
+          <span class="chip-mini" *ngFor="let herramienta of postulante.herramientas">{{ herramienta }}</span>
+        </div>
+
+        <div class="pie-tarjeta">
+          <div class="enlaces">
+            <button type="button" [disabled]="!postulante.cvUrl" (click)="verCv(postulante)">Ver CV</button>
+            <button type="button" (click)="verPerfilEmpleado(postulante)">Ver perfil</button>
+          </div>
+          <div class="decision" *ngIf="postulante.estadoPostulacion === 'ACEPTADA'">
+            <button type="button" class="boton borde" (click)="abrirTrabajo(postulante, 'chat')">Abrir chat</button>
+            <button type="button" class="boton principal" [disabled]="accionandoId === postulante.idPostulacion" (click)="contratar(postulante)">
+              {{ accionandoId === postulante.idPostulacion ? 'Procesando...' : 'Contratar' }}
             </button>
-
-            <button
-              type="button"
-              class="btn-secondary"
-              [disabled]="cargando"
-              (click)="limpiarFiltros()">
-              Limpiar
+          </div>
+          <div class="decision" *ngIf="postulante.estadoPostulacion === 'CONTRATADA'">
+            <button type="button" class="boton principal" (click)="abrirTrabajo(postulante, 'resumen')">Abrir trabajo</button>
+          </div>
+          <div class="decision" *ngIf="postulante.estadoPostulacion === 'PENDIENTE'">
+            <button type="button" class="boton borde" [disabled]="accionandoId === postulante.idPostulacion" (click)="rechazarPostulacion(postulante)">No seleccionar</button>
+            <button type="button" class="boton principal" [disabled]="accionandoId === postulante.idPostulacion" (click)="aceptarPostulacion(postulante)">
+              {{ accionandoId === postulante.idPostulacion ? 'Procesando...' : 'Preseleccionar' }}
             </button>
           </div>
         </div>
-      </aside>
+      </article>
+    </section>
 
-      <main class="postulantes-main">
-        <div
-          class="empty-box"
-          *ngIf="postulantes.length === 0">
-          No hay postulantes que coincidan con los filtros seleccionados.
-        </div>
-
-        <section
-          class="postulantes-grid"
-          *ngIf="postulantes.length > 0">
-
-          <article
-            class="postulante-card"
-            *ngFor="let postulante of postulantes"
-            [class.postulante-premium]="esPremium(postulante)">
-
-            <div class="premium-ribbon" *ngIf="esPremium(postulante)">
-              Premium
-            </div>
-
-            <div class="postulante-top">
-              <div>
-                <div class="name-line">
-                  <h2>
-                    {{ postulante.nombreEmpleado }} {{ postulante.apellidoEmpleado }}
-                  </h2>
-
-                  <span
-                    class="plan-badge"
-                    [class.plan-premium]="esPremium(postulante)">
-                    {{ obtenerTextoPlan(postulante) }}
-                  </span>
-                </div>
-
-                <p class="email">
-                  {{ postulante.emailEmpleado }}
-                </p>
-              </div>
-
-              <span
-                class="estado"
-                [class.estado-pendiente]="postulante.estadoPostulacion === 'PENDIENTE'"
-                [class.estado-aceptada]="postulante.estadoPostulacion === 'ACEPTADA'"
-                [class.estado-rechazada]="postulante.estadoPostulacion === 'RECHAZADA'">
-                {{ obtenerTextoEstado(postulante.estadoPostulacion) }}
-              </span>
-            </div>
-
-            <div class="premium-copy" *ngIf="esPremium(postulante)">
-              Este postulante tiene prioridad Premium.
-            </div>
-
-            <div class="postulante-info">
-              <div class="info-row">
-                <span>Teléfono</span>
-                <strong>{{ postulante.telefonoEmpleado || 'No registrado' }}</strong>
-              </div>
-
-              <div class="info-row">
-                <span>Distrito</span>
-                <strong>{{ postulante.distrito || 'No registrado' }}</strong>
-              </div>
-
-              <div class="info-row">
-                <span>Fecha de postulación</span>
-                <strong>{{ postulante.fechaPostulacion }}</strong>
-              </div>
-            </div>
-
-            <div class="meta" *ngIf="postulante.modalidades.length">
-              <span *ngFor="let modalidad of postulante.modalidades">
-                {{ modalidad }}
-              </span>
-            </div>
-
-            <div class="chips" *ngIf="postulante.habilidades.length">
-              <span class="chip" *ngFor="let habilidad of postulante.habilidades">
-                {{ habilidad }}
-              </span>
-            </div>
-
-            <div class="chips herramientas" *ngIf="postulante.herramientas.length">
-              <span class="chip" *ngFor="let herramienta of postulante.herramientas">
-                {{ herramienta }}
-              </span>
-            </div>
-
-            <div class="postulante-actions">
-              <button
-                type="button"
-                class="btn-primary"
-                (click)="aceptarPostulacion(postulante)"
-                [disabled]="postulante.estadoPostulacion !== 'PENDIENTE' || accionandoId === postulante.idPostulacion">
-                {{ accionandoId === postulante.idPostulacion ? 'Procesando...' : 'Preseleccionar' }}
-              </button>
-
-              <button
-                type="button"
-                class="btn-danger"
-                (click)="rechazarPostulacion(postulante)"
-                [disabled]="postulante.estadoPostulacion !== 'PENDIENTE' || accionandoId === postulante.idPostulacion">
-                No seleccionar
-              </button>
-
-              <button
-                type="button"
-                class="btn-secondary"
-                (click)="verPerfilEmpleado(postulante)">
-                Ver perfil
-              </button>
-
-              <button
-                type="button"
-                class="btn-secondary"
-                (click)="verCv(postulante)"
-                [disabled]="!postulante.cvUrl">
-                Ver CV
-              </button>
-            </div>
-          </article>
-        </section>
-
-        <div class="pagination" *ngIf="totalPaginas > 1">
-          <button
-            type="button"
-            class="btn-secondary"
-            [disabled]="primeraPagina || cargando"
-            (click)="cambiarPagina(paginaActual - 1)">
-            Anterior
-          </button>
-
-          <span>Página {{ paginaVisible }} de {{ totalPaginas }}</span>
-
-          <button
-            type="button"
-            class="btn-secondary"
-            [disabled]="ultimaPagina || cargando"
-            (click)="cambiarPagina(paginaActual + 1)">
-            Siguiente
-          </button>
-        </div>
-      </main>
-
-    </div>
+    <nav class="paginacion" aria-label="Paginación" *ngIf="!cargando && totalPaginas > 1">
+      <button type="button" class="boton borde" [disabled]="primeraPagina || cargando" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
+      <span>Página {{ paginaVisible }} de {{ totalPaginas }}</span>
+      <button type="button" class="boton borde" [disabled]="ultimaPagina || cargando" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+    </nav>
   </div>
 </div>

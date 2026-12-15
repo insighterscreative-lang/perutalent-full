@@ -1,0 +1,68 @@
+<div class="pt-vacio" *ngIf="!cargando && !lista.length">{{ editable ? 'Sube tus certificados y cursos.' : 'Sin certificados registrados.' }}</div>
+<div class="rejilla" *ngIf="lista.length">
+  <button type="button" class="pieza" *ngFor="let c of lista" (click)="ver(c)">
+    <div class="vista">
+      <img *ngIf="esImagen(c)" [ptSrc]="ruta(c)" [alt]="c.nombre">
+      <iframe *ngIf="esPdf(c)" [ptSrc]="ruta(c)" [title]="c.nombre" tabindex="-1"></iframe>
+      <span class="vista-icono" *ngIf="!esImagen(c) && !esPdf(c)"><b>CERT</b>{{ c.institucion }}</span>
+    </div>
+    <span class="pieza-texto">
+      <strong>{{ c.nombre }}</strong>
+      <span>{{ c.institucion }}<ng-container *ngIf="c.fechaEmision"> · {{ fecha(c.fechaEmision) }}</ng-container></span>
+    </span>
+  </button>
+</div>
+
+<ng-container *ngIf="modo">
+  <div class="pt-capa" (click)="cerrar()"></div>
+  <div class="pt-dialogo" [class.ancho]="modo === 'ver'" role="dialog">
+    <div class="pt-dialogo-cab">
+      <h2>{{ modo === 'ver' ? actual?.nombre : (actual ? 'Editar certificado' : 'Subir certificado') }}</h2>
+      <button type="button" class="pt-cerrar" aria-label="Cerrar" (click)="cerrar()">×</button>
+    </div>
+
+    <div class="pt-dialogo-cuerpo" *ngIf="modo === 'ver' && actual">
+      <div class="visor" *ngIf="actual.tieneArchivo">
+        <img *ngIf="esImagen(actual)" [ptSrc]="ruta(actual)" [alt]="actual.nombre">
+        <iframe *ngIf="esPdf(actual)" [ptSrc]="ruta(actual)" [title]="actual.nombre"></iframe>
+      </div>
+      <div class="pt-g3">
+        <div class="pt-dato"><span class="pt-dato-l">Institución</span><span class="pt-dato-v">{{ actual.institucion }}</span></div>
+        <div class="pt-dato" *ngIf="actual.fechaEmision"><span class="pt-dato-l">Fecha</span><span class="pt-dato-v">{{ fecha(actual.fechaEmision) }}</span></div>
+      </div>
+      <div class="pt-chips">
+        <button type="button" class="pt-btn pt-btn-sm" *ngIf="actual.tieneArchivo" (click)="descargar(actual)">Descargar</button>
+        <button type="button" class="pt-btn pt-btn-sm" *ngIf="actual.enlaceVerificacion" (click)="verificar(actual)">Verificar</button>
+      </div>
+    </div>
+
+    <div class="pt-dialogo-cuerpo" *ngIf="modo === 'editar'">
+      <div class="pt-error" *ngIf="error">{{ error }}</div>
+      <div class="pt-g2">
+        <label class="pt-campo-grupo"><span class="pt-lbl">Nombre</span><input class="pt-campo" [(ngModel)]="form.nombre" maxlength="150"></label>
+        <label class="pt-campo-grupo"><span class="pt-lbl">Institución</span><input class="pt-campo" [(ngModel)]="form.institucion" maxlength="150"></label>
+        <label class="pt-campo-grupo"><span class="pt-lbl">Fecha de emisión</span><input class="pt-campo" type="date" [(ngModel)]="form.fechaEmision"></label>
+        <label class="pt-campo-grupo"><span class="pt-lbl">Enlace de verificación</span><input class="pt-campo" [(ngModel)]="form.enlaceVerificacion" placeholder="https://"></label>
+      </div>
+      <div class="pt-campo-grupo">
+        <span class="pt-lbl">Archivo (imagen o PDF)</span>
+        <div class="visor" *ngIf="vistaLocal"><img [src]="vistaLocal" alt=""></div>
+        <div class="fila-campo">
+          <span class="pt-campo campo-archivo">{{ archivo?.name || actual?.archivoNombre || 'Ningún archivo' }}</span>
+          <label class="pt-btn">{{ archivo || actual?.tieneArchivo ? 'Cambiar archivo' : 'Subir' }}<input type="file" accept="image/*,application/pdf" hidden (change)="elegirArchivo($event)"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-dialogo-pie">
+      <ng-container *ngIf="modo === 'ver'">
+        <button type="button" class="pt-btn" (click)="cerrar()">Cerrar</button>
+        <button type="button" class="pt-btn pt-btn-p" *ngIf="editable && actual" (click)="editar(actual)">Editar</button>
+      </ng-container>
+      <ng-container *ngIf="modo === 'editar'">
+        <button type="button" class="pt-btn" [class.pt-btn-peligro]="actual" (click)="actual ? eliminar() : cerrar()">{{ actual ? 'Eliminar' : 'Cancelar' }}</button>
+        <button type="button" class="pt-btn pt-btn-p" [disabled]="guardando" (click)="guardar()">Guardar</button>
+      </ng-container>
+    </div>
+  </div>
+</ng-container>

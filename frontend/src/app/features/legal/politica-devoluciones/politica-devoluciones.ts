@@ -9,4 +9,8 @@ import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
   templateUrl: './politica-devoluciones.html',
   styleUrl: './politica-devoluciones.scss'
 })
-export class PoliticaDevolucionesComponent {}
+export class PoliticaDevolucionesComponent {
+  ir(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}

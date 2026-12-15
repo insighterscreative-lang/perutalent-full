@@ -278,7 +278,8 @@ public class PostulacionService {
         if (!List.of(
                 ESTADO_POSTULACION_PENDIENTE,
                 ESTADO_POSTULACION_ACEPTADA,
-                ESTADO_POSTULACION_RECHAZADA
+                ESTADO_POSTULACION_RECHAZADA,
+                "CONTRATADA"
         ).contains(estadoNormalizado)) {
             throw new BadRequestException("Estado de postulación inválido");
         }

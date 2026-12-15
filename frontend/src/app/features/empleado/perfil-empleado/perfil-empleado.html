@@ -1,316 +1,188 @@
 <app-topbar></app-topbar>
 
-<div class="page">
+<main class="pt-pagina">
+  <div class="pt-contenido">
 
-  <div class="container">
-
-    <div class="profile-actions" *ngIf="perfil">
-
-      <button class="btn btn-primary" type="button" (click)="verRecomendaciones()">
-        Ver recomendaciones
-      </button>
-
-      <button class="btn btn-primary" type="button" (click)="verOfertas()">
-        Ver ofertas laborales
-      </button>
-
-      <button class="btn btn-primary" type="button" (click)="verMisPostulaciones()">
-        Mis postulaciones
-      </button>
-
-      <button class="btn btn-secondary" type="button" (click)="descargarCV()">
-        Descargar CV
-      </button>
-
-      <button class="btn btn-primary" type="button" (click)="editarPerfil()">
-        Editar perfil
-      </button>
-
-    </div>
-
-    <div class="loading" *ngIf="cargando">
-      Cargando perfil...
-    </div>
-
-    <div class="error-box" *ngIf="!cargando && mensajeError">
-      {{ mensajeError }}
-    </div>
+    <div class="pt-vacio" *ngIf="cargando">Cargando perfil...</div>
+    <div class="pt-error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
 
     <ng-container *ngIf="!cargando && perfil">
 
-      <div class="profile-top">
-
-        <div class="card profile-card">
-
-          <div class="avatar" *ngIf="!perfil.fotoPerfil">
-            {{ obtenerIniciales() }}
-          </div>
-
-          <img
-            *ngIf="perfil.fotoPerfil"
-            class="avatar-img"
-            [src]="obtenerUrlFotoPerfil()"
-            alt="Foto de perfil"
-          >
-
-          <div class="name">
-            {{ perfil.nombre }} {{ perfil.apellido }}
-          </div>
-
-          <div class="role">
-            {{ perfil.categorias && perfil.categorias.length ? perfil.categorias.join(' · ') : 'Empleado independiente' }}
-          </div>
-
-          <div class="stats">
-
-            <div class="stat">
-              <h3>{{ perfil.trabajosFinalizados }}</h3>
-              <p>Trabajos realizados</p>
+      <section class="pt-tarjeta portada">
+        <div class="portada-fila">
+          <img *ngIf="perfil.fotoPerfil" class="foto" [src]="obtenerUrlFotoPerfil()" [alt]="'Foto de ' + perfil.nombre">
+          <div class="foto" *ngIf="!perfil.fotoPerfil">{{ obtenerIniciales() }}</div>
+          <div class="identidad">
+            <div class="nombre-fila">
+              <h1 class="pt-h1">{{ perfil.nombre }} {{ perfil.apellido }}</h1>
+              <span class="pt-badge" *ngIf="plan">Plan {{ plan | lowercase }}</span>
             </div>
-
-            <div class="stat">
-              <h3>{{ perfil.trabajosActivos }}</h3>
-              <p>Trabajos activos</p>
-            </div>
-
-          </div>
-
-        </div>
-
-        <div class="card">
-
-          <div class="section-title">
-            Información personal
-          </div>
-
-          <div class="info-grid">
-
-            <div class="info-item">
-              <span>Nombre</span>
-              <strong>{{ perfil.nombre }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Apellido</span>
-              <strong>{{ perfil.apellido }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Tipo de documento</span>
-              <strong>{{ perfil.tipoDoc }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Número de documento</span>
-              <strong>{{ perfil.numDoc }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Fecha de nacimiento</span>
-              <strong>{{ perfil.fechaNacimiento }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Género</span>
-              <strong>{{ perfil.genero }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Nacionalidad</span>
-              <strong>{{ perfil.nacionalidad }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Distrito</span>
-              <strong>{{ perfil.distrito }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Teléfono</span>
-              <strong>{{ perfil.telefono }}</strong>
-            </div>
-
-            <div class="info-item">
-              <span>Correo</span>
-              <strong>{{ perfil.correo }}</strong>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <div class="sections">
-
-        <div>
-
-          <div class="card">
-
-            <div class="section-title">
-              Descripción profesional
-            </div>
-
-            <p class="description">
-              {{ perfil.descripcion || 'Este usuario aún no agregó una descripción.' }}
+            <p class="pt-muted">
+              {{ perfil.categorias.length ? perfil.categorias.join(' · ') : 'Trabajador independiente' }}<ng-container *ngIf="perfil.distrito"> · {{ perfil.distrito }}</ng-container>
             </p>
-
-            <div class="tag-list" *ngIf="perfil.idiomas && perfil.idiomas.length">
-              <div class="tag" *ngFor="let idioma of perfil.idiomas">
-                {{ idioma }}
-              </div>
-            </div>
-
           </div>
-
-          <div class="card mt">
-
-            <div class="section-title">
-              Perfil laboral
-            </div>
-
-            <div class="group" *ngIf="perfil.habilidades && perfil.habilidades.length">
-              <h4>Habilidades</h4>
-
-              <div class="tag-list">
-                <div class="tag" *ngFor="let habilidad of perfil.habilidades">
-                  {{ habilidad }}
-                </div>
-              </div>
-            </div>
-
-            <div class="group" *ngIf="perfil.categorias && perfil.categorias.length">
-              <h4>Categorías</h4>
-
-              <div class="tag-list">
-                <div class="tag" *ngFor="let categoria of perfil.categorias">
-                  {{ categoria }}
-                </div>
-              </div>
-            </div>
-
-            <div class="group" *ngIf="perfil.herramientas && perfil.herramientas.length">
-              <h4>Herramientas</h4>
-
-              <div class="tag-list">
-                <div class="tag" *ngFor="let herramienta of perfil.herramientas">
-                  {{ herramienta }}
-                </div>
-              </div>
-            </div>
-
-            <div class="group" *ngIf="perfil.modalidades && perfil.modalidades.length">
-              <h4>Modalidades</h4>
-
-              <div class="tag-list">
-                <div class="tag" *ngFor="let modalidad of perfil.modalidades">
-                  {{ modalidad }}
-                </div>
-              </div>
-            </div>
-
-            <div class="group" *ngIf="obtenerDisponibilidadEquipo().length">
-              <h4>Disponibilidad de equipo</h4>
-
-              <div class="tag-list">
-                <div class="tag" *ngFor="let equipo of obtenerDisponibilidadEquipo()">
-                  {{ equipo }}
-                </div>
-              </div>
-            </div>
-
+          <div class="acciones">
+            <button class="pt-btn pt-btn-icono" type="button" title="Ver como empleador" aria-label="Ver como empleador" (click)="verComoEmpleador()">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+            <button class="pt-btn pt-btn-icono" type="button" title="Descargar CV" aria-label="Descargar CV" (click)="descargarCV()">
+              <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+            </button>
+            <button class="pt-btn pt-btn-p pt-btn-sm" type="button" (click)="editarPerfil()">
+              <svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path></svg>
+              Editar perfil
+            </button>
           </div>
-
         </div>
 
-        <div class="card">
-
-          <div class="tabs">
-
-            <button
-              type="button"
-              class="tab"
-              [class.active]="tabActiva === 'finalizados'"
-              (click)="cambiarTab('finalizados')">
-              Trabajos realizados
-            </button>
-
-            <button
-              type="button"
-              class="tab"
-              [class.active]="tabActiva === 'activos'"
-              (click)="cambiarTab('activos')">
-              Trabajos activos
-            </button>
-
+        <div class="indicadores">
+          <div class="indicador">
+            <strong>{{ calificaciones?.total ? (calificaciones?.promedio | number: '1.1-1') : '—' }} <pt-estrellas *ngIf="calificaciones?.total" [valor]="calificaciones?.promedio || 0"></pt-estrellas></strong>
+            <span>Calificación promedio</span>
           </div>
+          <div class="indicador">
+            <strong>{{ perfil.trabajosFinalizados || 0 }}</strong>
+            <span>Trabajos completados</span>
+          </div>
+          <div class="indicador">
+            <strong class="pt-monto">{{ monto(pagos?.liberado) }}</strong>
+            <span>Ganado en total</span>
+          </div>
+          <div class="indicador">
+            <strong>{{ perfil.trabajosActivos || 0 }}</strong>
+            <span>Trabajos en curso</span>
+          </div>
+        </div>
+      </section>
 
-          <div class="job-list" *ngIf="tabActiva === 'finalizados'">
+      <div class="columnas">
+        <div class="principal">
 
-            <div class="empty" *ngIf="!perfil.trabajosFinalizadosDetalle || !perfil.trabajosFinalizadosDetalle.length">
-              Aún no tiene trabajos finalizados.
-            </div>
-
-            <div class="job-item" *ngFor="let trabajo of perfil.trabajosFinalizadosDetalle">
-
-              <h4>{{ trabajo.titulo }}</h4>
-
-              <p>{{ trabajo.descripcion }}</p>
-
-              <div class="job-meta">
-                <div class="badge" *ngIf="trabajo.categoria">
-                  {{ trabajo.categoria }}
-                </div>
-
-                <div class="badge" *ngIf="trabajo.modalidad">
-                  {{ trabajo.modalidad }}
-                </div>
-
-                <div class="badge">
-                  {{ trabajo.estadoOferta }}
-                </div>
+          <section class="pt-tarjeta">
+            <div class="pt-fila-tabs">
+              <div class="pt-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  class="pt-tab"
+                  *ngFor="let s of secciones"
+                  [class.activa]="seccion === s.id"
+                  [attr.aria-selected]="seccion === s.id"
+                  (click)="seccion = s.id">{{ s.nombre }}</button>
               </div>
-
+              <button type="button" class="pt-btn pt-btn-sm agregar" *ngIf="seccion === 'experiencia'" (click)="experiencias.abrirNueva()">Agregar</button>
+              <button type="button" class="pt-btn pt-btn-sm agregar" *ngIf="seccion === 'certificados'" (click)="certificados.abrirNuevo()">Subir</button>
+              <button type="button" class="pt-btn pt-btn-sm agregar" *ngIf="seccion === 'portafolio'" (click)="portafolio.abrirNuevo()">Agregar</button>
             </div>
 
-          </div>
+            <dl class="pt-g3" *ngIf="seccion === 'info'">
+              <div class="pt-dato"><dt>Nombre completo</dt><dd>{{ perfil.nombre }} {{ perfil.apellido }}</dd></div>
+              <div class="pt-dato"><dt>Documento</dt><dd>{{ perfil.tipoDoc }} {{ perfil.numDoc }}</dd></div>
+              <div class="pt-dato"><dt>Fecha de nacimiento</dt><dd>{{ perfil.fechaNacimiento | date: 'dd/MM/yyyy' }}</dd></div>
+              <div class="pt-dato"><dt>Género</dt><dd>{{ perfil.genero || 'Sin registrar' }}</dd></div>
+              <div class="pt-dato"><dt>Nacionalidad</dt><dd>{{ perfil.nacionalidad || 'Sin registrar' }}</dd></div>
+              <div class="pt-dato"><dt>Distrito</dt><dd>{{ perfil.distrito || 'Sin registrar' }}</dd></div>
+              <div class="pt-dato"><dt>Teléfono</dt><dd>{{ perfil.telefono || 'Sin registrar' }}</dd></div>
+              <div class="pt-dato"><dt>Correo</dt><dd>{{ perfil.correo }}</dd></div>
+            </dl>
 
-          <div class="job-list" *ngIf="tabActiva === 'activos'">
-
-            <div class="empty" *ngIf="!perfil.trabajosActivosDetalle || !perfil.trabajosActivosDetalle.length">
-              No tiene trabajos activos actualmente.
-            </div>
-
-            <div class="job-item active-job" *ngFor="let trabajo of perfil.trabajosActivosDetalle">
-
-              <h4>{{ trabajo.titulo }}</h4>
-
-              <p>{{ trabajo.descripcion }}</p>
-
-              <div class="job-meta">
-                <div class="badge" *ngIf="trabajo.categoria">
-                  {{ trabajo.categoria }}
-                </div>
-
-                <div class="badge" *ngIf="trabajo.modalidad">
-                  {{ trabajo.modalidad }}
-                </div>
-
-                <div class="badge">
-                  {{ trabajo.estadoOferta }}
-                </div>
+            <ng-container *ngIf="seccion === 'descripcion'">
+              <p class="pt-texto">{{ perfil.descripcion || 'Aún no agregaste una descripción.' }}</p>
+              <div class="pt-chips" *ngIf="perfil.idiomas.length">
+                <span class="pt-chip" *ngFor="let idioma of perfil.idiomas">{{ idioma }}</span>
               </div>
+            </ng-container>
 
+            <pt-experiencias #experiencias [hidden]="seccion !== 'experiencia'" [editable]="true"></pt-experiencias>
+            <pt-certificados #certificados [hidden]="seccion !== 'certificados'" [editable]="true"></pt-certificados>
+            <pt-portafolio #portafolio [hidden]="seccion !== 'portafolio'" [editable]="true"></pt-portafolio>
+          </section>
+
+          <section class="pt-tarjeta">
+            <div class="pt-fila-tabs">
+              <h2 class="pt-h2">Trabajos</h2>
+              <div class="pt-tabs" role="tablist">
+                <button type="button" role="tab" class="pt-tab" [class.activa]="tabActiva === 'finalizados'" (click)="cambiarTab('finalizados')">Realizados</button>
+                <button type="button" role="tab" class="pt-tab" [class.activa]="tabActiva === 'activos'" (click)="cambiarTab('activos')">Activos</button>
+              </div>
             </div>
 
-          </div>
+            <ng-container *ngIf="tabActiva === 'finalizados'">
+              <div class="pt-vacio" *ngIf="!perfil.trabajosFinalizadosDetalle.length">Todavía no tienes trabajos realizados.</div>
+              <button type="button" class="pt-item pt-clic" *ngFor="let t of perfil.trabajosFinalizadosDetalle" (click)="abrirTrabajo(t)">
+                <span class="pt-avatar">{{ (t.contraparte || t.titulo).slice(0, 2).toUpperCase() }}</span>
+                <span class="pt-item-texto">
+                  <strong>{{ t.titulo }}</strong>
+                  <span>{{ t.contraparte }}<ng-container *ngIf="t.comentario"> · “{{ t.comentario }}”</ng-container></span>
+                </span>
+                <span class="lado">
+                  <span *ngIf="t.puntuacion"><pt-estrellas [valor]="t.puntuacion"></pt-estrellas> <b>{{ t.puntuacion | number: '1.1-1' }}</b></span>
+                  <span class="pt-muted pt-monto">{{ monto(t.montoTotal) }}<ng-container *ngIf="t.fechaFin"> · {{ t.fechaFin }}</ng-container></span>
+                </span>
+              </button>
+            </ng-container>
 
+            <ng-container *ngIf="tabActiva === 'activos'">
+              <div class="pt-vacio" *ngIf="!perfil.trabajosActivosDetalle.length">No tienes trabajos activos.</div>
+              <div class="pt-item" *ngFor="let t of perfil.trabajosActivosDetalle">
+                <span class="pt-avatar">{{ (t.contraparte || t.titulo).slice(0, 2).toUpperCase() }}</span>
+                <span class="pt-item-texto">
+                  <strong>{{ t.titulo }}</strong>
+                  <span>{{ t.contraparte }} · <span class="pt-monto">{{ monto(t.montoTotal) }}</span></span>
+                </span>
+                <button type="button" class="pt-btn pt-btn-sm" (click)="abrirTrabajo(t)">Ver detalle</button>
+                <button type="button" class="pt-btn pt-btn-p pt-btn-sm" *ngIf="t.idPostulacion" (click)="router.navigate(['/trabajos', t.idPostulacion])">Abrir trabajo</button>
+              </div>
+            </ng-container>
+          </section>
         </div>
 
+        <aside class="lateral">
+          <section class="pt-tarjeta">
+            <h2 class="pt-h2">Billetera</h2>
+            <div class="billetera">
+              <span class="pt-muted">Liberado</span>
+              <strong class="pt-monto">{{ monto(pagos?.liberado) }}</strong>
+            </div>
+            <div class="fila-dato">
+              <span class="pt-muted">Pendiente en trabajos</span>
+              <strong class="pt-monto">{{ monto(pagos?.pendiente) }}</strong>
+            </div>
+            <button type="button" class="pt-btn pt-btn-ancho" (click)="verPagos()">Ver billetera</button>
+          </section>
+
+          <section class="pt-tarjeta">
+            <h2 class="pt-h2">Curriculum</h2>
+            <div class="archivo" *ngIf="perfil.curriculum; else sinCv">
+              <span class="archivo-icono">PDF</span>
+              <div class="pt-item-texto">
+                <strong>{{ nombreArchivoCv() }}</strong>
+                <span>Guardado en tu perfil</span>
+              </div>
+              <button class="pt-btn pt-btn-icono" type="button" title="Reemplazar CV" aria-label="Reemplazar CV" (click)="editarPerfil()">
+                <svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path></svg>
+              </button>
+            </div>
+            <ng-template #sinCv>
+              <div class="pt-vacio">Aún no subiste tu CV.</div>
+              <button class="pt-btn pt-btn-p pt-btn-ancho" type="button" (click)="editarPerfil()">Subir CV</button>
+            </ng-template>
+          </section>
+
+          <section class="pt-tarjeta">
+            <h2 class="pt-h2">Perfil laboral</h2>
+            <div class="grupo" *ngFor="let grupo of gruposLaborales()">
+              <span class="pt-lbl">{{ grupo.titulo }}</span>
+              <div class="pt-chips">
+                <span class="pt-chip" *ngFor="let item of grupo.items">{{ item }}</span>
+              </div>
+            </div>
+            <div class="pt-vacio" *ngIf="!gruposLaborales().length">Completa tu perfil laboral para recibir mejores recomendaciones.</div>
+          </section>
+        </aside>
       </div>
-
     </ng-container>
-
   </div>
+</main>
 
-</div>
+<pt-detalle-trabajo *ngIf="trabajoAbierto" [trabajo]="trabajoAbierto" [dueno]="true" [vistaEmpleado]="true" (cerrar)="cerrarTrabajo()"></pt-detalle-trabajo>

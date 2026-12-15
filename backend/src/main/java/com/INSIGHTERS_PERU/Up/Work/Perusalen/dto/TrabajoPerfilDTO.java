@@ -40,6 +40,24 @@ public class TrabajoPerfilDTO {
 
     private List<HabilidadTrabajoDTO> habilidades;
 
+    private Long idTrabajo;
+
+    private Long idPostulacion;
+
+    private String estadoTrabajo;
+
+    private String contraparte;
+
+    private Long idContraparte;
+
+    private String fechaInicio;
+
+    private String fechaFin;
+
+    private Integer puntuacion;
+
+    private String comentario;
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor

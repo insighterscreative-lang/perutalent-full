@@ -34,7 +34,9 @@
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              "src/tema-oscuro.scss",
+              "src/pt.scss"
             ]
           },
           "configurations": {

@@ -58,6 +58,34 @@ export class CrearPerfilEmpleadorComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  selectorAbierto = false;
+
+  categoriasElegidas(): CatalogoItem[] {
+    const ids = this.perfil.categoriasId ?? [];
+    return this.categorias.filter(item => ids.includes(item.id));
+  }
+
+  categoriasSugeridas(): CatalogoItem[] {
+    const ids = this.perfil.categoriasId ?? [];
+    return this.filtrarCatalogo(this.categorias, this.busquedaCategorias).filter(item => !ids.includes(item.id));
+  }
+
+  cerrarSelector(): void {
+    setTimeout(() => {
+      this.selectorAbierto = false;
+      this.cdr.detectChanges();
+    }, 150);
+  }
+
+  obtenerUrlLogoActual(): string {
+    return this.previewLogo;
+  }
+
+  obtenerInicialesLogo(): string {
+    const palabras = (this.perfil.nombreComercial || '').trim().split(/\s+/).filter(Boolean);
+    return palabras.slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('') || 'TP';
+  }
+
   ngOnInit(): void {
     this.cargarCatalogos();
   }

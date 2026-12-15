@@ -363,6 +363,11 @@ export class MisOfertasEmpleadorComponent implements OnInit {
     }, 250);
   }
 
+  volverAPublicar(oferta: TrabajoPerfil): void {
+    document.documentElement.style.overflow = '';
+    this.router.navigate(['/empleador/ofertas/crear'], { queryParams: { desde: oferta.idOferta } });
+  }
+
   crearOferta(): void {
     if (this.limiteOfertasAlcanzado) {
       return;
@@ -380,7 +385,17 @@ export class MisOfertasEmpleadorComponent implements OnInit {
   }
 
   obtenerTextoEstadoOferta(oferta: TrabajoPerfil): string {
-    return oferta.estadoOferta;
+    const estado = (oferta.estadoOferta || '').toLowerCase().replace(/_/g, ' ');
+    return estado ? estado.charAt(0).toUpperCase() + estado.slice(1) : '';
+  }
+
+  claseEstado(oferta: TrabajoPerfil): string {
+    return oferta.estadoOferta === 'ABIERTA' ? 'ok' : '';
+  }
+
+  obtenerDetalleOferta(oferta: TrabajoPerfil): string {
+    const monto = oferta.montoTotal !== undefined && oferta.montoTotal !== null ? `S/\u00a0${oferta.montoTotal}` : '';
+    return [oferta.distrito, oferta.modalidad, oferta.categoria, monto].filter(Boolean).join(' · ');
   }
 
   puedeEditar(oferta: TrabajoPerfil): boolean {

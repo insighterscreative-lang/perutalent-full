@@ -1,301 +1,183 @@
-<div class="page">
+<app-topbar></app-topbar>
 
-  <section class="card">
+<div class="pagina">
+  <div class="contenido">
 
-    <div class="header">
-      <div>
-        <h1>{{ tituloPagina }}</h1>
-        <p>{{ descripcionPagina }}</p>
-      </div>
+    <div class="titulo-fila">
+      <h1>{{ modoEdicion ? 'Editar oferta' : 'Publicar oferta' }}</h1>
+      <span class="estado" [class.ok]="estadoOferta === 'ABIERTA'" *ngIf="modoEdicion && estadoOferta">{{ estadoOferta }}</span>
     </div>
 
-    <div class="loading" *ngIf="!catalogosCargados">
-      Cargando catálogos...
+    <div class="aviso" *ngIf="!catalogosCargados || cargandoOferta">Cargando...</div>
+
+    <div class="limite" *ngIf="mostrarUpgradeOfertas">
+      <span>{{ detalleUsoOfertas }}</span>
+      <button type="button" class="boton principal" (click)="irSuscripciones()">Ver planes</button>
     </div>
 
-    <div class="loading" *ngIf="catalogosCargados && cargandoOferta">
-      Cargando oferta...
-    </div>
+    <form class="columnas" #ofertaForm="ngForm" *ngIf="catalogosCargados && !cargandoOferta" (ngSubmit)="guardarOferta()">
 
-    <div class="estado-box" *ngIf="modoEdicion && estadoOferta">
-      Estado actual de la oferta:
-      <strong>{{ estadoOferta }}</strong>
-    </div>
+      <div class="principal">
+        <section class="tarjeta">
+          <h2>La oferta</h2>
 
-    <div class="upgrade-box" *ngIf="mostrarUpgradeOfertas">
-      <div>
-        <span class="upgrade-label">Límite alcanzado</span>
-        <h3>No puedes crear más ofertas activas con tu plan actual</h3>
-        <p>
-          {{ detalleUsoOfertas }} Finaliza una oferta abierta o mejora a Premium para publicar ofertas activas sin límite.
-        </p>
+          <label class="campo">
+            <span>Título</span>
+            <input type="text" name="titulo" [(ngModel)]="oferta.titulo" maxlength="50" placeholder="Ejemplo: Ayudante de cocina" required>
+          </label>
+
+          <div class="rejilla dos">
+            <label class="campo">
+              <span>Descripción</span>
+              <textarea name="descripcion" rows="4" [(ngModel)]="oferta.descripcion" maxlength="1000" placeholder="De qué trata el trabajo" required></textarea>
+            </label>
+
+            <label class="campo">
+              <span>Tareas específicas</span>
+              <textarea name="tareasEspecificas" rows="4" [(ngModel)]="oferta.tareasEspecificas" maxlength="1000" placeholder="Ejemplo: atender clientes, ordenar productos" required></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>Clasificación y ubicación</h2>
+
+          <div class="rejilla tres">
+          <label class="campo">
+            <span>Categoría</span>
+            <select name="idCategoria" [(ngModel)]="oferta.idCategoria" required>
+              <option [ngValue]="0">Seleccionar</option>
+              <option *ngFor="let categoria of categorias" [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Modalidad</span>
+            <select name="idMod" [(ngModel)]="oferta.idMod" required>
+              <option [ngValue]="0">Seleccionar</option>
+              <option *ngFor="let modalidad of modalidades" [ngValue]="modalidad.id">{{ modalidad.nombre }}</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Experiencia</span>
+            <select name="idExperienciaRequerida" [(ngModel)]="oferta.idExperienciaRequerida" required>
+              <option [ngValue]="0">Seleccionar</option>
+              <option *ngFor="let experiencia of experiencias" [ngValue]="experiencia.id">{{ experiencia.nombre }}</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Departamento</span>
+            <select name="departamento" [(ngModel)]="idDepartamentoSeleccionado" (change)="cambiarDepartamento()" required>
+              <option [ngValue]="0">Seleccionar</option>
+              <option *ngFor="let departamento of departamentos" [ngValue]="departamento.id">{{ departamento.nombre }}</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Provincia</span>
+            <select name="provincia" [(ngModel)]="idProvinciaSeleccionada" (change)="cambiarProvincia()" [disabled]="!idDepartamentoSeleccionado" required>
+              <option [ngValue]="0">Seleccionar</option>
+              <option *ngFor="let provincia of provincias" [ngValue]="provincia.id">{{ provincia.nombre }}</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Distrito</span>
+            <select name="idDistrito" [(ngModel)]="oferta.idDistrito" [disabled]="!idProvinciaSeleccionada" required>
+              <option [ngValue]="0">Seleccionar</option>
+              <option *ngFor="let distrito of distritos" [ngValue]="distrito.id">{{ distrito.nombre }}</option>
+            </select>
+          </label>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>Duración y pago</h2>
+
+          <div class="rejilla cuatro">
+          <label class="campo">
+            <span>Tipo de duración</span>
+            <select name="idDuracion" [(ngModel)]="oferta.idDuracion" required>
+              <option [ngValue]="0">Seleccionar</option>
+              <option *ngFor="let duracion of tiposDuracion" [ngValue]="duracion.id">{{ duracion.nombre }}</option>
+            </select>
+          </label>
+            <label class="campo">
+              <span>Cantidad</span>
+              <input type="number" name="cantidadDuracion" [(ngModel)]="oferta.cantidadDuracion" min="1" placeholder="Ejemplo: 5" required>
+            </label>
+
+            <label class="campo">
+              <span>Monto total (S/)</span>
+              <input type="number" name="montoTotal" [(ngModel)]="oferta.montoTotal" min="1" step="0.01" placeholder="Ejemplo: 1200" required>
+            </label>
+
+            <label class="campo">
+              <span>Fecha límite</span>
+              <input type="date" name="fechaTerminoPostulacion" [(ngModel)]="oferta.fechaTerminoPostulacion" [min]="fechaMinimaPostulacion" required>
+            </label>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>Habilidades requeridas</h2>
+
+          <div class="selector" [class.abierto]="selectorAbierto">
+            <div class="selector-caja" (click)="entrada.focus()">
+              <span class="elegido" *ngFor="let item of habilidadesElegidas()">
+                {{ item.nombre }}
+                <button type="button" aria-label="Quitar" (click)="cambiarHabilidad(item.id); $event.stopPropagation()">×</button>
+              </span>
+              <input
+                #entrada
+                type="text"
+                aria-label="Agregar habilidad"
+                placeholder="Agregar habilidad"
+                name="busquedaHabilidades"
+                [(ngModel)]="busquedaHabilidades"
+                (focus)="selectorAbierto = true"
+                (blur)="cerrarSelector()">
+            </div>
+
+            <div class="sugerencias" *ngIf="selectorAbierto">
+              <button
+                type="button"
+                *ngFor="let item of habilidadesSugeridas()"
+                (mousedown)="$event.preventDefault()"
+                (click)="cambiarHabilidad(item.id); busquedaHabilidades = ''">
+                {{ item.nombre }}
+              </button>
+              <span class="sin-resultados" *ngIf="habilidadesSugeridas().length === 0">Sin resultados</span>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <button type="button" class="btn-upgrade" (click)="irSuscripciones()">
-        Ver planes
-      </button>
-    </div>
+      <aside class="lateral">
+        <section class="tarjeta">
+          <h2>Así se verá</h2>
+          <article class="vista">
+            <div class="vista-cabecera">
+              <strong>{{ oferta.titulo || 'Título de la oferta' }}</strong>
+              <span class="vista-pago" *ngIf="oferta.montoTotal">S/&nbsp;{{ oferta.montoTotal }}</span>
+            </div>
+            <span class="vista-detalle">{{ obtenerDetalleVista() }}</span>
+            <span class="vista-texto">{{ oferta.descripcion || 'La descripción aparecerá aquí.' }}</span>
+          </article>
+        </section>
 
-    <div class="messages" *ngIf="mensajeError">
-      <p class="error">
-        {{ mensajeError }}
-      </p>
-    </div>
+        <p class="mensaje error" *ngIf="mensajeError">{{ mensajeError }}</p>
+        <p class="mensaje exito" *ngIf="mensajeExito">{{ mensajeExito }}</p>
 
-    <form
-      *ngIf="catalogosCargados && !cargandoOferta"
-      (ngSubmit)="guardarOferta()"
-      #ofertaForm="ngForm">
-
-      <h2>Información principal</h2>
-
-      <div class="grid">
-
-        <div class="field">
-          <label>Título de la oferta *</label>
-          <input
-            type="text"
-            name="titulo"
-            [(ngModel)]="oferta.titulo"
-            maxlength="50"
-            placeholder="Ejemplo: Ayudante de cocina"
-            required>
+        <div class="botones dos">
+          <button type="button" class="boton borde" [disabled]="cargando" (click)="cancelar()">Cancelar</button>
+          <button
+            type="submit"
+            class="boton principal"
+            [disabled]="cargando || cargandoUsoPlan || !ofertaForm.valid || limiteOfertasAlcanzado || mostrarUpgradeOfertas">
+            {{ modoEdicion ? textoBotonPrincipal : (cargando ? 'Publicando...' : 'Publicar') }}
+          </button>
         </div>
 
-      </div>
-
-      <div class="field">
-        <label>Descripción *</label>
-        <textarea
-          name="descripcion"
-          rows="4"
-          [(ngModel)]="oferta.descripcion"
-          maxlength="1000"
-          placeholder="Describe brevemente la oferta laboral"
-          required>
-        </textarea>
-      </div>
-
-      <div class="field">
-        <label>Tareas específicas *</label>
-        <textarea
-          name="tareasEspecificas"
-          rows="4"
-          [(ngModel)]="oferta.tareasEspecificas"
-          maxlength="1000"
-          placeholder="Ejemplo: Atender clientes, ordenar productos, apoyar en inventario"
-          required>
-        </textarea>
-      </div>
-
-      <h2>Clasificación de la oferta</h2>
-
-      <div class="grid">
-
-        <div class="field">
-          <label>Categoría *</label>
-          <select
-            name="idCategoria"
-            [(ngModel)]="oferta.idCategoria"
-            required>
-            <option [ngValue]="0">Seleccionar</option>
-            <option *ngFor="let categoria of categorias" [ngValue]="categoria.id">
-              {{ categoria.nombre }}
-            </option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Modalidad *</label>
-          <select
-            name="idMod"
-            [(ngModel)]="oferta.idMod"
-            required>
-            <option [ngValue]="0">Seleccionar</option>
-            <option *ngFor="let modalidad of modalidades" [ngValue]="modalidad.id">
-              {{ modalidad.nombre }}
-            </option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Experiencia requerida *</label>
-          <select
-            name="idExperienciaRequerida"
-            [(ngModel)]="oferta.idExperienciaRequerida"
-            required>
-            <option [ngValue]="0">Seleccionar</option>
-            <option *ngFor="let experiencia of experiencias" [ngValue]="experiencia.id">
-              {{ experiencia.nombre }}
-            </option>
-          </select>
-        </div>
-
-      </div>
-
-      <h2>Ubicación</h2>
-
-      <div class="grid">
-
-        <div class="field">
-          <label>Departamento *</label>
-          <select
-            name="departamento"
-            [(ngModel)]="idDepartamentoSeleccionado"
-            (change)="cambiarDepartamento()"
-            required>
-            <option [ngValue]="0">Seleccionar</option>
-            <option *ngFor="let departamento of departamentos" [ngValue]="departamento.id">
-              {{ departamento.nombre }}
-            </option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Provincia *</label>
-          <select
-            name="provincia"
-            [(ngModel)]="idProvinciaSeleccionada"
-            (change)="cambiarProvincia()"
-            [disabled]="!idDepartamentoSeleccionado"
-            required>
-            <option [ngValue]="0">Seleccionar</option>
-            <option *ngFor="let provincia of provincias" [ngValue]="provincia.id">
-              {{ provincia.nombre }}
-            </option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Distrito *</label>
-          <select
-            name="idDistrito"
-            [(ngModel)]="oferta.idDistrito"
-            [disabled]="!idProvinciaSeleccionada"
-            required>
-            <option [ngValue]="0">Seleccionar</option>
-            <option *ngFor="let distrito of distritos" [ngValue]="distrito.id">
-              {{ distrito.nombre }}
-            </option>
-          </select>
-        </div>
-
-      </div>
-
-      <h2>Duración y pago</h2>
-
-      <div class="grid">
-
-
-        <div class="field">
-          <label>Tipo de duración *</label>
-          <select
-            name="idDuracion"
-            [(ngModel)]="oferta.idDuracion"
-            required>
-            <option [ngValue]="0">Seleccionar</option>
-            <option *ngFor="let duracion of tiposDuracion" [ngValue]="duracion.id">
-              {{ duracion.nombre }}
-            </option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Cantidad de duración *</label>
-          <input
-            type="number"
-            name="cantidadDuracion"
-            [(ngModel)]="oferta.cantidadDuracion"
-            min="1"
-            placeholder="Ejemplo: 5"
-            required>
-        </div>
-
-        <div class="field">
-          <label>Monto total *</label>
-          <input
-            type="number"
-            name="montoTotal"
-            [(ngModel)]="oferta.montoTotal"
-            min="1"
-            step="0.01"
-            placeholder="Ejemplo: 1200"
-            required>
-        </div>
-
-        <div class="field">
-          <label>Fecha límite de postulación *</label>
-          <input
-            type="date"
-            name="fechaTerminoPostulacion"
-            [(ngModel)]="oferta.fechaTerminoPostulacion"
-            [min]="fechaMinimaPostulacion"
-            required>
-        </div>
-
-      </div>
-
-      <h2>Habilidades requeridas</h2>
-
-      <div class="field search-field">
-        <label>Buscar habilidad</label>
-        <input
-          type="text"
-          name="busquedaHabilidades"
-          [(ngModel)]="busquedaHabilidades"
-          placeholder="Ejemplo: Atención al cliente, Excel, Java">
-      </div>
-
-      <div class="chips">
-        <button
-          type="button"
-          class="chip"
-          *ngFor="let habilidad of habilidadesFiltradas()"
-          [class.active]="estaSeleccionadoNumber(oferta.habilidadesId, habilidad.id)"
-          (click)="cambiarHabilidad(habilidad.id)">
-          {{ habilidad.nombre }}
-        </button>
-      </div>
-
-      <div class="messages">
-        <p class="error" *ngIf="mensajeError">
-          {{ mensajeError }}
-        </p>
-
-        <p class="success" *ngIf="mensajeExito">
-          {{ mensajeExito }}
-        </p>
-      </div>
-
-      <div class="actions">
-
-        <button
-          type="button"
-          class="btn-cancel"
-          [disabled]="cargando"
-          (click)="cancelar()">
-          Volver
-        </button>
-
-        <button
-          type="button"
-          class="btn-danger"
-          *ngIf="puedeGestionarEstado"
-          [disabled]="cargando"
-          (click)="finalizarOferta()">
-          Finalizar oferta
-        </button>
-
-        <button
-          type="submit"
-          [disabled]="cargando || cargandoUsoPlan || !ofertaForm.valid || limiteOfertasAlcanzado || mostrarUpgradeOfertas">
-          {{ textoBotonPrincipal }}
-        </button>
-
-      </div>
-
+        <button type="button" class="finalizar" *ngIf="puedeGestionarEstado" [disabled]="cargando" (click)="finalizarOferta()">Finalizar oferta</button>
+      </aside>
     </form>
-
-  </section>
-
+  </div>
 </div>

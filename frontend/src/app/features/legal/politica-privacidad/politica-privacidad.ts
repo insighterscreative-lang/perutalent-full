@@ -9,4 +9,8 @@ import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
   templateUrl: './politica-privacidad.html',
   styleUrl: './politica-privacidad.scss'
 })
-export class PoliticaPrivacidadComponent {}
+export class PoliticaPrivacidadComponent {
+  ir(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}

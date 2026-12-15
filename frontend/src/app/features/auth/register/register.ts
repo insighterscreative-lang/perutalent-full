@@ -24,6 +24,8 @@ export class Register {
 
   loading: boolean = false;
   error: string = '';
+  verClave = false;
+  verConfirmar = false;
 
   constructor(
     private authService: AuthService,

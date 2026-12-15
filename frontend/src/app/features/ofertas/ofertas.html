@@ -1,178 +1,110 @@
 <app-topbar></app-topbar>
 
-<div class="offers-page">
-  <div class="offers-container">
+<div class="pagina">
+  <div class="contenido">
 
-    <header class="offers-header">
-      <div>
+    <header class="encabezado">
+      <div class="titulo-fila">
         <h1>{{ tituloPagina }}</h1>
-        <p>{{ descripcionPagina }}</p>
+
       </div>
 
-      <div class="header-actions">
+      <div class="herramientas">
         <button
           type="button"
-          class="btn-secondary"
-          (click)="irAPerfilEmpleado()">
-          Volver al perfil
+          class="busqueda-activa"
+          *ngIf="!modoParaTi && busquedaBarra"
+          aria-label="Quitar búsqueda"
+          (click)="quitarBusqueda()">
+          “{{ busquedaBarra }}” <span aria-hidden="true">×</span>
         </button>
 
-        <button
-          type="button"
-          class="btn-primary"
-          *ngIf="!modoParaTi"
-          (click)="irARecomendaciones()">
-          Ver recomendaciones
-        </button>
+        <div class="pestanas" role="tablist">
+          <button type="button" role="tab" [class.activa]="modoParaTi" [attr.aria-selected]="modoParaTi" (click)="irARecomendaciones()">Para ti</button>
+          <button type="button" role="tab" [class.activa]="!modoParaTi" [attr.aria-selected]="!modoParaTi" (click)="irATodasLasOfertas()">Todas</button>
+        </div>
 
-        <button
-          type="button"
-          class="btn-primary"
-          *ngIf="modoParaTi"
-          (click)="irATodasLasOfertas()">
-          Ver todas las ofertas
-        </button>
+        <label class="ordenar">
+          <select aria-label="Ordenar" [ngModel]="ordenSeleccionado" (ngModelChange)="cambiarOrden($event)">
+            <option value="">Predeterminado</option>
+            <option value="fecha-desc">Más recientes</option>
+            <option value="monto-desc">Mayor pago</option>
+            <option value="monto-asc">Menor pago</option>
+          </select>
+        </label>
       </div>
     </header>
 
-    <div class="offers-layout">
+    <div class="limite" *ngIf="limitePostulacionesAlcanzado">
+      <span>{{ detalleUsoPostulaciones }}</span>
+      <button type="button" class="boton principal" (click)="irSuscripciones()">Ver planes</button>
+    </div>
 
-      <aside class="filters-card" *ngIf="!modoParaTi">
-        <div class="filters-title">
-          <h2>Filtros</h2>
-          <p>Refina las ofertas laborales disponibles.</p>
+    <div class="cuerpo">
+
+      <aside class="filtros" *ngIf="!modoParaTi" aria-label="Filtros">
+        <div class="filtros-cabecera">
+          <span>Filtros</span>
+          <button type="button" (click)="limpiarFiltros()">Limpiar</button>
         </div>
 
-        <div class="filter-grid">
-          <div class="field">
-            <label>Buscar por palabra clave</label>
-            <input
-              type="text"
-              [(ngModel)]="keyword"
-              placeholder="Cocina, limpieza, desarrollo">
-          </div>
+        <label class="campo-icono">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+          <input type="text" [(ngModel)]="keyword" placeholder="Palabra clave" aria-label="Palabra clave" (keyup.enter)="filtrar()">
+        </label>
 
-          <div class="field">
-            <label>Ubicación</label>
-            <input
-              type="text"
-              [(ngModel)]="ubicacion"
-              placeholder="Miraflores, Lima">
-          </div>
+        <label class="campo-icono">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+          <input type="text" [(ngModel)]="ubicacion" placeholder="Ubicación" aria-label="Ubicación" (keyup.enter)="filtrar()">
+        </label>
 
-          <div class="field">
-            <label>Categoría</label>
-            <select [(ngModel)]="categoriaSeleccionada">
-              <option [ngValue]="0">Todas</option>
-              <option *ngFor="let categoria of categorias" [ngValue]="categoria.id">
-                {{ categoria.nombre }}
-              </option>
-            </select>
-          </div>
+        <label class="campo">
+          <span>Categoría</span>
+          <select [(ngModel)]="categoriaSeleccionada">
+            <option [ngValue]="0">Todas</option>
+            <option *ngFor="let categoria of categorias" [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+          </select>
+        </label>
 
-          <div class="field">
-            <label>Modalidad</label>
-            <select [(ngModel)]="modalidadSeleccionada">
-              <option [ngValue]="0">Todas</option>
-              <option *ngFor="let modalidad of modalidades" [ngValue]="modalidad.id">
-                {{ modalidad.nombre }}
-              </option>
-            </select>
-          </div>
+        <label class="campo">
+          <span>Modalidad</span>
+          <select [(ngModel)]="modalidadSeleccionada">
+            <option [ngValue]="0">Todas</option>
+            <option *ngFor="let modalidad of modalidades" [ngValue]="modalidad.id">{{ modalidad.nombre }}</option>
+          </select>
+        </label>
 
-          <div class="field">
-            <label>Experiencia</label>
-            <select [(ngModel)]="experienciaSeleccionada">
-              <option [ngValue]="0">Todas</option>
-              <option *ngFor="let experiencia of experiencias" [ngValue]="experiencia.id">
-                {{ experiencia.nombre }}
-              </option>
-            </select>
-          </div>
+        <label class="campo">
+          <span>Experiencia</span>
+          <select [(ngModel)]="experienciaSeleccionada">
+            <option [ngValue]="0">Todas</option>
+            <option *ngFor="let experiencia of experiencias" [ngValue]="experiencia.id">{{ experiencia.nombre }}</option>
+          </select>
+        </label>
 
-          <div class="field">
-            <label>Monto mínimo</label>
-            <input
-              type="number"
-              [(ngModel)]="montoMin"
-              placeholder="500">
-          </div>
-
-          <div class="field">
-            <label>Monto máximo</label>
-            <input
-              type="number"
-              [(ngModel)]="montoMax"
-              placeholder="2500">
+        <div class="campo">
+          <span>Pago (S/)</span>
+          <div class="dos-campos">
+            <input type="number" [(ngModel)]="montoMin" placeholder="Mín." aria-label="Pago mínimo">
+            <input type="number" [(ngModel)]="montoMax" placeholder="Máx." aria-label="Pago máximo">
           </div>
         </div>
 
-        <div class="filter-actions">
-          <button type="button" class="btn-secondary" (click)="limpiarFiltros()">
-            Limpiar
-          </button>
-
-          <button type="button" class="btn-primary" (click)="filtrar()">
-            Aplicar filtros
-          </button>
-        </div>
+        <button type="button" class="boton principal aplicar" (click)="filtrar()">Aplicar</button>
       </aside>
 
-      <main class="offers-main" [class.full-width]="modoParaTi">
-        <div class="recommendation-note" *ngIf="modoParaTi">
-          Estas recomendaciones se basan en las categorías seleccionadas en tu perfil.
-          Si no encuentras ofertas recomendadas, puedes editar tu perfil o revisar todas las ofertas disponibles.
-        </div>
+      <main class="resultados">
 
-        <div class="plan-limit-banner" *ngIf="limitePostulacionesAlcanzado">
-          <div>
-            <span class="limit-label">Límite alcanzado</span>
-            <h3>Ya usaste tus postulaciones disponibles</h3>
-            <p>
-              {{ detalleUsoPostulaciones }} Mejora a Premium para postular sin límite.
-            </p>
-          </div>
+        <div class="aviso" *ngIf="cargando">Cargando ofertas laborales...</div>
 
-          <button type="button" class="btn-upgrade" (click)="irSuscripciones()">
-            Ver planes
-          </button>
-        </div>
+        <div class="aviso error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
 
-        <div class="quick-sort">
-          <button type="button" (click)="aplicarOrden('fecha', 'desc')">
-            Más recientes
-          </button>
-
-          <button type="button" (click)="aplicarOrden('monto', 'desc')">
-            Mayor pago
-          </button>
-
-          <button type="button" (click)="aplicarOrden('monto', 'asc')">
-            Menor pago
-          </button>
-        </div>
-
-        <div class="loading-box" *ngIf="cargando">
-          Cargando ofertas laborales...
-        </div>
-
-        <div class="error-box" *ngIf="!cargando && mensajeError">
-          {{ mensajeError }}
-        </div>
-
-        <div class="empty-box" *ngIf="!cargando && !mensajeError && ofertas.length === 0">
+        <div class="aviso vacio" *ngIf="!cargando && !mensajeError && ofertas.length === 0">
           <ng-container *ngIf="modoParaTi; else sinOfertasGenerales">
             Aún no tenemos recomendaciones para ti.
-            Agrega categorías de trabajo en tu perfil o explora todas las ofertas disponibles.
-
-            <div class="empty-actions">
-              <button type="button" class="btn-primary" (click)="irAEditarPerfil()">
-                Editar perfil
-              </button>
-
-              <button type="button" class="btn-secondary" (click)="irATodasLasOfertas()">
-                Ver todas las ofertas
-              </button>
+            <div class="acciones-vacio">
+              <button type="button" class="boton principal" (click)="irAEditarPerfil()">Editar perfil</button>
+              <button type="button" class="boton borde" (click)="irATodasLasOfertas()">Ver todas las ofertas</button>
             </div>
           </ng-container>
 
@@ -181,238 +113,142 @@
           </ng-template>
         </div>
 
-        <div class="results-summary" *ngIf="!modoParaTi && !cargando && !mensajeError">
-          {{ totalElementos }} oferta{{ totalElementos === 1 ? '' : 's' }} encontrada{{ totalElementos === 1 ? '' : 's' }}
+        <div class="conteo" *ngIf="!cargando && !mensajeError && ofertas.length > 0">
+          {{ totalElementos }} oferta{{ totalElementos === 1 ? '' : 's' }}
         </div>
 
-        <section class="offers-grid" *ngIf="!cargando && ofertas.length > 0">
-          <article class="offer-card" *ngFor="let oferta of ofertas">
-            <div class="offer-top">
-              <div>
-                <h2>{{ oferta.titulo }}</h2>
-                <button
-                  type="button"
-                  class="company-link"
-                  (click)="irAPerfilEmpleador(oferta.idEmpleador)">
-                  {{ oferta.empleador }}
-                </button>
-              </div>
-
-              <div class="amount">
-                S/ {{ oferta.montoTotal }}
-              </div>
+        <section class="rejilla" [class.dos]="!modoParaTi" *ngIf="!cargando && ofertas.length > 0">
+          <article class="tarjeta" *ngFor="let oferta of ofertas">
+            <div class="fila-entre">
+              <h2>{{ oferta.titulo }}</h2>
+              <span class="pago">S/&nbsp;{{ oferta.montoTotal }}</span>
             </div>
 
-            <p class="description">
-              {{ oferta.descripcion }}
-            </p>
+            <span class="secundario">
+              <button type="button" class="empresa" (click)="irAPerfilEmpleador(oferta.idEmpleador)">{{ oferta.empleador }}</button>
+              · {{ oferta.distrito }}<ng-container *ngIf="oferta.modalidad"> · {{ oferta.modalidad }}</ng-container>
+            </span>
 
-            <div class="meta">
-              <span>{{ oferta.distrito }}</span>
-              <span>{{ oferta.categoria }}</span>
-              <span>{{ oferta.experiencia }}</span>
-              <span>{{ oferta.tipoDuracion }}</span>
+            <p class="descripcion">{{ oferta.descripcion }}</p>
+
+            <div class="etiquetas" *ngIf="yaPostulo(oferta.id) || !ofertaDisponible(oferta)">
+              <span class="etiqueta ok" *ngIf="yaPostulo(oferta.id)">Ya postulaste</span>
+              <span class="etiqueta" *ngIf="!ofertaDisponible(oferta)">Postulación cerrada</span>
             </div>
 
-            <div class="chips" *ngIf="oferta.habilidades && oferta.habilidades.length">
-              <span class="chip" *ngFor="let habilidad of oferta.habilidades">
-                {{ habilidad.nombre }}
-              </span>
-            </div>
-
-            <div class="offer-footer">
-              <span class="date">
-                Publicado: {{ oferta.fechaPublicacion }}
-              </span>
-
-              <span class="already-badge" *ngIf="yaPostulo(oferta.id)">
-                Ya postulaste
-              </span>
-
-              <button type="button" (click)="openDetail(oferta.id)">
-                Ver detalle
-              </button>
+            <div class="pie-tarjeta">
+              <span class="secundario">{{ tiempoDesde(oferta.fechaPublicacion) }}</span>
+              <button type="button" class="boton principal" (click)="openDetail(oferta.id)">Ver detalle</button>
             </div>
           </article>
         </section>
 
-        <div class="pagination" *ngIf="!modoParaTi && !cargando && totalPaginas > 1">
-          <button
-            type="button"
-            class="btn-secondary"
-            [disabled]="primeraPagina"
-            (click)="cambiarPagina(paginaActual - 1)">
-            Anterior
-          </button>
-
+        <nav class="paginacion" aria-label="Paginación de ofertas" *ngIf="!modoParaTi && !cargando && totalPaginas > 1">
+          <button type="button" class="boton borde" [disabled]="primeraPagina" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
           <span>Página {{ paginaVisible }} de {{ totalPaginas }}</span>
-
-          <button
-            type="button"
-            class="btn-secondary"
-            [disabled]="ultimaPagina"
-            (click)="cambiarPagina(paginaActual + 1)">
-            Siguiente
-          </button>
-        </div>
+          <button type="button" class="boton borde" [disabled]="ultimaPagina" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+        </nav>
       </main>
 
     </div>
   </div>
 </div>
 
-<div
-  class="drawer-overlay"
-  [class.open]="drawerOpen"
-  (click)="closeDrawer()">
-</div>
+<div class="velo" [class.abierto]="drawerOpen" (click)="closeDrawer()"></div>
 
-<aside
-  class="drawer"
-  [class.open]="drawerOpen"
-  *ngIf="selectedOferta">
+<aside class="detalle" [class.abierto]="drawerOpen" *ngIf="selectedOferta" aria-label="Detalle de la oferta">
+  <div class="detalle-scroll">
 
-  <div class="d-topbar">
-    <div class="back" (click)="closeDrawer()">
-      <span class="arrow">←</span>
-      Volver
-    </div>
-
-    <div class="opennew" (click)="openInNewWindow()">
-      Abrir en nueva ventana
-    </div>
-  </div>
-
-  <div class="d-content">
-    <div class="d-left">
-      <h2 class="d-title">
-        {{ selectedOferta.titulo }}
-      </h2>
-
-      <div class="d-meta">
-        <button
-          type="button"
-          class="company-pill"
-          (click)="irAPerfilEmpleador(selectedOferta.idEmpleador)">
-          Ver empresa: {{ selectedOferta.empleador }}
-        </button>
-        <span>{{ selectedOferta.distrito }}</span>
-        <span>S/ {{ selectedOferta.montoTotal }}</span>
-      </div>
-
-      <div class="section">
-        <h3 class="sec-title">Descripción</h3>
-        <p class="p">
-          {{ selectedOferta.descripcion }}
-        </p>
-      </div>
-
-      <div class="section">
-        <h3 class="sec-title">Información de la oferta</h3>
-
-        <div class="chipslight">
-          <span class="chiplight">{{ selectedOferta.categoria }}</span>
-          <span class="chiplight">{{ selectedOferta.experiencia }}</span>
-          <span class="chiplight">{{ selectedOferta.tipoDuracion }}</span>
-          <span class="chiplight">Publicado: {{ selectedOferta.fechaPublicacion }}</span>
-          <span class="chiplight">Postulaciones hasta: {{ selectedOferta.fechaTerminoPostulacion }}</span>
+    <div class="detalle-principal">
+      <div class="detalle-cabecera">
+        <h2>{{ selectedOferta.titulo }}</h2>
+        <div class="pastillas">
+          <button type="button" class="pastilla enlace" (click)="irAPerfilEmpleador(selectedOferta.idEmpleador)">{{ selectedOferta.empleador }}</button>
+          <span class="pastilla">{{ selectedOferta.distrito }}</span>
+          <span class="pastilla">S/&nbsp;{{ selectedOferta.montoTotal }}</span>
         </div>
       </div>
 
-      <div class="section" *ngIf="selectedOferta.habilidades && selectedOferta.habilidades.length">
-        <h3 class="sec-title">Habilidades requeridas</h3>
+      <div class="bloque">
+        <h3>Descripción</h3>
+        <p>{{ selectedOferta.descripcion }}</p>
+      </div>
 
-        <div class="chipslight">
-          <span class="chiplight" *ngFor="let habilidad of selectedOferta.habilidades">
-            {{ habilidad.nombre }}
+      <div class="bloque" *ngIf="selectedOferta.tareasEspecificas">
+        <h3>Tareas específicas</h3>
+        <p>{{ selectedOferta.tareasEspecificas }}</p>
+      </div>
+
+      <div class="bloque">
+        <h3>Información de la oferta</h3>
+        <div class="pastillas">
+          <span class="chip" *ngIf="selectedOferta.categoria">{{ selectedOferta.categoria }}</span>
+          <span class="chip" *ngIf="selectedOferta.modalidad">{{ selectedOferta.modalidad }}</span>
+          <span class="chip" *ngIf="selectedOferta.experiencia">{{ selectedOferta.experiencia }}</span>
+          <span class="chip" *ngIf="selectedOferta.tipoDuracion">{{ selectedOferta.cantidadDuracion || '' }} {{ selectedOferta.tipoDuracion }}</span>
+          <span class="chip">Publicado {{ formatearFecha(selectedOferta.fechaPublicacion) }}</span>
+          <span class="chip">Postula hasta {{ formatearFecha(selectedOferta.fechaTerminoPostulacion) }}</span>
+        </div>
+      </div>
+
+      <div class="bloque" *ngIf="selectedOferta.habilidades && selectedOferta.habilidades.length">
+        <h3>Habilidades requeridas</h3>
+        <div class="pastillas">
+          <span class="chip" *ngFor="let habilidad of selectedOferta.habilidades">{{ habilidad.nombre }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detalle-lateral">
+
+      <div class="caja" *ngIf="!ofertaDisponible(selectedOferta)">
+        <div class="cerrada">
+          <span class="reloj">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
           </span>
+          <div>
+            <div class="caja-titulo">Postulación cerrada</div>
+            <div class="secundario">Cerró el {{ formatearFecha(selectedOferta.fechaTerminoPostulacion) }}</div>
+          </div>
         </div>
+        <button type="button" class="boton borde" (click)="closeDrawer()">Cerrar</button>
       </div>
-    </div>
 
-    <div class="d-right">
-      <div class="applyBox">
-        <div class="applyActions">
-          <button
-            class="applyBtn company"
-            type="button"
-            (click)="irAPerfilEmpleador(selectedOferta.idEmpleador)">
-            Ver perfil de empresa
-          </button>
+      <div class="caja" *ngIf="ofertaDisponible(selectedOferta)">
+        <div class="estado-caja" *ngIf="yaPostulo(selectedOferta.id)">Ya postulaste</div>
 
+        <ng-container *ngIf="!yaPostulo(selectedOferta.id)">
           <button
-            class="applyBtn primary"
             type="button"
-            [disabled]="!ofertaDisponible(selectedOferta) || yaPostulo(selectedOferta.id) || limitePostulacionesAlcanzado"
+            class="boton principal"
+            [disabled]="limitePostulacionesAlcanzado"
             (click)="applyNow()">
             {{ obtenerTextoBotonPostular(selectedOferta) }}
           </button>
 
           <button
-            class="applyBtn upgrade"
             type="button"
-            *ngIf="ofertaDisponible(selectedOferta) && limitePostulacionesAlcanzado && !yaPostulo(selectedOferta.id)"
+            class="boton borde"
+            *ngIf="limitePostulacionesAlcanzado"
             (click)="irSuscripciones()">
             Ver planes
           </button>
+        </ng-container>
 
-          <button
-            class="applyBtn report"
-            type="button"
-            (click)="abrirReporte()">
-            Reportar esta oferta
-          </button>
-
-          <button class="applyBtn secondary" type="button" (click)="closeDrawer()">
-            Cerrar
-          </button>
-        </div>
-
-        <div
-          class="applyMeta expired-offer"
-          *ngIf="!ofertaDisponible(selectedOferta)">
-          El periodo de postulación finalizó el {{ selectedOferta.fechaTerminoPostulacion }}.
-          La oferta se mantiene visible únicamente como referencia.
-        </div>
-
-        <div
-          class="applyMeta"
-          *ngIf="ofertaDisponible(selectedOferta) && !yaPostulo(selectedOferta.id) && !limitePostulacionesAlcanzado">
-          Serás redirigido al formulario para enviar tu CV a esta oferta.
-        </div>
-
-        <div
-          class="applyMeta limit-reached"
-          *ngIf="ofertaDisponible(selectedOferta) && limitePostulacionesAlcanzado && !yaPostulo(selectedOferta.id)">
-          {{ detalleUsoPostulaciones }} Para seguir postulando, cambia a Premium.
-        </div>
-
-        <div class="applyMeta already-applied" *ngIf="yaPostulo(selectedOferta.id)">
-          Ya postulaste a esta oferta. No puedes enviar otra postulación.
-        </div>
+        <button type="button" class="boton borde" (click)="irAPerfilEmpleador(selectedOferta.idEmpleador)">Ver perfil de empresa</button>
+        <button type="button" class="boton borde" (click)="closeDrawer()">Cerrar</button>
+        <button type="button" class="reportar" (click)="abrirReporte()">Reportar esta oferta</button>
       </div>
 
-      <div class="rightBlock">
-        <p class="rbTitle">Resumen</p>
-
-        <div class="rbRow">
-          <span>Monto</span>
-          <strong>S/ {{ selectedOferta.montoTotal }}</strong>
-        </div>
-
-        <div class="rbRow">
-          <span>Categoría</span>
-          <strong>{{ selectedOferta.categoria }}</strong>
-        </div>
-
-        <div class="rbRow">
-          <span>Experiencia</span>
-          <strong>{{ selectedOferta.experiencia }}</strong>
-        </div>
-
-        <div class="rbRow">
-          <span>Ubicación</span>
-          <strong>{{ selectedOferta.distrito }}</strong>
+      <div class="caja">
+        <div class="caja-titulo">Resumen</div>
+        <div>
+          <div class="resumen-fila"><span>Monto</span><strong>S/&nbsp;{{ selectedOferta.montoTotal }}</strong></div>
+          <div class="resumen-fila"><span>Categoría</span><strong>{{ selectedOferta.categoria }}</strong></div>
+          <div class="resumen-fila"><span>Modalidad</span><strong>{{ selectedOferta.modalidad }}</strong></div>
+          <div class="resumen-fila"><span>Experiencia</span><strong>{{ selectedOferta.experiencia }}</strong></div>
+          <div class="resumen-fila"><span>Ubicación</span><strong>{{ selectedOferta.distrito }}</strong></div>
+          <div class="resumen-fila"><span>Fecha límite</span><strong>{{ formatearFecha(selectedOferta.fechaTerminoPostulacion) }}</strong></div>
         </div>
       </div>
     </div>

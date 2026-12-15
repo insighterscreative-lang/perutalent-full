@@ -1,128 +1,79 @@
-<div class="container">
+<div class="acceso">
+  <div class="acceso-contenido">
+    <div class="marca-lado">
+      <div class="marca"><span class="logo">PT</span><span>PeruTalent</span></div>
+      <h1>Crea tu cuenta y empieza hoy</h1>
+      <div class="puntos">
+        <div class="punto"><span class="check">✓</span><div><strong>Ofertas cerca de ti</strong><span>Trabajos por proyecto, temporales o flexibles.</span></div></div>
+        <div class="punto"><span class="check">✓</span><div><strong>Postula con tu CV</strong><span>Envía tu CV guardado o uno distinto para cada oferta.</span></div></div>
+        <div class="punto"><span class="check">✓</span><div><strong>Conoce a la empresa</strong><span>Revisa su perfil y sus trabajos antes de postular.</span></div></div>
+      </div>
+    </div>
 
-  <!-- IZQUIERDA -->
-  <div class="left">
-    <h1>Crea tu cuenta y empieza hoy</h1>
-    <p>
-      Accede a oportunidades laborales o encuentra el talento que necesitas en una sola plataforma.
-    </p>
-  </div>
-
-  <!-- DERECHA -->
-  <div class="right">
-    <div class="card">
-
+    <div class="tarjeta-acceso">
       <h2>Crear cuenta</h2>
 
       <form (ngSubmit)="register()">
+        <div class="tipos" role="radiogroup" aria-label="Tipo de cuenta">
+          <button type="button" role="radio" class="tipo" [class.activo]="tipo === 'empleado'" [attr.aria-checked]="tipo === 'empleado'" (click)="tipo = 'empleado'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
+            <strong>Busco trabajo</strong>
+            <span>Cuenta de empleado</span>
+          </button>
+          <button type="button" role="radio" class="tipo" [class.activo]="tipo === 'empleador'" [attr.aria-checked]="tipo === 'empleador'" (click)="tipo = 'empleador'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"></path></svg>
+            <strong>Busco talento</strong>
+            <span>Cuenta de empleador</span>
+          </button>
+        </div>
 
-        <input
-          class="input"
-          type="text"
-          placeholder="Nombre completo"
-          [(ngModel)]="nombre"
-          name="nombre"
-          required
-        >
+        <label class="campo">
+          <span>Nombre completo</span>
+          <input type="text" name="nombre" [(ngModel)]="nombre" required>
+        </label>
 
-        <input
-          class="input"
-          type="email"
-          placeholder="Correo electrónico"
-          [(ngModel)]="email"
-          name="email"
-          required
-        >
+        <label class="campo">
+          <span>Correo electrónico</span>
+          <input type="email" name="email" [(ngModel)]="email" placeholder="correo@ejemplo.com" required>
+        </label>
 
-        <input
-          class="input"
-          type="password"
-          placeholder="Crear contraseña"
-          [(ngModel)]="password"
-          name="password"
-          required
-          (input)="error=''"
-        >
+        <label class="campo">
+          <span>Contraseña</span>
+          <div class="con-ojo">
+            <input [type]="verClave ? 'text' : 'password'" name="password" [(ngModel)]="password" placeholder="Crea una contraseña" required (input)="error = ''">
+            <button type="button" [attr.aria-label]="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="verClave = !verClave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+          </div>
+        </label>
 
-        <ul class="password-rules" aria-label="Requisitos de contraseña">
+        <ul class="reglas" aria-label="Requisitos de contraseña">
           <li [class.valid]="passwordTieneLongitud">Mínimo 8 caracteres</li>
-          <li [class.valid]="passwordTieneMayuscula">Una letra mayúscula</li>
-          <li [class.valid]="passwordTieneMinuscula">Una letra minúscula</li>
+          <li [class.valid]="passwordTieneMayuscula">Una mayúscula</li>
+          <li [class.valid]="passwordTieneMinuscula">Una minúscula</li>
           <li [class.valid]="passwordTieneNumero">Un número</li>
-          <li [class.valid]="passwordTieneEspecial">Un carácter especial: @$!%*?&</li>
+          <li [class.valid]="passwordTieneEspecial">Un carácter especial: @$!%*?&amp;</li>
         </ul>
 
-        <input
-          class="input"
-          type="password"
-          placeholder="Confirmar contraseña"
-          [(ngModel)]="confirmPassword"
-          name="confirmPassword"
-          required
-        >
-
-        <select
-          class="input"
-          [(ngModel)]="tipo"
-          name="tipo"
-          required
-        >
-          <option value="">Selecciona tu tipo de cuenta</option>
-          <option value="empleado">Busco trabajo</option>
-          <option value="empleador">Busco talento</option>
-        </select>
-
-
-        <div class="terms-box">
-          <label class="terms-check">
-            <input
-              type="checkbox"
-              name="aceptaTerminos"
-              [(ngModel)]="aceptaTerminos"
-            >
-            <span>
-              Acepto los
-              <a routerLink="/terminos-condiciones" target="_blank">Términos y Condiciones</a>
-              y la
-              <a routerLink="/politica-privacidad" target="_blank">Política de Privacidad</a>.
-            </span>
-          </label>
-
-          <button
-            type="button"
-            class="terms-toggle"
-            (click)="mostrarResumenTerminos = !mostrarResumenTerminos"
-          >
-            {{ mostrarResumenTerminos ? 'Ocultar resumen' : 'Ver resumen de condiciones' }}
-          </button>
-
-          <div class="terms-summary" *ngIf="mostrarResumenTerminos">
-            <p>
-              Al crear tu cuenta autorizas el tratamiento de tus datos para gestionar tu usuario,
-              perfil, ofertas, postulaciones, suscripciones y comunicaciones de la plataforma.
-            </p>
-            <p>
-              También declaras que la información registrada es verdadera y que usarás PeruTalent
-              respetando sus reglas de uso.
-            </p>
+        <label class="campo">
+          <span>Confirmar contraseña</span>
+          <div class="con-ojo">
+            <input [type]="verConfirmar ? 'text' : 'password'" name="confirmPassword" [(ngModel)]="confirmPassword" placeholder="Repite la contraseña" required>
+            <button type="button" [attr.aria-label]="verConfirmar ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="verConfirmar = !verConfirmar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
           </div>
-        </div>
+        </label>
 
-        <button class="btn" type="submit" [disabled]="loading || !aceptaTerminos || !passwordValida || password !== confirmPassword">
+        <label class="casilla">
+          <input type="checkbox" name="aceptaTerminos" [(ngModel)]="aceptaTerminos">
+          <span>Acepto los <a routerLink="/terminos-condiciones" target="_blank">Términos y Condiciones</a> y la <a routerLink="/politica-privacidad" target="_blank">Política de Privacidad</a></span>
+        </label>
+
+        <p class="mensaje error" *ngIf="error">{{ error }}</p>
+
+        <button class="boton-acceso" type="submit" [disabled]="loading || !tipo || !aceptaTerminos || !passwordValida || password !== confirmPassword">
           {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
         </button>
-
-        <div class="error" *ngIf="error">
-          {{ error }}
-        </div>
-
       </form>
 
-      <div class="link">
-        ¿Ya tienes cuenta? <a href="/login">Inicia sesión</a>
-      </div>
-
+      <div class="pie-acceso">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></div>
     </div>
   </div>
-
 </div>

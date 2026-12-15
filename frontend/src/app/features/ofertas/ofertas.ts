@@ -59,6 +59,9 @@ export class OfertasComponent implements OnInit {
 
   modoParaTi = false;
 
+  busquedaBarra = '';
+  ordenSeleccionado = '';
+
   ofertasPostuladas = new Set<number>();
 
   miUso?: UsoPlanUsuario;
@@ -93,13 +96,97 @@ export class OfertasComponent implements OnInit {
     if (this.modoParaTi) {
       this.cargarRecomendaciones();
     } else {
-      this.filtrosAplicados = false;
-      this.cargarOfertas(0);
+      // El buscador de la barra superior llega como ?q=palabra
+      this.route.queryParamMap.subscribe((params) => {
+        const busqueda = (params.get('q') || '').trim();
+        this.busquedaBarra = busqueda;
+
+        if (busqueda) {
+          this.keyword = busqueda;
+          this.filtrar(0);
+        } else {
+          this.filtrosAplicados = false;
+          this.cargarOfertas(0);
+        }
+      });
     }
   }
 
   get tituloPagina(): string {
     return this.modoParaTi ? 'Ofertas para ti' : 'Ofertas laborales';
+  }
+
+  cambiarOrden(valor: string): void {
+    this.ordenSeleccionado = valor;
+
+    if (!valor) {
+      this.sortBy = '';
+      this.order = 'asc';
+
+      if (this.modoParaTi) {
+        this.cargarRecomendaciones();
+      } else if (this.filtrosAplicados) {
+        this.filtrar(0);
+      } else {
+        this.cargarOfertas(0);
+      }
+
+      return;
+    }
+
+    const [sortBy, order] = valor.split('-');
+    this.aplicarOrden(sortBy, order);
+  }
+
+  quitarBusqueda(): void {
+    this.keyword = '';
+    this.busquedaBarra = '';
+    this.router.navigate(['/ofertas']);
+  }
+
+  formatearFecha(fecha: string | null | undefined): string {
+    if (!fecha) {
+      return 'No indicada';
+    }
+
+    const partes = fecha.substring(0, 10).split('-');
+
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
+  }
+
+  tiempoDesde(fecha: string | null | undefined): string {
+    if (!fecha) {
+      return '';
+    }
+
+    const [anio, mes, dia] = fecha.substring(0, 10).split('-').map(Number);
+    const publicada = new Date(anio, (mes || 1) - 1, dia || 1).getTime();
+    const hoy = new Date();
+    const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
+    const dias = Math.round((inicioHoy - publicada) / 86400000);
+
+    if (isNaN(dias)) {
+      return '';
+    }
+
+    if (dias <= 0) {
+      return 'Publicada hoy';
+    }
+
+    if (dias === 1) {
+      return 'Hace 1 día';
+    }
+
+    if (dias < 7) {
+      return `Hace ${dias} días`;
+    }
+
+    if (dias < 30) {
+      const semanas = Math.floor(dias / 7);
+      return semanas === 1 ? 'Hace 1 semana' : `Hace ${semanas} semanas`;
+    }
+
+    return `Publicada el ${this.formatearFecha(fecha)}`;
   }
 
   get descripcionPagina(): string {
@@ -308,9 +395,12 @@ export class OfertasComponent implements OnInit {
 
     this.sortBy = '';
     this.order = 'asc';
+    this.ordenSeleccionado = '';
 
     if (this.modoParaTi) {
       this.cargarRecomendaciones();
+    } else if (this.busquedaBarra) {
+      this.quitarBusqueda();
     } else {
       this.cargarOfertas();
     }

@@ -1,187 +1,119 @@
-<div class="postulacion-page">
+<app-topbar></app-topbar>
 
-  <div class="postulacion-container">
+<div class="pagina">
+  <div class="contenido">
 
-    <header class="postulacion-header">
-      <div>
-        <h1>Postular a la oferta</h1>
-        <p *ngIf="oferta; else descripcionGenerica">
-          {{ oferta.titulo }} · Postulaciones hasta el {{ oferta.fechaTerminoPostulacion }}
-        </p>
+    <h1>Postular</h1>
 
-        <ng-template #descripcionGenerica>
-          <p>Selecciona el CV que deseas enviar para esta postulación.</p>
-        </ng-template>
+    <div class="aviso" *ngIf="cargandoOferta">Cargando información de la oferta...</div>
+
+    <section class="tarjeta no-disponible" *ngIf="!cargandoOferta && oferta && !ofertaDisponible">
+      <span class="reloj">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+      </span>
+      <div class="no-disponible-texto">
+        <h2>Postulación cerrada</h2>
+        <span *ngIf="ofertaVencida">Cerró el {{ oferta.fechaTerminoPostulacion }}</span>
+        <span *ngIf="!ofertaVencida">Esta oferta ya no recibe postulaciones</span>
       </div>
-
-      <div class="header-actions">
-        <button
-          type="button"
-          class="btn-secondary"
-          (click)="volver()"
-          [disabled]="cargando">
-          Volver a ofertas
-        </button>
-      </div>
-    </header>
-
-    <div class="estado-oferta loading-state" *ngIf="cargandoOferta">
-      Cargando información de la oferta...
-    </div>
-
-    <div
-      class="estado-oferta unavailable-state"
-      *ngIf="!cargandoOferta && oferta && !ofertaDisponible">
-      <span>Postulación no disponible</span>
-      <h2>El periodo para postular a esta oferta ha finalizado</h2>
-      <p *ngIf="ofertaVencida">
-        La fecha límite fue el {{ oferta.fechaTerminoPostulacion }}.
-        Puedes volver al listado para revisar oportunidades vigentes.
-      </p>
-      <p *ngIf="!ofertaVencida">
-        Esta oferta ya no se encuentra abierta para recibir postulaciones.
-      </p>
-
-      <button type="button" class="btn-primary" (click)="volver()">
-        Ver ofertas disponibles
-      </button>
-    </div>
-
-    <div
-      class="estado-oferta unavailable-state"
-      *ngIf="!cargandoOferta && !oferta && mensajeError">
-      <span>Oferta no disponible</span>
-      <h2>No pudimos abrir esta oferta</h2>
-      <p>{{ mensajeError }}</p>
-
-      <button type="button" class="btn-primary" (click)="volver()">
-        Volver a ofertas
-      </button>
-    </div>
-
-    <section class="postulacion-card" *ngIf="!cargandoOferta && ofertaDisponible">
-
-      <div class="card-title">
-        <h2>Enviar postulación</h2>
-        <p>
-          Puedes usar tu CV actual del perfil o subir un CV específico para esta oferta.
-        </p>
-      </div>
-
-      <div class="upgrade-box" *ngIf="mostrarUpgradePostulaciones">
-        <div>
-          <span class="upgrade-label">Límite alcanzado</span>
-          <h3>Ya usaste tus postulaciones disponibles</h3>
-          <p>
-            {{ detalleUsoPostulaciones }} Mejora a Premium para postular sin límite.
-          </p>
-        </div>
-
-        <button type="button" class="btn-upgrade" (click)="irSuscripciones()">
-          Ver planes
-        </button>
-      </div>
-
-      <div class="opciones-cv">
-
-        <label class="opcion-cv">
-          <input
-            type="radio"
-            name="tipoCv"
-            [checked]="usarCvPerfil"
-            [disabled]="cargando || limitePostulacionesAlcanzado"
-            (change)="cambiarOpcionCv(true)"
-          />
-
-          <div>
-            <strong>Usar mi CV actual del perfil</strong>
-            <span>Se enviará el CV que tienes guardado en tu perfil.</span>
-          </div>
-        </label>
-
-        <label class="opcion-cv">
-          <input
-            type="radio"
-            name="tipoCv"
-            [checked]="!usarCvPerfil"
-            [disabled]="cargando || limitePostulacionesAlcanzado"
-            (change)="cambiarOpcionCv(false)"
-          />
-
-          <div>
-            <strong>Subir otro CV</strong>
-            <span>Recomendado si quieres adaptar tu CV a esta oferta.</span>
-          </div>
-        </label>
-
-      </div>
-
-      <div class="archivo-section" *ngIf="!usarCvPerfil">
-
-        <div class="field">
-          <label for="cv">Selecciona tu CV en PDF</label>
-
-          <input
-            id="cv"
-            type="file"
-            accept="application/pdf"
-            [disabled]="cargando || limitePostulacionesAlcanzado"
-            (change)="seleccionarArchivo($event)"
-          />
-        </div>
-
-        <div class="archivo-preview" *ngIf="cvSeleccionado">
-          <span>Archivo seleccionado</span>
-          <strong>{{ cvSeleccionado.name }}</strong>
-        </div>
-
-      </div>
-
-      <div class="privacy-notice">
-        <div class="privacy-icon">🔒</div>
-        <div>
-          <strong>Privacidad de tu postulación</strong>
-          <p>
-            Al postular, autorizas únicamente al empleador responsable de esta
-            oferta a consultar tu perfil, el CV seleccionado y tus datos de
-            contacto para comunicarse contigo sobre este proceso de selección.
-          </p>
-          <button type="button" (click)="irPoliticaPrivacidad()">
-            Ver política de privacidad
-          </button>
-        </div>
-      </div>
-
-      <div class="mensaje mensaje-error" *ngIf="mensajeError">
-        {{ mensajeError }}
-      </div>
-
-      <div class="mensaje mensaje-exito" *ngIf="mensajeExito">
-        {{ mensajeExito }}
-      </div>
-
-      <div class="postulacion-actions">
-
-        <button
-          type="button"
-          class="btn-secondary"
-          (click)="volver()"
-          [disabled]="cargando">
-          Cancelar
-        </button>
-
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="postular()"
-          [disabled]="cargando || cargandoUsoPlan || limitePostulacionesAlcanzado || mostrarUpgradePostulaciones">
-          {{ cargando ? 'Enviando...' : 'Postular' }}
-        </button>
-
-      </div>
-
+      <button type="button" class="boton principal" (click)="volver()">Ver ofertas</button>
     </section>
 
-  </div>
+    <section class="tarjeta no-disponible" *ngIf="!cargandoOferta && !oferta && mensajeError">
+      <div class="no-disponible-texto">
+        <h2>No pudimos abrir esta oferta</h2>
+        <span>{{ mensajeError }}</span>
+      </div>
+      <button type="button" class="boton principal" (click)="volver()">Volver a ofertas</button>
+    </section>
 
+    <div class="columnas" *ngIf="!cargandoOferta && ofertaDisponible">
+
+      <div class="principal">
+        <div class="limite" *ngIf="mostrarUpgradePostulaciones">
+          <span>{{ detalleUsoPostulaciones }}</span>
+          <button type="button" class="boton principal" (click)="irSuscripciones()">Ver planes</button>
+        </div>
+
+        <section class="tarjeta">
+          <h2>Elige el CV que enviarás</h2>
+
+          <div class="opciones-cv" role="radiogroup" aria-label="CV a enviar">
+            <label class="opcion-cv" [class.activa]="usarCvPerfil">
+              <input
+                type="radio"
+                name="tipoCv"
+                [checked]="usarCvPerfil"
+                [disabled]="cargando || limitePostulacionesAlcanzado"
+                (change)="cambiarOpcionCv(true)">
+              <span>
+                <strong>Usar mi CV del perfil</strong>
+                <small>CV guardado</small>
+              </span>
+            </label>
+
+            <label class="opcion-cv" [class.activa]="!usarCvPerfil">
+              <input
+                type="radio"
+                name="tipoCv"
+                [checked]="!usarCvPerfil"
+                [disabled]="cargando || limitePostulacionesAlcanzado"
+                (change)="cambiarOpcionCv(false)">
+              <span>
+                <strong>Subir otro CV</strong>
+                <small>Un PDF adaptado a esta oferta</small>
+              </span>
+            </label>
+          </div>
+
+          <label class="zona-archivo" *ngIf="!usarCvPerfil" [class.con-archivo]="cvSeleccionado">
+            <input
+              type="file"
+              accept="application/pdf"
+              [disabled]="cargando || limitePostulacionesAlcanzado"
+              (change)="seleccionarArchivo($event)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
+            <strong>{{ cvSeleccionado ? cvSeleccionado.name : 'Haz clic para elegir tu PDF' }}</strong>
+            <span>{{ cvSeleccionado ? 'Haz clic para cambiarlo' : 'PDF · Máx. 20 MB' }}</span>
+          </label>
+
+          <div class="privacidad">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span>Solo el empleador de esta oferta verá tu perfil, tu CV y tus datos de contacto. <button type="button" (click)="irPoliticaPrivacidad()">Privacidad</button></span>
+          </div>
+        </section>
+      </div>
+
+      <aside class="lateral">
+        <section class="tarjeta" *ngIf="oferta">
+          <div class="resumen-cabecera">
+            <span>Postulando a</span>
+            <h2>{{ oferta.titulo }}</h2>
+            <strong class="empresa">{{ oferta.empleador }}</strong>
+          </div>
+
+          <div>
+            <div class="resumen-fila"><span>Pago</span><strong>S/&nbsp;{{ oferta.montoTotal }}</strong></div>
+            <div class="resumen-fila" *ngIf="oferta.modalidad"><span>Modalidad</span><strong>{{ oferta.modalidad }}</strong></div>
+            <div class="resumen-fila" *ngIf="oferta.distrito"><span>Ubicación</span><strong>{{ oferta.distrito }}</strong></div>
+            <div class="resumen-fila"><span>Fecha límite</span><strong>{{ oferta.fechaTerminoPostulacion }}</strong></div>
+          </div>
+        </section>
+
+        <p class="mensaje error" *ngIf="mensajeError">{{ mensajeError }}</p>
+        <p class="mensaje exito" *ngIf="mensajeExito">{{ mensajeExito }}</p>
+
+        <div class="botones dos">
+          <button type="button" class="boton borde" (click)="volver()" [disabled]="cargando">Cancelar</button>
+          <button
+            type="button"
+            class="boton principal"
+            (click)="postular()"
+            [disabled]="cargando || cargandoUsoPlan || limitePostulacionesAlcanzado || mostrarUpgradePostulaciones">
+            {{ cargando ? 'Enviando...' : 'Postular' }}
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
 </div>

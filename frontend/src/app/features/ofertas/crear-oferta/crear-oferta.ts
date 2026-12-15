@@ -28,10 +28,11 @@ interface ApiResponse<T> {
   data: T;
 }
 
+import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
 @Component({
   selector: 'app-crear-oferta',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TopbarComponent],
   templateUrl: './crear-oferta.html',
   styleUrl: './crear-oferta.scss'
 })
@@ -40,6 +41,7 @@ export class CrearOferta implements OnInit {
   private readonly baseUrl = environment.apiUrl;
 
   modoEdicion = false;
+  idOfertaBase: number | null = null;
   idOfertaEditando?: number;
   estadoOferta = '';
 
@@ -96,6 +98,31 @@ export class CrearOferta implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  selectorAbierto = false;
+
+  habilidadesElegidas(): CatalogoDTO[] {
+    const ids = this.oferta.habilidadesId ?? [];
+    return this.habilidades.filter(item => ids.includes(item.id));
+  }
+
+  habilidadesSugeridas(): CatalogoDTO[] {
+    const ids = this.oferta.habilidadesId ?? [];
+    return this.habilidadesFiltradas().filter(item => !ids.includes(item.id));
+  }
+
+  cerrarSelector(): void {
+    setTimeout(() => {
+      this.selectorAbierto = false;
+      this.cdr.detectChanges();
+    }, 150);
+  }
+
+  obtenerDetalleVista(): string {
+    const nombre = (lista: CatalogoDTO[], id: number | null | undefined) => lista.find(item => item.id === id)?.nombre || '';
+    const partes = [nombre(this.distritos, this.oferta.idDistrito), nombre(this.modalidades, this.oferta.idMod)].filter(Boolean);
+    return partes.length ? partes.join(' · ') : 'Ubicación · Modalidad';
+  }
+
   ngOnInit(): void {
     this.fechaMinimaPostulacion = this.obtenerFechaActual();
 
@@ -105,6 +132,8 @@ export class CrearOferta implements OnInit {
       this.modoEdicion = true;
       this.idOfertaEditando = Number(idParam);
     }
+
+    this.idOfertaBase = Number(this.route.snapshot.queryParamMap.get('desde')) || null;
 
     this.cargarCatalogos();
     this.cargarMiUsoPlan();
@@ -203,6 +232,8 @@ export class CrearOferta implements OnInit {
 
         if (this.modoEdicion && this.idOfertaEditando) {
           this.cargarOfertaParaEditar(this.idOfertaEditando);
+        } else if (this.idOfertaBase) {
+          this.cargarOfertaParaEditar(this.idOfertaBase, true);
         }
       },
       error: (error) => {
@@ -226,21 +257,21 @@ export class CrearOferta implements OnInit {
     });
   }
 
-  cargarOfertaParaEditar(idOferta: number): void {
+  cargarOfertaParaEditar(idOferta: number, comoNueva = false): void {
     this.cargandoOferta = true;
 
     this.ofertaService.getOfertaById(idOferta).subscribe({
       next: (oferta: Oferta) => {
-        this.estadoOferta = oferta.estadoOferta;
+        this.estadoOferta = comoNueva ? '' : oferta.estadoOferta;
 
         this.oferta = {
           titulo: oferta.titulo,
-          codigoInterno: oferta.codigoInterno,
+          codigoInterno: comoNueva ? '' : oferta.codigoInterno,
           descripcion: oferta.descripcion,
           tareasEspecificas: oferta.tareasEspecificas,
           cantidadDuracion: oferta.cantidadDuracion,
           montoTotal: oferta.montoTotal,
-          fechaTerminoPostulacion: oferta.fechaTerminoPostulacion,
+          fechaTerminoPostulacion: comoNueva ? '' : oferta.fechaTerminoPostulacion,
           idCategoria: oferta.idCategoria,
           idMod: oferta.idMod,
           idDistrito: oferta.idDistrito,

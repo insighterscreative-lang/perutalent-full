@@ -1,3 +1,5 @@
+import { TrabajoPerfil } from './empleador';
+
 export interface EmpleadoRequest {
   nombre: string;
   apellido: string;
@@ -19,14 +21,7 @@ export interface EmpleadoRequest {
   modalidadesId?: number[];
 }
 
-export interface TrabajoPerfil {
-  idOferta: number;
-  titulo: string;
-  descripcion: string;
-  categoria: string;
-  modalidad: string;
-  estadoOferta: string;
-}
+export type { TrabajoPerfil };
 
 export interface EmpleadoResponse {
   idEmpleado: number;

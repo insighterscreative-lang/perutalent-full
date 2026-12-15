@@ -8,11 +8,20 @@ import { CatalogoService } from 'src/app/core/services/catalogo';
 
 import { EmpleadoRequest } from 'src/app/core/models/empleado';
 import { CatalogoItem } from 'src/app/core/models/catalogo';
+import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
+
+type ClaveGrupo = 'categorias' | 'habilidades' | 'herramientas' | 'modalidades';
+
+interface GrupoPerfil {
+  clave: ClaveGrupo;
+  titulo: string;
+  placeholder: string;
+}
 
 @Component({
   selector: 'app-crear-perfil-empleado',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TopbarComponent],
   templateUrl: './crear-perfil-empleado.html',
   styleUrl: './crear-perfil-empleado.scss'
 })
@@ -30,6 +39,17 @@ export class CrearPerfilEmpleadoComponent implements OnInit {
   fotoPerfilSeleccionada: File | null = null;
   nombreFotoPerfilSeleccionada = '';
   previewFotoPerfil = '';
+
+  readonly grupos: GrupoPerfil[] = [
+    { clave: 'categorias', titulo: 'Categorías', placeholder: 'Agregar categoría' },
+    { clave: 'habilidades', titulo: 'Habilidades', placeholder: 'Agregar habilidad' },
+    { clave: 'herramientas', titulo: 'Herramientas', placeholder: 'Agregar herramienta' },
+    { clave: 'modalidades', titulo: 'Modalidades', placeholder: 'Agregar modalidad' }
+  ];
+
+  grupoAbierto: ClaveGrupo | null = null;
+  busquedas: Record<ClaveGrupo, string> = { categorias: '', habilidades: '', herramientas: '', modalidades: '' };
+
 
   fechaMaximaNacimiento: string = this.calcularFechaMaximaNacimiento();
 
@@ -234,6 +254,71 @@ export class CrearPerfilEmpleadoComponent implements OnInit {
     return [...actual, valor];
   }
 
+  private catalogoDe(clave: ClaveGrupo): CatalogoItem[] {
+    return this[clave];
+  }
+
+  private idsDe(clave: ClaveGrupo): number[] {
+    const ids = {
+      categorias: this.perfil.categoriasId,
+      habilidades: this.perfil.habilidadesId,
+      herramientas: this.perfil.herramientasId,
+      modalidades: this.perfil.modalidadesId
+    }[clave];
+
+    return ids ?? [];
+  }
+
+  private asignarIds(clave: ClaveGrupo, ids: number[]): void {
+    if (clave === 'categorias') this.perfil.categoriasId = ids;
+    if (clave === 'habilidades') this.perfil.habilidadesId = ids;
+    if (clave === 'herramientas') this.perfil.herramientasId = ids;
+    if (clave === 'modalidades') this.perfil.modalidadesId = ids;
+  }
+
+  elegidos(clave: ClaveGrupo): CatalogoItem[] {
+    const ids = this.idsDe(clave);
+    return this.catalogoDe(clave).filter(item => ids.includes(item.id));
+  }
+
+  sugerencias(clave: ClaveGrupo): CatalogoItem[] {
+    const ids = this.idsDe(clave);
+    return this.filtrarCatalogo(this.catalogoDe(clave), this.busquedas[clave])
+      .filter(item => !ids.includes(item.id));
+  }
+
+  abrirGrupo(clave: ClaveGrupo): void {
+    this.grupoAbierto = clave;
+  }
+
+  cerrarGrupo(clave: ClaveGrupo): void {
+    // Espera un instante para que el clic en una sugerencia llegue antes de cerrar.
+    setTimeout(() => {
+      if (this.grupoAbierto === clave) {
+        this.grupoAbierto = null;
+        this.cdr.detectChanges();
+      }
+    }, 150);
+  }
+
+  agregarItem(clave: ClaveGrupo, id: number): void {
+    this.asignarIds(clave, this.toggleNumber(this.idsDe(clave), id));
+    this.busquedas[clave] = '';
+  }
+
+  quitarItem(clave: ClaveGrupo, id: number): void {
+    this.asignarIds(clave, this.idsDe(clave).filter(item => item !== id));
+  }
+
+  obtenerUrlFotoActual(): string {
+    return this.previewFotoPerfil;
+  }
+
+  obtenerIniciales(): string {
+    const inicial = (texto: string) => (texto || '').trim().charAt(0).toUpperCase();
+    return `${inicial(this.perfil.nombre)}${inicial(this.perfil.apellido)}` || 'TP';
+  }
+
   toggleNumber(lista: number[] | undefined, valor: number): number[] {
     const actual = lista ?? [];
 
@@ -328,12 +413,12 @@ export class CrearPerfilEmpleadoComponent implements OnInit {
       return;
     }
 
-    const maxSizeBytes = 5 * 1024 * 1024;
+    const maxSizeBytes = 20 * 1024 * 1024;
 
     if (archivo.size > maxSizeBytes) {
       this.cvSeleccionado = null;
       this.nombreCvSeleccionado = '';
-      this.mensajeError = 'El CV no debe superar los 5 MB';
+      this.mensajeError = 'El CV no debe superar los 20 MB';
       input.value = '';
       this.cdr.detectChanges();
       return;
