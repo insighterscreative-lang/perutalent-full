@@ -15,7 +15,20 @@
         name="busqueda"
         placeholder="Buscar ofertas, freelancers o empresas"
         aria-label="Buscar"
+        autocomplete="off"
+        (focus)="abrirHistorial()"
         [(ngModel)]="busqueda">
+      <div class="historial" *ngIf="mostrarHistorial() && historialVisible().length">
+        <div class="historial-cab">
+          <span>Búsquedas recientes</span>
+          <button type="button" (click)="borrarHistorial()">Borrar</button>
+        </div>
+        <div class="historial-item" *ngFor="let h of historialVisible()" (click)="elegir(h)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span class="historial-texto">{{ h }}</span>
+          <button type="button" class="historial-quitar" aria-label="Quitar" (click)="quitar(h, $event)">×</button>
+        </div>
+      </div>
     </form>
 
     <nav *ngIf="autenticado; else invitado" class="navegacion" aria-label="Navegación principal">

@@ -30,7 +30,8 @@
 }
 
 .buscador {
-  flex: 0 1 300px;
+  position: relative;
+  flex: 0 1 380px;
   min-width: 0;
   height: 40px;
   padding: 0 14px;
@@ -290,4 +291,78 @@
   font-weight: 800;
   line-height: 16px;
   text-align: center;
+}
+
+.historial {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--pt-panel);
+  border: 1px solid var(--pt-line);
+  box-shadow: var(--pt-sombra);
+  color: var(--pt-ink);
+}
+
+.historial-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pt-muted);
+
+  button {
+    border: none;
+    background: transparent;
+    color: var(--pt-link);
+    font: 700 12px Inter, system-ui, sans-serif;
+    cursor: pointer;
+  }
+}
+
+.historial-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+
+  &:hover {
+    background: var(--pt-panel2);
+  }
+
+  svg {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--pt-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+.historial-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historial-quitar {
+  flex: 0 0 auto;
+  border: none;
+  background: transparent;
+  color: var(--pt-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
 }

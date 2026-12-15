@@ -11,6 +11,17 @@ import { EmpleadorService } from '../../../core/services/empleador';
 
 let fotoCache: { clave: string; url: string } | null = null;
 
+const CLAVE_HISTORIAL = 'pacta-busquedas';
+
+function leerHistorial(): string[] {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CLAVE_HISTORIAL) || '[]');
+    return Array.isArray(lista) ? lista.filter(x => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 interface ItemMenu {
   nombre: string;
   ruta: string;
@@ -140,9 +151,49 @@ export class TopbarComponent implements OnInit {
     ];
   }
 
+  historial = signal<string[]>(leerHistorial());
+  mostrarHistorial = signal(false);
+
+  historialVisible(): string[] {
+    const t = this.busqueda.trim().toLowerCase();
+    return this.historial().filter(h => !t || h.toLowerCase().includes(t)).slice(0, 6);
+  }
+
+  abrirHistorial(): void {
+    this.historial.set(leerHistorial());
+    this.mostrarHistorial.set(true);
+  }
+
   buscar(): void {
     const q = this.busqueda.trim();
+    if (q) {
+      this.guardarHistorial([q, ...this.historial().filter(h => h.toLowerCase() !== q.toLowerCase())].slice(0, 8));
+    }
+    this.mostrarHistorial.set(false);
     this.router.navigate(['/buscar'], { queryParams: q ? { q } : {} });
+  }
+
+  elegir(h: string): void {
+    this.busqueda = h;
+    this.buscar();
+  }
+
+  quitar(h: string, evento: Event): void {
+    evento.stopPropagation();
+    this.guardarHistorial(this.historial().filter(x => x !== h));
+  }
+
+  borrarHistorial(): void {
+    this.guardarHistorial([]);
+    this.mostrarHistorial.set(false);
+  }
+
+  private guardarHistorial(lista: string[]): void {
+    this.historial.set(lista);
+    try {
+      localStorage.setItem(CLAVE_HISTORIAL, JSON.stringify(lista));
+    } catch {
+    }
   }
 
   toggleMenu(): void {
@@ -175,6 +226,10 @@ export class TopbarComponent implements OnInit {
 
     if (!target.closest('.yo')) {
       this.menuAbierto = false;
+    }
+
+    if (!target.closest('.buscador')) {
+      this.mostrarHistorial.set(false);
     }
   }
 }
