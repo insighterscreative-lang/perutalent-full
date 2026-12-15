@@ -42,7 +42,8 @@
           class="nav-item yo-boton"
           [attr.aria-expanded]="menuAbierto"
           (click)="toggleMenu()">
-          <span class="yo-avatar">{{ iniciales }}</span>
+          <img *ngIf="fotoUrl; else sinFoto" class="yo-avatar yo-foto" [src]="fotoUrl" alt="Tu foto" (error)="fotoFallo()">
+          <ng-template #sinFoto><span class="yo-avatar">{{ iniciales }}</span></ng-template>
           <span class="nav-texto">Yo ▾</span>
         </button>
 

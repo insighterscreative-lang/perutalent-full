@@ -6,6 +6,10 @@ import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@ang
 import { AuthService } from '../../../core/services/auth';
 import { CLAVE_TEMA, TemaService } from '../../../core/services/tema.service';
 import { TrabajoService } from '../../../core/services/trabajo.service';
+import { EmpleadoService } from '../../../core/services/empleado';
+import { EmpleadorService } from '../../../core/services/empleador';
+
+let fotoCache: { clave: string; url: string } | null = null;
 
 interface ItemMenu {
   nombre: string;
@@ -47,12 +51,44 @@ export class TopbarComponent implements OnInit {
     private router: Router,
     private authService: AuthService,
     public temaService: TemaService,
-    public trabajoService: TrabajoService
+    public trabajoService: TrabajoService,
+    private empleadoService: EmpleadoService,
+    private empleadorService: EmpleadorService
   ) {}
+
+  fotoUrl = '';
+
+  private cargarFoto(): void {
+    const clave = (localStorage.getItem('idUsuario') || '') + (this.esEmpleado ? 'e' : 'r');
+    if (fotoCache && fotoCache.clave === clave) {
+      this.fotoUrl = fotoCache.url;
+      return;
+    }
+    const guardar = (url: string) => {
+      fotoCache = { clave, url };
+      this.fotoUrl = url;
+    };
+    if (this.esEmpleado) {
+      this.empleadoService.obtenerPerfil().subscribe({
+        next: r => guardar(r.data?.fotoPerfil ? this.empleadoService.obtenerUrlFotoPerfilPublica(r.data.idEmpleado, r.data.fotoPerfil) : ''),
+        error: () => guardar('')
+      });
+    } else {
+      this.empleadorService.obtenerPerfil().subscribe({
+        next: r => guardar(r.data?.logoEmpleador ? this.empleadorService.obtenerUrlLogoPublico(r.data.idEmpleador, r.data.logoEmpleador) : ''),
+        error: () => guardar('')
+      });
+    }
+  }
+
+  fotoFallo(): void {
+    this.fotoUrl = '';
+  }
 
   ngOnInit(): void {
     if (this.autenticado) {
       this.trabajoService.actualizarNoLeidos();
+      this.cargarFoto();
     }
   }
 
