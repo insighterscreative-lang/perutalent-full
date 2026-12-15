@@ -185,7 +185,7 @@ public class S3StorageService {
         }
 
         String fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-        String key = "archivos/" + carpeta + "/usuario-" + idUsuario + "/" + fecha + "-" + UUID.randomUUID() + extension;
+        String key = normalizarPrefix(prefix) + "/archivos/" + carpeta + "/usuario-" + idUsuario + "/" + fecha + "-" + UUID.randomUUID() + extension;
 
         try {
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
@@ -200,9 +200,10 @@ public class S3StorageService {
 
             return key;
         } catch (IOException e) {
-            throw new RuntimeException("No se pudo leer el archivo.");
+            throw new BadRequestException("No se pudo leer el archivo.");
         } catch (Exception e) {
-            throw new RuntimeException("No se pudo subir el archivo: " + e.getMessage());
+            org.slf4j.LoggerFactory.getLogger(S3StorageService.class).error("Error al subir archivo general: {}", e.getMessage());
+            throw new BadRequestException("No se pudo subir el archivo. Intenta de nuevo en unos minutos.");
         }
     }
 
