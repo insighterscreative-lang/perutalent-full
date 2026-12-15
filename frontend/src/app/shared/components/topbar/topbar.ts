@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -56,17 +56,17 @@ export class TopbarComponent implements OnInit {
     private empleadorService: EmpleadorService
   ) {}
 
-  fotoUrl = '';
+  fotoUrl = signal('');
 
   private cargarFoto(): void {
     const clave = (localStorage.getItem('idUsuario') || '') + (this.esEmpleado ? 'e' : 'r');
     if (fotoCache && fotoCache.clave === clave) {
-      this.fotoUrl = fotoCache.url;
+      this.fotoUrl.set(fotoCache.url);
       return;
     }
     const guardar = (url: string) => {
       fotoCache = { clave, url };
-      this.fotoUrl = url;
+      this.fotoUrl.set(url);
     };
     if (this.esEmpleado) {
       this.empleadoService.obtenerPerfil().subscribe({
@@ -82,7 +82,7 @@ export class TopbarComponent implements OnInit {
   }
 
   fotoFallo(): void {
-    this.fotoUrl = '';
+    this.fotoUrl.set('');
   }
 
   ngOnInit(): void {
