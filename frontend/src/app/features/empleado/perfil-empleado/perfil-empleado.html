@@ -110,7 +110,7 @@
             <ng-container *ngIf="tabActiva === 'finalizados'">
               <div class="pt-vacio" *ngIf="!perfil.trabajosFinalizadosDetalle.length">Todavía no tienes trabajos realizados.</div>
               <button type="button" class="pt-item pt-clic" *ngFor="let t of perfil.trabajosFinalizadosDetalle" (click)="abrirTrabajo(t)">
-                <span class="pt-avatar">{{ (t.contraparte || t.titulo).slice(0, 2).toUpperCase() }}</span>
+                <img class="pt-avatar" src="empresa.svg" alt="">
                 <span class="pt-item-texto">
                   <strong>{{ t.titulo }}</strong>
                   <span>{{ t.contraparte }}<ng-container *ngIf="t.comentario"> · “{{ t.comentario }}”</ng-container></span>
@@ -125,7 +125,7 @@
             <ng-container *ngIf="tabActiva === 'activos'">
               <div class="pt-vacio" *ngIf="!perfil.trabajosActivosDetalle.length">No tienes trabajos activos.</div>
               <div class="pt-item" *ngFor="let t of perfil.trabajosActivosDetalle">
-                <span class="pt-avatar">{{ (t.contraparte || t.titulo).slice(0, 2).toUpperCase() }}</span>
+                <img class="pt-avatar" src="empresa.svg" alt="">
                 <span class="pt-item-texto">
                   <strong>{{ t.titulo }}</strong>
                   <span>{{ t.contraparte }} · <span class="pt-monto">{{ monto(t.montoTotal) }}</span></span>

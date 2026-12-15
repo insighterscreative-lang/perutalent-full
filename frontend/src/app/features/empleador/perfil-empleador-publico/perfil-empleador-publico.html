@@ -9,7 +9,7 @@
       <section class="pt-tarjeta portada">
         <div class="portada-fila">
           <img class="foto" *ngIf="perfil.logoEmpleador" [src]="obtenerUrlLogo()" [alt]="'Logo de ' + perfil.nombreComercial">
-          <div class="foto" *ngIf="!perfil.logoEmpleador">{{ obtenerIniciales() }}</div>
+          <img class="foto" *ngIf="!perfil.logoEmpleador" src="empresa.svg" alt="">
           <div class="identidad">
             <h1 class="pt-h1">{{ perfil.nombreComercial }}</h1>
             <p class="pt-muted">{{ obtenerSubtitulo() }}</p>

@@ -56,7 +56,7 @@
             </div>
             <ng-container *ngFor="let t of (tabActiva === 'finalizados' ? perfil.trabajosFinalizadosDetalle : perfil.trabajosActivosDetalle)">
               <button type="button" class="pt-item pt-clic" (click)="abrirTrabajo(t)">
-                <span class="pt-avatar">{{ (t.contraparte || t.titulo).slice(0, 2).toUpperCase() }}</span>
+                <img class="pt-avatar" src="empresa.svg" alt="">
                 <span class="pt-item-texto">
                   <strong>{{ t.titulo }}</strong>
                   <span>{{ t.contraparte }}<ng-container *ngIf="t.comentario"> · “{{ t.comentario }}”</ng-container></span>

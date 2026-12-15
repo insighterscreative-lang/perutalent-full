@@ -1,6 +1,6 @@
 <div class="pt-vacio" *ngIf="!cargando && !lista.length">{{ editable ? 'Agrega tu experiencia laboral.' : 'Sin experiencia registrada.' }}</div>
 <button type="button" class="pt-item pt-clic" *ngFor="let e of lista" (click)="ver(e)">
-  <span class="icono-exp">{{ e.empresa.slice(0, 2).toUpperCase() }}</span>
+  <img class="icono-exp" src="empresa.svg" alt="">
   <span class="pt-item-texto">
     <strong>{{ e.cargo }}</strong>
     <span>{{ e.empresa }} · {{ periodo(e) }}</span>

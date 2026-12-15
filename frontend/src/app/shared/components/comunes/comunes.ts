@@ -54,6 +54,9 @@ export class EstrellasComponent {
   template: `
     <img *ngIf="url; else iniciales" class="pt-avatar" [src]="url" [alt]="persona?.nombre || ''" [style.width.px]="tam" [style.height.px]="tam" [style.flex-basis.px]="tam" [style.border-radius.px]="radio">
     <ng-template #iniciales>
+      <img *ngIf="persona?.tipo === 'EMPLEADOR'; else letras" class="pt-avatar" src="empresa.svg" alt="" [style.width.px]="tam" [style.height.px]="tam" [style.flex-basis.px]="tam" [style.border-radius.px]="radio">
+    </ng-template>
+    <ng-template #letras>
       <span class="pt-avatar" [style.width.px]="tam" [style.height.px]="tam" [style.flex-basis.px]="tam" [style.border-radius.px]="radio" [style.font-size.px]="tam * 0.36">{{ persona?.iniciales || 'PT' }}</span>
     </ng-template>`
 })

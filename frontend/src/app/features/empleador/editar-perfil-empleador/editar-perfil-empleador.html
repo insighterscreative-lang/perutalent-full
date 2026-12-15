@@ -127,7 +127,7 @@
       <aside class="lateral">
         <section class="tarjeta centrada">
           <img class="foto" *ngIf="obtenerUrlLogoActual()" [src]="obtenerUrlLogoActual()" alt="Logo de la empresa">
-          <div class="foto iniciales logo-iniciales" *ngIf="!obtenerUrlLogoActual()">{{ obtenerInicialesLogo() }}</div>
+          <img class="foto" *ngIf="!obtenerUrlLogoActual()" src="empresa.svg" alt="">
 
           <input
             #logoInput
