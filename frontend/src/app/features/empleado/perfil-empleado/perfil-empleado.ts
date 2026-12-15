@@ -216,9 +216,14 @@ export class PerfilEmpleadoComponent implements OnInit {
   }
 
   nombreArchivoCv(): string {
-    const ruta = this.perfil?.curriculum || '';
-    const nombre = ruta.split('?')[0].split('/').pop() || 'curriculum.pdf';
-    return nombre;
+    const nombre = (this.perfil?.nombre || '').trim().split(' ')[0];
+    return nombre ? `CV de ${nombre}` : 'Mi CV';
+  }
+
+  tipoArchivoCv(): string {
+    const ruta = (this.perfil?.curriculum || '').split('?')[0].toLowerCase();
+    const ext = ruta.includes('.') ? ruta.split('.').pop() || '' : '';
+    return ext && ext.length <= 4 ? ext.toUpperCase() : 'PDF';
   }
 
   private gruposCache?: { perfil: EmpleadoResponse; grupos: { titulo: string; items: string[] }[] };

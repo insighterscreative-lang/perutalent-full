@@ -154,11 +154,11 @@
           <section class="pt-tarjeta">
             <h2 class="pt-h2">Curriculum</h2>
             <div class="archivo" *ngIf="perfil.curriculum; else sinCv">
-              <span class="archivo-icono">PDF</span>
-              <div class="pt-item-texto">
+              <span class="archivo-icono">{{ tipoArchivoCv() }}</span>
+              <button type="button" class="pt-item-texto pt-clic" title="Ver CV" (click)="descargarCV()">
                 <strong>{{ nombreArchivoCv() }}</strong>
-                <span>Guardado en tu perfil</span>
-              </div>
+                <span>{{ tipoArchivoCv() }} · Guardado en tu perfil</span>
+              </button>
               <button class="pt-btn pt-btn-icono" type="button" title="Reemplazar CV" aria-label="Reemplazar CV" (click)="editarPerfil()">
                 <svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path></svg>
               </button>
