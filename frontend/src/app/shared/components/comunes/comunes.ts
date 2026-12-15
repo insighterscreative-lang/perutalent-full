@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Directive, ElementRef, Input, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Directive, ElementRef, Input, OnChanges, OnDestroy, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { environment } from 'src/enviroments/enviroment';
 
@@ -52,7 +52,7 @@ export class EstrellasComponent {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <img *ngIf="url; else iniciales" class="pt-avatar" [src]="url" [alt]="persona?.nombre || ''" [style.width.px]="tam" [style.height.px]="tam" [style.flex-basis.px]="tam" [style.border-radius.px]="radio">
+    <img *ngIf="url && !fallo(); else iniciales" class="pt-avatar" [src]="url" (error)="fallo.set(true)" [alt]="persona?.nombre || ''" [style.width.px]="tam" [style.height.px]="tam" [style.flex-basis.px]="tam" [style.border-radius.px]="radio">
     <ng-template #iniciales>
       <img *ngIf="persona?.tipo === 'EMPLEADOR'; else letras" class="pt-avatar" src="empresa.svg" alt="" [style.width.px]="tam" [style.height.px]="tam" [style.flex-basis.px]="tam" [style.border-radius.px]="radio">
     </ng-template>
@@ -64,6 +64,8 @@ export class AvatarComponent {
   @Input() persona?: Persona | null;
   @Input() tam = 44;
   @Input() radio = 12;
+
+  fallo = signal(false);
 
   get url(): string {
     const p = this.persona;
