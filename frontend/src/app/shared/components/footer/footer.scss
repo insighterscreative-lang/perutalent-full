@@ -37,6 +37,7 @@
 
 .footer-logo-img {
   display: block;
+  align-self: flex-start;
   height: 40px;
   width: auto;
 }
@@ -57,7 +58,7 @@
 
   h3 {
     margin: 0 0 0.6rem;
-    color: #fbbf24;
+    color: #3BE08A;
     font-size: 1rem;
     font-weight: 900;
     text-transform: uppercase;
