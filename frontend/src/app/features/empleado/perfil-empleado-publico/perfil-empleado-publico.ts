@@ -37,7 +37,7 @@ export class PerfilEmpleadoPublicoComponent implements OnInit {
   verResenas = false;
 
   readonly secciones = [
-    { id: 'descripcion' as const, nombre: 'Descripción profesional' },
+    { id: 'descripcion' as const, nombre: 'Descripción' },
     { id: 'experiencia' as const, nombre: 'Experiencia' },
     { id: 'certificados' as const, nombre: 'Certificados' },
     { id: 'portafolio' as const, nombre: 'Portafolio' }

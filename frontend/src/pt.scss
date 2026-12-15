@@ -152,7 +152,7 @@ html[data-tema="oscuro"] {
 
 .pt-btn-sm {
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: 10px;
   font-size: 13px;
 }
@@ -206,12 +206,18 @@ html[data-tema="oscuro"] {
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
   background: var(--pt-panel2);
   border: 1px solid var(--pt-line);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .pt-tab {

@@ -38,8 +38,8 @@ export class PerfilEmpleadoComponent implements OnInit {
   trabajoAbierto: TrabajoPerfil | null = null;
 
   readonly secciones: { id: SeccionPerfil; nombre: string }[] = [
-    { id: 'info', nombre: 'Información personal' },
-    { id: 'descripcion', nombre: 'Descripción profesional' },
+    { id: 'info', nombre: 'Info. personal' },
+    { id: 'descripcion', nombre: 'Descripción' },
     { id: 'experiencia', nombre: 'Experiencia' },
     { id: 'certificados', nombre: 'Certificados' },
     { id: 'portafolio', nombre: 'Portafolio' }
