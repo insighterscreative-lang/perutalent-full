@@ -44,11 +44,21 @@
   align-items: center;
   gap: 12px;
 
+  .marca-img {
+    display: block;
+    height: 44px;
+    width: auto;
+  }
+
+  .marca-img.oscuro {
+    display: none;
+  }
+
   .logo {
     width: 44px;
     height: 44px;
     border-radius: 13px;
-    background: linear-gradient(135deg, #22c55e, #3b82f6);
+    background: #08A35F;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -197,7 +207,7 @@
   height: 48px;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(135deg, #22c55e, #3b82f6);
+  background: #08A35F;
   color: #ffffff;
   font: 800 15px Inter, sans-serif;
   cursor: pointer;
@@ -323,4 +333,12 @@
   .reglas {
     grid-template-columns: 1fr;
   }
+}
+
+:host-context(html[data-tema="oscuro"]) .marca .marca-img.claro {
+  display: none;
+}
+
+:host-context(html[data-tema="oscuro"]) .marca .marca-img.oscuro {
+  display: block;
 }

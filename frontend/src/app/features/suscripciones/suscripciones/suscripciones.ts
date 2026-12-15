@@ -362,7 +362,7 @@ export class SuscripcionesComponent implements OnInit {
       await this.cargarScriptCulqi();
 
       const settings = {
-        title: 'PeruTalent Premium',
+        title: 'Pacta Premium',
         currency: plan.moneda || 'PEN',
         amount: plan.precioCentimos
       };

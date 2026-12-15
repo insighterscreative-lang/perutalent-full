@@ -13,7 +13,7 @@
     </div>
     <span class="pieza-texto">
       <strong>{{ p.titulo }}</strong>
-      <span>{{ p.categoria || (p.idTrabajo ? 'Trabajo en PeruTalent' : '') }}</span>
+      <span>{{ p.categoria || (p.idTrabajo ? 'Trabajo en Pacta' : '') }}</span>
     </span>
   </button>
 </div>
@@ -36,7 +36,7 @@
       </div>
       <div class="pt-chips" *ngIf="actual.categoria || actual.idTrabajo">
         <span class="pt-chip" *ngIf="actual.categoria">{{ actual.categoria }}</span>
-        <span class="pt-chip" *ngIf="actual.idTrabajo">Trabajo en PeruTalent</span>
+        <span class="pt-chip" *ngIf="actual.idTrabajo">Trabajo en Pacta</span>
       </div>
       <p class="pt-texto" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
     </div>

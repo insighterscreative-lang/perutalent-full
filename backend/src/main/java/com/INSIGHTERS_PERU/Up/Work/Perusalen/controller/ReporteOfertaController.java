@@ -47,7 +47,7 @@ public class ReporteOfertaController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ApiResponse<>(
-                        "Reporte enviado correctamente. El equipo de PeruTalent lo revisará.",
+                        "Reporte enviado correctamente. El equipo de Pacta lo revisará.",
                         respuesta
                 ));
     }

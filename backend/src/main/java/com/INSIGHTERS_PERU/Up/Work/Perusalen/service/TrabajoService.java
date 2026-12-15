@@ -130,7 +130,7 @@ public class TrabajoService {
             actividad = actividadTrabajoRepository.findByTrabajoIdOrderByFechaDescIdDesc(trabajo.getId()).stream()
                     .map(a -> new TrabajoDTO.Actividad(
                             a.getDescripcion(),
-                            a.getAutor() == null ? "PeruTalent" : nombreUsuario(a.getAutor()),
+                            a.getAutor() == null ? "Pacta" : nombreUsuario(a.getAutor()),
                             fechaHora(a.getFecha())))
                     .toList();
             pago = pagoTrabajoRepository.findByTrabajoId(trabajo.getId())

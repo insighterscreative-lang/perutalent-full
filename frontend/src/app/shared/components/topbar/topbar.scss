@@ -4,7 +4,7 @@
   top: 0;
   z-index: 100;
   width: 100%;
-  background: #081120;
+  background: #05264B;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -23,18 +23,10 @@
   text-decoration: none;
 }
 
-.marca-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #22c55e, #3b82f6);
-  color: #ffffff;
-  font-weight: 900;
-  font-size: 15px;
-  letter-spacing: 0.02em;
+.marca-img {
+  display: block;
+  height: 30px;
+  width: auto;
 }
 
 .buscador {
@@ -147,7 +139,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #3b82f6, #22c55e);
+  background: #08A35F;
   color: #ffffff;
   font-size: 10px;
   font-weight: 800;
@@ -212,7 +204,7 @@
   transition: background 0.2s;
 
   &.activo {
-    background: linear-gradient(135deg, #22c55e, #3b82f6);
+    background: #08A35F;
   }
 }
 
@@ -253,7 +245,7 @@
 
   &.principal {
     margin-left: 8px;
-    background: linear-gradient(135deg, #22c55e, #3b82f6);
+    background: #08A35F;
     color: #ffffff;
   }
 }

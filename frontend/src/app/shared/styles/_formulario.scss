@@ -306,7 +306,7 @@
   object-fit: cover;
 
   &.iniciales {
-    background: linear-gradient(135deg, #3b82f6, #22c55e);
+    background: #08A35F;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -348,7 +348,7 @@
   cursor: pointer;
 
   &.principal {
-    background: linear-gradient(135deg, #22c55e, #3b82f6);
+    background: #08A35F;
     color: #ffffff;
     font-weight: 800;
   }

@@ -28,15 +28,15 @@ public class EmailService {
     @Value("${sendgrid.from-email:}")
     private String fromEmail;
 
-    @Value("${sendgrid.from-name:PeruTalent}")
+    @Value("${sendgrid.from-name:Pacta}")
     private String fromName;
 
     public void enviarCorreoBienvenidaEmpleado(String destinatario) {
-        String asunto = "Bienvenido a PeruTalent";
+        String asunto = "Bienvenido a Pacta";
 
         String contenidoHtml = """
                 <div style="font-family: Arial, sans-serif; color: #111827;">
-                    <h2>¡Bienvenido a PeruTalent!</h2>
+                    <h2>¡Bienvenido a Pacta!</h2>
 
                     <p>
                         Gracias por registrarte como empleado en nuestra plataforma.
@@ -56,7 +56,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """;
@@ -65,11 +65,11 @@ public class EmailService {
     }
 
     public void enviarCorreoBienvenidaEmpleador(String destinatario) {
-        String asunto = "Bienvenido a PeruTalent";
+        String asunto = "Bienvenido a Pacta";
 
         String contenidoHtml = """
                 <div style="font-family: Arial, sans-serif; color: #111827;">
-                    <h2>¡Bienvenido a PeruTalent!</h2>
+                    <h2>¡Bienvenido a Pacta!</h2>
 
                     <p>
                         Gracias por registrarte como empleador en nuestra plataforma.
@@ -89,7 +89,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """;
@@ -127,7 +127,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(
@@ -143,14 +143,14 @@ public class EmailService {
             String destinatario,
             String nombreComercial
     ) {
-        String asunto = "Perfil de empleador creado en PeruTalent";
+        String asunto = "Perfil de empleador creado en Pacta";
 
         String contenidoHtml = """
                 <div style="font-family: Arial, sans-serif; color: #111827;">
                     <h2>¡Tu perfil de empleador está listo!</h2>
 
                     <p>
-                        El perfil de <strong>%s</strong> fue creado correctamente en PeruTalent.
+                        El perfil de <strong>%s</strong> fue creado correctamente en Pacta.
                     </p>
 
                     <p>
@@ -162,7 +162,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(
@@ -180,7 +180,7 @@ public class EmailService {
                     <h2>Recuperación de contraseña</h2>
 
                     <p>
-                        Recibimos una solicitud para restablecer la contraseña de tu cuenta en PeruTalent.
+                        Recibimos una solicitud para restablecer la contraseña de tu cuenta en Pacta.
                     </p>
 
                     <p>
@@ -204,7 +204,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(escaparHtml(codigo));
@@ -228,7 +228,7 @@ public class EmailService {
                     </p>
 
                     <p>
-                        Esto no representa una contratación dentro de PeruTalent. El empleador revisó
+                        Esto no representa una contratación dentro de Pacta. El empleador revisó
                         tu perfil y CV y podría comunicarse contigo por correo o teléfono para continuar
                         el proceso de selección de manera externa a la plataforma.
                     </p>
@@ -237,7 +237,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(
@@ -269,14 +269,14 @@ public class EmailService {
 
                     <p>
                         Gracias por participar. Puedes seguir revisando nuevas oportunidades
-                        dentro de PeruTalent.
+                        dentro de Pacta.
                     </p>
 
                     <br>
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(
@@ -356,7 +356,7 @@ public class EmailService {
                     <p>Hola, <strong>%s</strong>.</p>
 
                     <p>
-                        Tu %s fue registrado correctamente en el Libro de Reclamaciones de PeruTalent.
+                        Tu %s fue registrado correctamente en el Libro de Reclamaciones de Pacta.
                     </p>
 
                     <div style="padding: 16px 20px; background: #f1f5f9; border-radius: 12px; display: inline-block;">
@@ -371,7 +371,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(
@@ -409,7 +409,7 @@ public class EmailService {
                     <p><strong>Descripción:</strong><br>%s</p>
 
                     <p style="color: #6b7280; margin-top: 24px;">
-                        El empleador no fue notificado. El reporte debe ser revisado por el equipo de PeruTalent.
+                        El empleador no fue notificado. El reporte debe ser revisado por el equipo de Pacta.
                     </p>
                 </div>
                 """.formatted(
@@ -439,7 +439,7 @@ public class EmailService {
                     </p>
 
                     <p>
-                        El equipo de PeruTalent revisará la información. El empleador no recibe tus datos
+                        El equipo de Pacta revisará la información. El empleador no recibe tus datos
                         ni una notificación automática por este reporte.
                     </p>
 
@@ -448,7 +448,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(
@@ -516,7 +516,7 @@ public class EmailService {
                     <p>Hola, <strong>%s</strong>.</p>
 
                     <p>
-                        Registramos el problema técnico que encontraste en PeruTalent.
+                        Registramos el problema técnico que encontraste en Pacta.
                         El equipo podrá revisarlo usando el siguiente código:
                     </p>
 
@@ -529,7 +529,7 @@ public class EmailService {
 
                     <p style="color: #6b7280;">
                         Atentamente,<br>
-                        <strong>Equipo PeruTalent</strong>
+                        <strong>Equipo Pacta</strong>
                     </p>
                 </div>
                 """.formatted(

@@ -653,7 +653,7 @@ public class CulqiService {
 
         if (!"PE".equals(normalizado)) {
             throw new RuntimeException(
-                    "El código de país debe ser PE para pagos realizados desde PeruTalent."
+                    "El código de país debe ser PE para pagos realizados desde Pacta."
             );
         }
 

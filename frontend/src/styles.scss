@@ -67,7 +67,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.9), rgba(59, 130, 246, 0.9));
+  background: #08A35F;
   box-shadow: 0 10px 28px var(--tc-sh-00000038, rgba(0, 0, 0, 0.22));
   display: grid;
   place-items: center;
@@ -122,9 +122,9 @@ body {
 }
 
 .btn.primary {
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.95), rgba(59, 130, 246, 0.9));
+  background: #08A35F;
   border: none;
-  color: var(--tc-fg-07101fff, #07101f);
+  color: #ffffff;
 }
 
 .btn.ghost {
@@ -172,10 +172,10 @@ body {
 .search-bar button {
   padding: 12px 18px;
   font-weight: 800;
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.95), rgba(59, 130, 246, 0.9));
+  background: #08A35F;
   border: none;
   border-radius: 14px;
-  color: var(--tc-fg-07101fff, #07101f);
+  color: #ffffff;
   cursor: pointer;
   transition: 0.15s;
 }

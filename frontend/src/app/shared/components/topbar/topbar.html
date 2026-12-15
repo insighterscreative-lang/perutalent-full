@@ -1,8 +1,8 @@
 <header class="topbar">
   <div class="topbar-inner">
 
-    <a class="marca" [routerLink]="inicio" aria-label="TalentPerú, ir al inicio">
-      <span class="marca-logo">TP</span>
+    <a class="marca" [routerLink]="inicio" aria-label="Pacta, ir al inicio">
+      <img class="marca-img" src="pacta-logo-blanco.svg" alt="Pacta">
     </a>
 
     <form *ngIf="esEmpleado || !autenticado" class="buscador" role="search" (ngSubmit)="buscar()">
