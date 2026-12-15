@@ -65,7 +65,12 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.GET, "/empleados/perfil-publico/*/foto").permitAll()
                 .requestMatchers(HttpMethod.GET, "/empleadores/perfil-publico/*/logo").permitAll()
-                .requestMatchers(HttpMethod.GET, "/empleados/perfil-publico/*").authenticated()
+                .requestMatchers(HttpMethod.GET, "/empleados/perfil-publico/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/perfil/empleados/*/experiencias").permitAll()
+                .requestMatchers(HttpMethod.GET, "/perfil/empleados/*/certificados").permitAll()
+                .requestMatchers(HttpMethod.GET, "/perfil/empleados/*/portafolio").permitAll()
+                .requestMatchers(HttpMethod.GET, "/perfil/portafolio/*/archivo").permitAll()
+                .requestMatchers(HttpMethod.GET, "/calificaciones/empleados/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/empleadores/perfil-publico/*").hasAnyAuthority("ROLE_EMPLEADO", "ROLE_EMPLEADOR")
 
                 .requestMatchers(HttpMethod.POST, "/empleados/perfil").hasAuthority("ROLE_EMPLEADO")

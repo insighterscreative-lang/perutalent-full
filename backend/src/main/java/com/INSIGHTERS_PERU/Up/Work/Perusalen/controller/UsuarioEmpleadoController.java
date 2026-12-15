@@ -27,6 +27,10 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.service.S3StorageService;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.service.UsuarioEmpleadoService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 
@@ -142,6 +146,16 @@ public class UsuarioEmpleadoController {
 
         UsuarioEmpleadoPublicoResponseDTO response =
                 usuarioEmpleadoService.obtenerPerfilPublico(idEmpleado);
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean visitante = auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken;
+
+        if (visitante) {
+            String apellido = response.getApellido();
+            response.setApellido(apellido != null && !apellido.isBlank() ? apellido.trim().substring(0, 1).toUpperCase() + "." : null);
+            response.setTrabajosActivosDetalle(List.of());
+            response.setTrabajosFinalizadosDetalle(List.of());
+        }
 
         return ResponseEntity.ok(
                 new ApiResponse<>(

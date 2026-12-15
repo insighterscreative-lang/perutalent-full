@@ -17,6 +17,7 @@ export class CertificadosComponent implements OnInit {
 
   @Input() editable = false;
   @Input() idEmpleado?: number;
+  @Input() oculto = false;
 
   lista: Certificado[] = [];
   cargando = true;
@@ -49,14 +50,15 @@ export class CertificadosComponent implements OnInit {
   }
 
   esImagen(c: Certificado | null): boolean {
-    return !!c?.contentType?.startsWith('image/');
+    return !this.oculto && !!c?.contentType?.startsWith('image/');
   }
 
   esPdf(c: Certificado | null): boolean {
-    return c?.contentType === 'application/pdf';
+    return !this.oculto && c?.contentType === 'application/pdf';
   }
 
   ver(c: Certificado): void {
+    if (this.oculto) return;
     this.actual = c;
     this.modo = 'ver';
     bloquearScroll(true);

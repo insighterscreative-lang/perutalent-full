@@ -70,8 +70,7 @@ export const routes: Routes = [
 
   {
     path: 'empleado/perfil-publico/:idEmpleado',
-    component: PerfilEmpleadoPublicoComponent,
-    canActivate: [AuthGuard]
+    component: PerfilEmpleadoPublicoComponent
   },
 
   {

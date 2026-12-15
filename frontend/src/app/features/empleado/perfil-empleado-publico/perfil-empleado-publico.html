@@ -15,7 +15,8 @@
             <p class="pt-muted">{{ obtenerSubtitulo() }}</p>
           </div>
           <div class="acciones">
-            <button class="pt-btn pt-btn-sm" type="button" (click)="volver()">{{ esPropio ? 'Volver a mi perfil' : 'Volver' }}</button>
+            <button class="pt-btn pt-btn-sm pt-btn-p" type="button" *ngIf="visitante" (click)="irARegistro()">Regístrate para contactar</button>
+            <button class="pt-btn pt-btn-sm" type="button" *ngIf="!visitante" (click)="volver()">{{ esPropio ? 'Volver a mi perfil' : 'Volver' }}</button>
           </div>
         </div>
         <div class="indicadores">
@@ -41,7 +42,7 @@
               </div>
             </ng-container>
             <pt-experiencias [hidden]="seccion !== 'experiencia'" [idEmpleado]="idEmpleado"></pt-experiencias>
-            <pt-certificados [hidden]="seccion !== 'certificados'" [idEmpleado]="idEmpleado"></pt-certificados>
+            <pt-certificados [hidden]="seccion !== 'certificados'" [idEmpleado]="idEmpleado" [oculto]="visitante"></pt-certificados>
             <pt-portafolio [hidden]="seccion !== 'portafolio'" tipo="empleados" [id]="idEmpleado" [categoriaPrioritaria]="categoria"></pt-portafolio>
           </section>
 
@@ -63,7 +64,10 @@
                 <span class="lado" *ngIf="t.puntuacion"><span><pt-estrellas [valor]="t.puntuacion"></pt-estrellas> <b>{{ t.puntuacion | number: '1.1-1' }}</b></span></span>
               </button>
             </ng-container>
-            <div class="pt-vacio" *ngIf="!(tabActiva === 'finalizados' ? perfil.trabajosFinalizadosDetalle : perfil.trabajosActivosDetalle).length">
+            <div class="pt-vacio" *ngIf="visitante">
+              <button type="button" class="pt-btn pt-btn-p" (click)="irARegistro()">Regístrate para ver sus trabajos</button>
+            </div>
+            <div class="pt-vacio" *ngIf="!visitante && !(tabActiva === 'finalizados' ? perfil.trabajosFinalizadosDetalle : perfil.trabajosActivosDetalle).length">
               {{ tabActiva === 'finalizados' ? 'Aún no tiene trabajos finalizados.' : 'No tiene trabajos activos.' }}
             </div>
           </section>

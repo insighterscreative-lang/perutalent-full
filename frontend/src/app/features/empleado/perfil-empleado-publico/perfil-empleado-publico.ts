@@ -52,6 +52,14 @@ export class PerfilEmpleadoPublicoComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  get visitante(): boolean {
+    return !this.auth.estaAutenticado();
+  }
+
+  irARegistro(): void {
+    this.router.navigate(['/register']);
+  }
+
   get esPropio(): boolean {
     return this.auth.tieneRol('ROLE_EMPLEADO');
   }
