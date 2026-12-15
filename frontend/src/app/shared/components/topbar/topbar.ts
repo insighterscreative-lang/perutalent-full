@@ -65,7 +65,7 @@ export class TopbarComponent implements OnInit {
   }
 
   get inicio(): string {
-    if (!this.autenticado) return '/login';
+    if (!this.autenticado) return '/ofertas';
     return this.esEmpleado ? '/empleado/perfil' : '/empleador/perfil';
   }
 

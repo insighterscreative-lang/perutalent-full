@@ -19,7 +19,7 @@
           “{{ busquedaBarra }}” <span aria-hidden="true">×</span>
         </button>
 
-        <div class="pestanas" role="tablist">
+        <div class="pestanas" role="tablist" *ngIf="!visitante">
           <button type="button" role="tab" [class.activa]="modoParaTi" [attr.aria-selected]="modoParaTi" (click)="irARecomendaciones()">Para ti</button>
           <button type="button" role="tab" [class.activa]="!modoParaTi" [attr.aria-selected]="!modoParaTi" (click)="irATodasLasOfertas()">Todas</button>
         </div>
@@ -214,7 +214,13 @@
         <button type="button" class="boton borde" (click)="closeDrawer()">Cerrar</button>
       </div>
 
-      <div class="caja" *ngIf="ofertaDisponible(selectedOferta)">
+      <div class="caja" *ngIf="visitante && ofertaDisponible(selectedOferta)">
+        <button type="button" class="boton principal" (click)="irARegistro()">Regístrate para postular</button>
+        <button type="button" class="boton borde" (click)="irALogin()">Ya tengo cuenta</button>
+        <button type="button" class="boton borde" (click)="closeDrawer()">Cerrar</button>
+      </div>
+
+      <div class="caja" *ngIf="!visitante && ofertaDisponible(selectedOferta)">
         <div class="estado-caja" *ngIf="yaPostulo(selectedOferta.id)">Ya postulaste</div>
 
         <ng-container *ngIf="!yaPostulo(selectedOferta.id)">

@@ -14,6 +14,7 @@ import {
 import { UsoPlanUsuario } from 'src/app/core/models/suscripcion';
 import { Oferta } from 'src/app/core/models/oferta';
 import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
+import { AuthService } from 'src/app/core/services/auth';
 
 @Component({
   selector: 'app-ofertas',
@@ -81,6 +82,7 @@ export class OfertasComponent implements OnInit {
     private postulacionService: PostulacionService,
     private suscripcionService: SuscripcionService,
     private operacionService: OperacionInicialService,
+    private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router,
     private cdr: ChangeDetectorRef
@@ -90,8 +92,11 @@ export class OfertasComponent implements OnInit {
     this.modoParaTi = this.route.snapshot.data['modo'] === 'para-ti';
 
     this.cargarFiltros();
-    this.cargarOfertasPostuladas();
-    this.cargarMiUsoPlan();
+
+    if (!this.visitante) {
+      this.cargarOfertasPostuladas();
+      this.cargarMiUsoPlan();
+    }
 
     if (this.modoParaTi) {
       this.cargarRecomendaciones();
@@ -110,6 +115,20 @@ export class OfertasComponent implements OnInit {
         }
       });
     }
+  }
+
+  get visitante(): boolean {
+    return !this.authService.estaAutenticado();
+  }
+
+  irARegistro(): void {
+    document.body.style.overflow = '';
+    this.router.navigate(['/register']);
+  }
+
+  irALogin(): void {
+    document.body.style.overflow = '';
+    this.router.navigate(['/login']);
   }
 
   get tituloPagina(): string {
@@ -464,6 +483,11 @@ export class OfertasComponent implements OnInit {
 
   irAPerfilEmpleador(idEmpleador?: number): void {
     if (!idEmpleador) {
+      return;
+    }
+
+    if (this.visitante) {
+      this.irARegistro();
       return;
     }
 

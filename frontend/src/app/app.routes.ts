@@ -7,6 +7,7 @@ import { RecuperarPasswordComponent } from './features/auth/recuperar-password/r
 import { AuthGuard } from './core/guards/auth-guard';
 import { NoAuthGuard } from './core/guards/no-auth-guard';
 import { RoleGuard } from './core/guards/role-guard';
+import { OfertasPublicasGuard } from './core/guards/ofertas-publicas-guard';
 
 import { OfertasComponent } from './features/ofertas/ofertas';
 import { CrearOferta } from './features/ofertas/crear-oferta/crear-oferta';
@@ -158,9 +159,8 @@ export const routes: Routes = [
   {
     path: 'ofertas',
     component: OfertasComponent,
-    canActivate: [RoleGuard],
+    canActivate: [OfertasPublicasGuard],
     data: {
-      roles: ['ROLE_EMPLEADO'],
       modo: 'general'
     }
   },
@@ -265,7 +265,7 @@ export const routes: Routes = [
 
   {
     path: '',
-    redirectTo: 'login',
+    redirectTo: 'ofertas',
     pathMatch: 'full'
   },
 

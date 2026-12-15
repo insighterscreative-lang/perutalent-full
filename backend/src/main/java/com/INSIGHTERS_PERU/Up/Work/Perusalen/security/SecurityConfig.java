@@ -81,12 +81,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/ofertas-laborales/*/finalizar").hasAuthority("ROLE_EMPLEADOR")
 
                 .requestMatchers(HttpMethod.GET, "/ofertas-laborales").hasAuthority("ROLE_EMPLEADO")
-                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/paginadas").hasAuthority("ROLE_EMPLEADO")
-                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/filtrar").hasAuthority("ROLE_EMPLEADO")
-                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/filtrar/paginadas").hasAuthority("ROLE_EMPLEADO")
+                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/paginadas").permitAll()
+                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/filtrar").permitAll()
+                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/filtrar/paginadas").permitAll()
                 .requestMatchers(HttpMethod.GET, "/ofertas-laborales/para-ti").hasAuthority("ROLE_EMPLEADO")
                 .requestMatchers(HttpMethod.GET, "/ofertas-laborales/mias").hasAuthority("ROLE_EMPLEADOR")
-                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/*").authenticated()
+                .requestMatchers(HttpMethod.GET, "/ofertas-laborales/*").permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/postulaciones/mis-ofertas").hasAuthority("ROLE_EMPLEADO")
                 .requestMatchers(HttpMethod.GET, "/postulaciones/mis-postulaciones").hasAuthority("ROLE_EMPLEADO")

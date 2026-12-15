@@ -5,7 +5,7 @@
       <span class="marca-logo">TP</span>
     </a>
 
-    <form *ngIf="esEmpleado" class="buscador" role="search" (ngSubmit)="buscar()">
+    <form *ngIf="esEmpleado || !autenticado" class="buscador" role="search" (ngSubmit)="buscar()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="7"></circle>
         <path d="M21 21l-4.3-4.3"></path>
