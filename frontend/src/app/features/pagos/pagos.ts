@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from 'src/app/core/services/auth';
-import { PagoTrabajo, ResumenPagos, TrabajoService } from 'src/app/core/services/trabajo.service';
+import { ESTADOS_PAGO, PagoTrabajo, ResumenPagos, TrabajoService } from 'src/app/core/services/trabajo.service';
 import { formatoFecha, formatoMonto } from 'src/app/shared/components/comunes/comunes';
 import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
 
@@ -19,7 +19,8 @@ export class PagosComponent implements OnInit {
   resumen?: ResumenPagos;
   cargando = true;
   error = '';
-  filtro: 'TODOS' | 'RETENIDO' | 'LIBERADO' = 'TODOS';
+  filtro: 'TODOS' | 'PENDIENTES' | 'LIBERADO' = 'TODOS';
+  readonly estadosPago = ESTADOS_PAGO;
 
   readonly monto = formatoMonto;
   readonly fecha = formatoFecha;
@@ -37,7 +38,8 @@ export class PagosComponent implements OnInit {
 
   get pagos(): PagoTrabajo[] {
     const lista = this.resumen?.pagos || [];
-    return this.filtro === 'TODOS' ? lista : lista.filter(p => p.estado === this.filtro);
+    if (this.filtro === 'TODOS') return lista;
+    return this.filtro === 'LIBERADO' ? lista.filter(p => p.estado === 'LIBERADO') : lista.filter(p => p.estado !== 'LIBERADO');
   }
 
   ngOnInit(): void {

@@ -49,6 +49,8 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class UsuarioEmpleadoService {
 
+    private static final FiltroContactoService FILTRO_CONTACTO = new FiltroContactoService();
+
     private static final int EDAD_MINIMA = 18;
 
     private static final String TIPO_DOC_DNI = "DNI";
@@ -86,7 +88,8 @@ public class UsuarioEmpleadoService {
                         new ResourceNotFoundException("Usuario no encontrado"));
 
         if (!usuario.isEsEmpleado()) {
-            throw new UnauthorizedException("El usuario no tiene permisos de empleado");
+            usuario.setEsEmpleado(true);
+            usuarioRepository.save(usuario);
         }
 
         if (usuarioEmpleadoRepository.findByUsuarioId(idUsuario).isPresent()) {
@@ -249,6 +252,10 @@ public class UsuarioEmpleadoService {
     }
 
     private void validarDatosPerfil(UsuarioEmpleadoRequestDTO dto) {
+        if (FILTRO_CONTACTO.revisar(dto.getDescripcion()).isPresent()) {
+            throw new BadRequestException("La descripción no puede incluir teléfonos, correos, enlaces, redes sociales ni direcciones. Todo el contacto se hace dentro de Pacta.");
+        }
+
         validarMayorEdad(dto.getFechaNacimiento());
         validarDocumento(dto.getTipoDoc(), dto.getNumDoc());
     }

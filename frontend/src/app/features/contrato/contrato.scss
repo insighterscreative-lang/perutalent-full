@@ -1,0 +1,25 @@
+.hoja-contenedor {
+  max-width: 860px;
+}
+
+.hoja {
+  padding: 32px;
+}
+
+.hoja-pie {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .hoja {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0;
+  }
+}

@@ -1,0 +1,14 @@
+<app-topbar class="no-imprimir"></app-topbar>
+
+<main class="pt-pagina">
+  <div class="pt-contenido hoja-contenedor">
+    <div class="pt-error" *ngIf="error">{{ error }}</div>
+    <div class="pt-vacio" *ngIf="cargando">Cargando...</div>
+    <section class="pt-tarjeta hoja" *ngIf="contrato">
+      <pt-contrato-documento [contrato]="contrato"></pt-contrato-documento>
+      <div class="hoja-pie no-imprimir">
+        <button type="button" class="pt-btn pt-btn-p" (click)="imprimir()">Descargar en PDF</button>
+      </div>
+    </section>
+  </div>
+</main>

@@ -120,6 +120,7 @@ public class OfertaLaboralService {
 
         oferta.setTitulo(dto.getTitulo());
         oferta.setCodigoInterno(dto.getCodigoInterno());
+        validarSinContacto(dto.getTitulo(), dto.getDescripcion(), dto.getTareasEspecificas());
         oferta.setDescripcion(dto.getDescripcion());
         oferta.setTareasEspecificas(dto.getTareasEspecificas());
         oferta.setCantidadDuracion(dto.getCantidadDuracion());
@@ -182,6 +183,7 @@ public class OfertaLaboralService {
 
         oferta.setTitulo(dto.getTitulo());
         oferta.setCodigoInterno(dto.getCodigoInterno());
+        validarSinContacto(dto.getTitulo(), dto.getDescripcion(), dto.getTareasEspecificas());
         oferta.setDescripcion(dto.getDescripcion());
         oferta.setTareasEspecificas(dto.getTareasEspecificas());
         oferta.setCantidadDuracion(dto.getCantidadDuracion());
@@ -550,6 +552,16 @@ public class OfertaLaboralService {
                 pagina.isFirst(),
                 pagina.isLast()
         );
+    }
+
+    private static final FiltroContactoService FILTRO_CONTACTO = new FiltroContactoService();
+
+    private void validarSinContacto(String... textos) {
+        for (String t : textos) {
+            if (FILTRO_CONTACTO.revisar(t).isPresent()) {
+                throw new BadRequestException("La oferta no puede incluir teléfonos, correos, enlaces, redes sociales ni direcciones. Todo el contacto se hace dentro de Pacta.");
+            }
+        }
     }
 
     private void validarPaginacion(int page, int size) {

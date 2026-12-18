@@ -584,6 +584,42 @@ public class EmailService {
         return monto.stripTrailingZeros().toPlainString();
     }
 
+    public void enviarSuspensionAlEquipo(String destinatario, String correoUsuario,
+            java.util.List<com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.InfraccionContacto> intentos) {
+        StringBuilder filas = new StringBuilder();
+        for (var i : intentos) {
+            filas.append("<li><strong>").append(escaparHtml(String.valueOf(i.getFecha()))).append("</strong> · ")
+                    .append(escaparHtml(i.getLugar())).append(" · ").append(escaparHtml(i.getMotivo()))
+                    .append("<br><em>").append(conSaltosHtml(i.getTexto())).append("</em></li>");
+        }
+        String html = """
+                <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
+                    <h2>Cuenta suspendida por compartir datos de contacto</h2>
+                    <p><strong>Cuenta:</strong> %s</p>
+                    <p>Intentó compartir datos de contacto o de pago fuera de Pacta %d veces:</p>
+                    <ul>%s</ul>
+                    <p style="color: #6b7280;">Puedes revisarla y reactivarla desde el panel de administrador de Pacta.</p>
+                </div>
+                """.formatted(escaparHtml(correoUsuario), intentos.size(), filas);
+        enviarCorreo(destinatario, "Cuenta suspendida: " + correoUsuario, html);
+    }
+
+    public void enviarPagoPorLiberar(String destinatario, com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.PagoTrabajo pago) {
+        var t = pago.getTrabajo();
+        java.math.BigDecimal neto = pago.getMontoFreelancer() == null ? pago.getMonto() : pago.getMontoFreelancer();
+        String html = """
+                <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
+                    <h2>Pago listo para transferir</h2>
+                    <p>El negocio aprobó la entrega del trabajo <strong>%s</strong>.</p>
+                    <p><strong>Transferir al freelancer:</strong> S/ %s</p>
+                    <p><strong>Comisión de Pacta:</strong> S/ %s</p>
+                    <p>Entra al panel de administrador de Pacta para ver los datos de cobro y marcarlo como pagado.</p>
+                </div>
+                """.formatted(escaparHtml(t.getOferta().getTitulo()), neto.toPlainString(),
+                pago.getComision() == null ? "0" : pago.getComision().toPlainString());
+        enviarCorreo(destinatario, "Pago por transferir: S/ " + neto.toPlainString(), html);
+    }
+
     private String conSaltosHtml(String valor) {
         return escaparHtml(valor).replace("\n", "<br>");
     }

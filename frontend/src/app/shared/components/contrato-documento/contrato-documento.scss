@@ -1,0 +1,165 @@
+.doc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--pt-ink);
+}
+
+.doc-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.doc-logo {
+  height: 32px;
+}
+
+.doc-logo.oscuro {
+  display: none;
+}
+
+:host-context(html[data-tema="oscuro"]) {
+  .doc-logo.claro { display: none; }
+  .doc-logo.oscuro { display: block; }
+}
+
+.doc-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.doc-titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.doc-partes,
+.doc-firmas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.parte,
+.firma {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--pt-panel2);
+  font-size: 14px;
+
+  span {
+    color: var(--pt-muted);
+  }
+}
+
+.firma.pendiente strong {
+  color: var(--pt-muted);
+}
+
+.parte-rol {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.doc-cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--pt-line);
+  }
+
+  span {
+    color: var(--pt-muted);
+    font-size: 13px;
+  }
+
+  strong {
+    font-size: 18px;
+  }
+
+  .verde {
+    color: #08A35F;
+  }
+}
+
+.doc-filas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  dt {
+    color: var(--pt-muted);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .ref {
+    font-weight: 400;
+    color: var(--pt-muted);
+  }
+}
+
+.doc-sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.doc-entregables,
+.doc-clausulas {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.doc-rechazo {
+  margin: 0;
+  color: #dc2626;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .doc-partes,
+  .doc-firmas,
+  .doc-cifras,
+  .doc-filas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .doc-logo.oscuro { display: none !important; }
+  .doc-logo.claro { display: block !important; }
+}

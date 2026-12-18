@@ -88,13 +88,31 @@
               <h2 class="pt-h2">Detalles</h2>
               <dl class="filas">
                 <div><dt>{{ esEmpleado ? 'Empresa' : 'Trabajador' }}</dt><dd>{{ detalle.contraparte.nombre }}</dd></div>
-                <div *ngIf="detalle.oferta.modalidad"><dt>Modalidad</dt><dd>{{ detalle.oferta.modalidad }}</dd></div>
+                <div *ngIf="modalidadTexto"><dt>Modalidad</dt><dd>{{ modalidadTexto }}</dd></div>
+                <div *ngIf="contrato?.estado === 'ACEPTADO' && contrato?.direccion"><dt>Lugar</dt><dd>{{ contrato?.direccion }}</dd></div>
+                <div *ngIf="contrato?.estado === 'ACEPTADO'"><dt>Entrega</dt><dd>{{ contrato?.fechaFin }}</dd></div>
                 <div *ngIf="detalle.oferta.duracion"><dt>Duración</dt><dd>{{ detalle.oferta.duracion }}</dd></div>
                 <div *ngIf="detalle.fechaInicio"><dt>Contratado</dt><dd>{{ fecha(detalle.fechaInicio) }}</dd></div>
                 <div *ngIf="detalle.fechaFin"><dt>Finalizado</dt><dd>{{ fecha(detalle.fechaFin) }}</dd></div>
                 <div *ngIf="!detalle.idTrabajo && detalle.oferta.fechaTerminoPostulacion"><dt>Postulación hasta</dt><dd>{{ detalle.oferta.fechaTerminoPostulacion }}</dd></div>
-                <div><dt>{{ esEmpleado ? 'Recibirás' : 'Monto' }}</dt><dd class="pt-monto">{{ monto(detalle.oferta.monto) }}</dd></div>
+                <div *ngIf="!contrato || contrato.estado !== 'ACEPTADO'"><dt>{{ esEmpleado ? 'Monto de la oferta' : 'Monto' }}</dt><dd class="pt-monto">{{ monto(detalle.oferta.monto) }}</dd></div>
+                <div *ngIf="contrato?.estado === 'ACEPTADO'"><dt>{{ esEmpleado ? 'Recibirás' : 'Precio del contrato' }}</dt><dd class="pt-monto">{{ monto(esEmpleado ? contrato?.montoFreelancer : contrato?.monto) }}</dd></div>
               </dl>
+
+              <div class="contrato-resumen" *ngIf="contrato">
+                <div class="contrato-linea">
+                  <span class="contrato-codigo">Contrato {{ contrato.codigo }}</span>
+                  <span class="pt-badge" [ngClass]="estadosContrato[contrato.estado].clase">{{ estadosContrato[contrato.estado].texto }}</span>
+                </div>
+                <span class="pt-muted" *ngIf="contrato.estado === 'PROPUESTO' && !esEmpleado">Esperando la firma de {{ detalle.contraparte.nombre }}</span>
+                <span class="pt-muted" *ngIf="esEmpleado && esperandoPago">Esperando el pago del negocio para empezar</span>
+                <span class="pt-muted" *ngIf="!esEmpleado && esperandoPago">Paga para que empiece el trabajo</span>
+                <div class="contrato-botones">
+                  <button type="button" class="pt-btn pt-btn-sm" (click)="verContrato()">Ver contrato</button>
+                  <button type="button" class="pt-btn pt-btn-sm" *ngIf="contrato.estado === 'ACEPTADO'" (click)="imprimirContrato()">Descargar</button>
+                  <button type="button" class="pt-btn pt-btn-sm" *ngIf="!esEmpleado && contrato.estado === 'PROPUESTO'" [disabled]="procesando" (click)="cancelarPropuesta()">Cancelar propuesta</button>
+                </div>
+              </div>
 
               <div class="acciones-detalle">
                 <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="puedeEntregar" (click)="abrirModal('entregar')">
@@ -103,8 +121,14 @@
                 <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="!esEmpleado && entregaPendiente" (click)="elegirPestana('entregas')">
                   Revisar entrega
                 </button>
-                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="!esEmpleado && !detalle.idTrabajo" (click)="abrirModal('contratar')">
-                  Contratar
+                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="puedeProponer" (click)="abrirPropuesta()">
+                  Proponer contrato
+                </button>
+                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="esEmpleado && contrato?.estado === 'PROPUESTO'" (click)="verContrato()">
+                  Revisar y firmar contrato
+                </button>
+                <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="!esEmpleado && esperandoPago" [disabled]="procesando" (click)="pagarContrato()">
+                  {{ procesando ? 'Abriendo pago...' : 'Pagar ' + monto(contrato?.monto) }}
                 </button>
                 <button type="button" class="pt-btn pt-btn-p pt-btn-ancho" *ngIf="detalle.puedeCalificar" (click)="abrirModal('calificar')">
                   Calificar {{ esEmpleado ? 'a la empresa' : 'al trabajador' }}
@@ -157,6 +181,13 @@
                 </span>
               </button>
             </div>
+            <div class="escribiendo" *ngIf="otroEscribiendo" aria-live="polite">
+              <span class="puntos"><i></i><i></i><i></i></span>
+              <span>{{ detalle.contraparte.nombre }} está escribiendo</span>
+            </div>
+          </div>
+          <div class="aviso-contacto" *ngIf="avisoContacto" role="alert">
+            Parece que incluye {{ avisoContacto }}. En Pacta todo se coordina dentro de la plataforma.
           </div>
           <div class="adjunto-listo" *ngIf="archivoMensaje">
             <span>{{ archivoMensaje.name }}</span>
@@ -167,8 +198,8 @@
               <svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"></path></svg>
               <input type="file" hidden (change)="elegirArchivoMensaje($event)">
             </label>
-            <textarea class="pt-campo" name="texto" rows="1" placeholder="Escribe un mensaje" [(ngModel)]="textoMensaje" (keydown)="teclaMensaje($event)"></textarea>
-            <button type="submit" class="pt-btn pt-btn-p pt-btn-icono enviar" aria-label="Enviar" [disabled]="enviando || (!textoMensaje.trim() && !archivoMensaje)">
+            <textarea class="pt-campo" name="texto" rows="1" placeholder="Escribe un mensaje" [(ngModel)]="textoMensaje" (ngModelChange)="alEscribir($event)" (keydown)="teclaMensaje($event)" [class.con-aviso]="avisoContacto"></textarea>
+            <button type="submit" class="pt-btn pt-btn-p pt-btn-icono enviar" aria-label="Enviar" [disabled]="enviando || !!avisoContacto || (!textoMensaje.trim() && !archivoMensaje)">
               <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg>
             </button>
           </form>
@@ -201,7 +232,7 @@
             </div>
             <div class="pt-g2" *ngIf="!esEmpleado && e.estado === 'ENVIADA'">
               <button type="button" class="pt-btn" (click)="abrirModal('cambios', e)">Pedir cambios</button>
-              <button type="button" class="pt-btn pt-btn-p" [disabled]="procesando" (click)="aprobar(e)">Aprobar y liberar pago</button>
+              <button type="button" class="pt-btn pt-btn-p" [disabled]="procesando" (click)="aprobar(e)">Aprobar entrega</button>
             </div>
             <button type="button" class="pt-btn pt-btn-sm" *ngIf="esEmpleado && e.estado === 'APROBADA' && e.archivos.length" (click)="agregarAlPortafolio(e)">
               Agregar a mi portafolio
@@ -232,14 +263,17 @@
           <h2 class="pt-h2">Pago del trabajo</h2>
           <ng-container *ngIf="detalle.pago as p">
             <div class="pago-cifra">
-              <span class="pt-muted">{{ esEmpleado ? 'Recibirás' : 'Monto acordado' }}</span>
+              <span class="pt-muted">{{ esEmpleado ? 'Recibirás' : 'Precio del contrato' }}</span>
               <strong class="pt-monto">{{ monto(p.monto) }}</strong>
-              <span class="pt-badge" [ngClass]="p.estado === 'LIBERADO' ? 'ok' : 'warn'">{{ p.estado === 'LIBERADO' ? 'Liberado' : 'Pendiente de liberar' }}</span>
+              <span class="pt-badge" [ngClass]="estadosPago[p.estado]?.clase">{{ estadosPago[p.estado]?.texto || p.estado }}</span>
             </div>
             <dl class="filas">
+              <div *ngIf="p.montoTotal && p.comision !== null"><dt>Precio total</dt><dd>{{ monto(p.montoTotal) }}</dd></div>
+              <div *ngIf="p.comision !== null"><dt>Comisión Pacta ({{ p.comisionPct }}%)</dt><dd>{{ monto(p.comision) }}</dd></div>
               <div><dt>Registrado</dt><dd>{{ fecha(p.fechaRegistro) }}</dd></div>
-              <div><dt>Liberado</dt><dd>{{ p.fechaLiberacion ? fecha(p.fechaLiberacion) : 'Al aprobar la entrega' }}</dd></div>
+              <div><dt>{{ esEmpleado ? 'Transferido' : 'Liberado' }}</dt><dd>{{ p.fechaLiberacion ? fecha(p.fechaLiberacion) : (p.estado === 'POR_LIBERAR' ? 'En proceso' : 'Al aprobar la entrega') }}</dd></div>
             </dl>
+            <a class="enlace-secundario" *ngIf="esEmpleado && p.estado !== 'LIBERADO'" routerLink="/cobros">Revisa tus datos de cobro</a>
             <button type="button" class="pt-btn" (click)="abrirModal('comprobante')">Ver comprobante</button>
           </ng-container>
         </section>
@@ -268,13 +302,15 @@
 
 <ng-container *ngIf="modal && detalle">
   <div class="pt-capa" (click)="cerrarModal()"></div>
-  <div class="pt-dialogo" role="dialog" [class.ancho]="modal === 'comprobante'">
+  <div class="pt-dialogo" role="dialog" [class.ancho]="modal === 'comprobante' || modal === 'contrato' || modal === 'contratar'">
     <div class="pt-dialogo-cab">
       <h2>{{
         modal === 'entregar' ? 'Entregar trabajo' :
         modal === 'cambios' ? 'Pedir cambios' :
         modal === 'calificar' ? 'Calificar' :
-        modal === 'contratar' ? 'Contratar' : 'Comprobante'
+        modal === 'contratar' ? 'Proponer contrato' :
+        modal === 'contrato' ? 'Contrato' :
+        modal === 'rechazar' ? 'Rechazar contrato' : 'Comprobante'
       }}</h2>
       <button type="button" class="pt-cerrar" aria-label="Cerrar" (click)="cerrarModal()">×</button>
     </div>
@@ -325,11 +361,63 @@
           <pt-avatar [persona]="detalle.contraparte"></pt-avatar>
           <div><strong>{{ detalle.contraparte.nombre }}</strong><span class="pt-muted">{{ detalle.oferta.titulo }}</span></div>
         </div>
-        <dl class="filas">
-          <div><dt>Monto</dt><dd class="pt-monto">{{ monto(detalle.oferta.monto) }}</dd></div>
-          <div *ngIf="detalle.oferta.duracion"><dt>Duración</dt><dd>{{ detalle.oferta.duracion }}</dd></div>
-        </dl>
+        <div class="form-contrato">
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">Precio total (S/)</span>
+            <input class="pt-campo" type="number" min="20" step="1" [(ngModel)]="propuesta.monto">
+          </label>
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">Modalidad</span>
+            <select class="pt-campo" [(ngModel)]="propuesta.modalidad">
+              <option *ngFor="let m of modalidades" [value]="m.id">{{ m.nombre }}</option>
+            </select>
+          </label>
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">Inicio</span>
+            <input class="pt-campo" type="date" [min]="hoyMinimo" [(ngModel)]="propuesta.fechaInicio">
+          </label>
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">Entrega</span>
+            <input class="pt-campo" type="date" [min]="propuesta.fechaInicio || hoyMinimo" [(ngModel)]="propuesta.fechaFin">
+          </label>
+        </div>
+        <div class="cifras-contrato" *ngIf="propuesta.monto">
+          <div><span>Pagas</span><strong>{{ monto(comisionPropuesta.monto) }}</strong></div>
+          <div><span>Comisión Pacta {{ comisionPropuesta.porcentaje }}%</span><strong>{{ monto(comisionPropuesta.comision) }}</strong></div>
+          <div><span>Recibe el freelancer</span><strong>{{ monto(comisionPropuesta.montoFreelancer) }}</strong></div>
+        </div>
+        <label class="pt-campo-grupo">
+          <span class="pt-lbl">Entregables (uno por línea)</span>
+          <textarea class="pt-campo" rows="5" maxlength="3000" [(ngModel)]="propuesta.entregables"></textarea>
+        </label>
+        <ng-container *ngIf="propuesta.modalidad !== 'REMOTO'">
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">Dirección del lugar de trabajo</span>
+            <input class="pt-campo" maxlength="300" [(ngModel)]="propuesta.direccion">
+          </label>
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">Referencia (opcional)</span>
+            <input class="pt-campo" maxlength="300" [(ngModel)]="propuesta.referencia">
+          </label>
+        </ng-container>
+        <label class="check-contrato">
+          <input type="checkbox" [(ngModel)]="propuesta.aceptaTerminos">
+          <span>Acepto las cláusulas del contrato y los <a routerLink="/terminos-condiciones" target="_blank">términos de Pacta</a>, incluido el compromiso de tratar y pagar solo dentro de Pacta.</span>
+        </label>
       </ng-container>
+
+      <ng-container *ngIf="modal === 'contrato' && contrato">
+        <pt-contrato-documento [contrato]="contrato"></pt-contrato-documento>
+        <label class="check-contrato" *ngIf="esEmpleado && contrato.estado === 'PROPUESTO'">
+          <input type="checkbox" [(ngModel)]="aceptaContrato">
+          <span>Leí y acepto este contrato y los <a routerLink="/terminos-condiciones" target="_blank">términos de Pacta</a>. Mi firma electrónica queda registrada.</span>
+        </label>
+      </ng-container>
+
+      <label class="pt-campo-grupo" *ngIf="modal === 'rechazar'">
+        <span class="pt-lbl">Motivo (opcional)</span>
+        <textarea class="pt-campo" maxlength="500" [(ngModel)]="motivoRechazo"></textarea>
+      </label>
 
       <div class="comprobante" *ngIf="modal === 'comprobante' && detalle.pago as p">
         <div class="comp-cab">
@@ -341,7 +429,7 @@
           <div><dt>Empresa</dt><dd>{{ esEmpleado ? detalle.contraparte.nombre : detalle.oferta.empresa.nombre }}</dd></div>
           <div><dt>Trabajador</dt><dd>{{ detalle.empleado.nombre }}</dd></div>
           <div><dt>Monto</dt><dd class="pt-monto">{{ monto(p.monto) }}</dd></div>
-          <div><dt>Estado</dt><dd>{{ p.estado === 'LIBERADO' ? 'Liberado' : 'Pendiente de liberar' }}</dd></div>
+          <div><dt>Estado</dt><dd>{{ estadosPago[p.estado]?.texto || p.estado }}</dd></div>
           <div><dt>Registrado</dt><dd>{{ fecha(p.fechaRegistro) }}</dd></div>
           <div *ngIf="p.fechaLiberacion"><dt>Liberado</dt><dd>{{ fecha(p.fechaLiberacion) }}</dd></div>
         </dl>
@@ -349,11 +437,15 @@
     </div>
 
     <div class="pt-dialogo-pie">
-      <button type="button" class="pt-btn" (click)="cerrarModal()">{{ modal === 'comprobante' ? 'Cerrar' : 'Cancelar' }}</button>
+      <button type="button" class="pt-btn" *ngIf="!(modal === 'contrato' && esEmpleado && contrato?.estado === 'PROPUESTO')" (click)="cerrarModal()">{{ modal === 'comprobante' || modal === 'contrato' ? 'Cerrar' : 'Cancelar' }}</button>
       <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'entregar'" [disabled]="procesando" (click)="confirmarEntrega()">{{ procesando ? 'Enviando...' : 'Enviar entrega' }}</button>
       <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'cambios'" [disabled]="procesando" (click)="confirmarCambios()">Enviar</button>
       <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'calificar'" [disabled]="procesando" (click)="confirmarCalificacion()">Enviar calificación</button>
-      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'contratar'" [disabled]="procesando" (click)="contratar()">Confirmar contratación</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'contratar'" [disabled]="procesando" (click)="enviarPropuesta()">{{ procesando ? 'Enviando...' : 'Firmar y enviar' }}</button>
+      <button type="button" class="pt-btn" *ngIf="modal === 'contrato' && esEmpleado && contrato?.estado === 'PROPUESTO'" [disabled]="procesando" (click)="abrirRechazo()">Rechazar</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'contrato' && esEmpleado && contrato?.estado === 'PROPUESTO'" [disabled]="procesando" (click)="firmarContrato()">{{ procesando ? 'Firmando...' : 'Firmar contrato' }}</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'contrato' && contrato?.estado === 'ACEPTADO'" (click)="imprimirContrato()">Descargar</button>
+      <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'rechazar'" [disabled]="procesando" (click)="rechazarContrato()">Rechazar contrato</button>
       <button type="button" class="pt-btn pt-btn-p" *ngIf="modal === 'comprobante'" (click)="imprimirComprobante()">Imprimir</button>
     </div>
   </div>

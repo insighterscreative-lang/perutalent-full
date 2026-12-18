@@ -8,7 +8,7 @@
     <ng-container *ngIf="resumen">
       <section class="cifras">
         <div class="pt-tarjeta cifra">
-          <span class="pt-muted">{{ esEmpleado ? 'Liberado' : 'Pagado' }}</span>
+          <span class="pt-muted">{{ esEmpleado ? 'Transferido a ti' : 'Liberado' }}</span>
           <strong class="pt-monto">{{ monto(resumen.liberado) }}</strong>
         </div>
         <div class="pt-tarjeta cifra">
@@ -26,8 +26,8 @@
           <h2 class="pt-h2">Movimientos</h2>
           <div class="pt-tabs" role="tablist">
             <button type="button" role="tab" class="pt-tab" [class.activa]="filtro === 'TODOS'" (click)="filtro = 'TODOS'">Todos</button>
-            <button type="button" role="tab" class="pt-tab" [class.activa]="filtro === 'RETENIDO'" (click)="filtro = 'RETENIDO'">Pendientes</button>
-            <button type="button" role="tab" class="pt-tab" [class.activa]="filtro === 'LIBERADO'" (click)="filtro = 'LIBERADO'">Liberados</button>
+            <button type="button" role="tab" class="pt-tab" [class.activa]="filtro === 'PENDIENTES'" (click)="filtro = 'PENDIENTES'">Pendientes</button>
+            <button type="button" role="tab" class="pt-tab" [class.activa]="filtro === 'LIBERADO'" (click)="filtro = 'LIBERADO'">{{ esEmpleado ? 'Transferidos' : 'Liberados' }}</button>
           </div>
         </div>
         <div class="pt-vacio" *ngIf="!pagos.length">No hay movimientos.</div>
@@ -36,7 +36,7 @@
             <strong>{{ p.titulo }}</strong>
             <span>{{ p.contraparte }} · {{ fecha(p.fechaLiberacion || p.fechaRegistro) }}</span>
           </div>
-          <span class="pt-badge" [ngClass]="p.estado === 'LIBERADO' ? 'ok' : 'warn'">{{ p.estado === 'LIBERADO' ? 'Liberado' : 'Pendiente' }}</span>
+          <span class="pt-badge" [ngClass]="estadosPago[p.estado]?.clase">{{ estadosPago[p.estado]?.texto || p.estado }}</span>
           <strong class="pt-monto importe">{{ monto(p.monto) }}</strong>
         </button>
       </section>

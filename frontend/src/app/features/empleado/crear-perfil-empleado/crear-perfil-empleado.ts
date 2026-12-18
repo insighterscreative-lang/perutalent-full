@@ -1,3 +1,4 @@
+import { AuthService } from 'src/app/core/services/auth';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -97,6 +98,7 @@ export class CrearPerfilEmpleadoComponent implements OnInit {
   };
 
   constructor(
+    private authService: AuthService,
     private empleadoService: EmpleadoService,
     private catalogoService: CatalogoService,
     private router: Router,
@@ -376,6 +378,9 @@ export class CrearPerfilEmpleadoComponent implements OnInit {
 
         this.cdr.detectChanges();
 
+        // Si la cuenta era solo de negocio, ahora también tiene perfil personal.
+        this.authService.cambiarModo('persona');
+        this.authService.renovarSesion().subscribe({ error: () => {} });
         setTimeout(() => {
           this.router.navigate(['/empleado/perfil']);
         }, 800);

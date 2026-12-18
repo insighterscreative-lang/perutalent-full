@@ -1,0 +1,88 @@
+<app-topbar></app-topbar>
+
+<main class="pt-pagina">
+  <div class="pt-contenido">
+    <div class="pt-error" *ngIf="error">{{ error }}</div>
+    <div class="pt-aviso" *ngIf="aviso">{{ aviso }}</div>
+    <div class="pt-vacio" *ngIf="cargando">Cargando...</div>
+
+    <ng-container *ngIf="panel">
+      <section class="cifras">
+        <div class="pt-tarjeta cifra">
+          <span class="pt-muted">Por transferir</span>
+          <strong class="pt-monto">{{ monto(panel.porTransferir) }}</strong>
+        </div>
+        <div class="pt-tarjeta cifra">
+          <span class="pt-muted">Comisiones de Pacta</span>
+          <strong class="pt-monto">{{ monto(panel.comisiones) }}</strong>
+        </div>
+        <div class="pt-tarjeta cifra">
+          <span class="pt-muted">Cuentas en revisión</span>
+          <strong class="pt-monto">{{ panel.suspendidos.length }}</strong>
+        </div>
+      </section>
+
+      <section class="pt-tarjeta">
+        <div class="pt-tabs" role="tablist">
+          <button type="button" role="tab" class="pt-tab" [class.activa]="pestana === 'transferir'" (click)="pestana = 'transferir'">Por transferir ({{ porTransferir.length }})</button>
+          <button type="button" role="tab" class="pt-tab" [class.activa]="pestana === 'historial'" (click)="pestana = 'historial'">Historial</button>
+          <button type="button" role="tab" class="pt-tab" [class.activa]="pestana === 'suspendidas'" (click)="pestana = 'suspendidas'">En revisión</button>
+        </div>
+
+        <ng-container *ngIf="pestana === 'transferir'">
+          <div class="pt-vacio" *ngIf="!porTransferir.length">No hay pagos por transferir.</div>
+          <article class="pago" *ngFor="let p of porTransferir">
+            <div class="pago-cab">
+              <div>
+                <strong>{{ p.trabajo }}</strong>
+                <span class="pt-muted">{{ p.negocio }} → {{ p.freelancer }} · aprobado {{ p.fechaAprobacion }}</span>
+              </div>
+              <strong class="pt-monto">{{ monto(p.montoFreelancer) }}</strong>
+            </div>
+            <div class="cobro" *ngIf="p.datosCobro as d; else sinDatos">
+              <div><span>Método</span><strong>{{ metodo[d.metodo] }}{{ d.banco ? ' · ' + d.banco : '' }}</strong></div>
+              <div><span>{{ d.metodo === 'BANCO' ? 'Cuenta' : 'Celular' }}</span><strong class="copiable" (click)="copiar(d.numero)">{{ d.numero }}</strong></div>
+              <div *ngIf="d.cci"><span>CCI</span><strong class="copiable" (click)="copiar(d.cci)">{{ d.cci }}</strong></div>
+              <div><span>Titular</span><strong>{{ d.titular }}{{ d.documentoTitular ? ' · ' + d.documentoTitular : '' }}</strong></div>
+            </div>
+            <ng-template #sinDatos>
+              <div class="pt-error">{{ p.freelancer }} aún no registró sus datos de cobro ({{ p.freelancerEmail }}).</div>
+            </ng-template>
+            <div class="pago-acciones">
+              <input class="pt-campo" placeholder="N.º de operación" maxlength="200" [(ngModel)]="referencias[p.id]">
+              <button type="button" class="pt-btn pt-btn-p" [disabled]="procesando === p.id || !p.datosCobro" (click)="transferido(p)">Marcar transferido</button>
+            </div>
+          </article>
+        </ng-container>
+
+        <ng-container *ngIf="pestana === 'historial'">
+          <div class="pt-vacio" *ngIf="!historial.length">Sin movimientos.</div>
+          <div class="pt-item" *ngFor="let p of historial">
+            <div class="pt-item-texto">
+              <strong>{{ p.trabajo }}</strong>
+              <span>{{ p.negocio }} → {{ p.freelancer }}{{ p.referencia ? ' · Op. ' + p.referencia : '' }}</span>
+            </div>
+            <span class="pt-badge" [ngClass]="estadosPago[p.estado]?.clase">{{ estadosPago[p.estado]?.texto || p.estado }}</span>
+            <strong class="pt-monto importe">{{ monto(p.monto) }}</strong>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="pestana === 'suspendidas'">
+          <div class="pt-vacio" *ngIf="!panel.suspendidos.length">No hay cuentas en revisión.</div>
+          <article class="pago" *ngFor="let c of panel.suspendidos">
+            <div class="pago-cab">
+              <strong>{{ c.email }}</strong>
+              <button type="button" class="pt-btn" [disabled]="procesando === c.id" (click)="reactivar(c.id)">Reactivar</button>
+            </div>
+            <ul class="intentos">
+              <li *ngFor="let i of c.intentos">
+                <span class="pt-muted">{{ i.fecha }} · {{ i.lugar }} · {{ i.motivo }}</span>
+                <span>{{ i.texto }}</span>
+              </li>
+            </ul>
+          </article>
+        </ng-container>
+      </section>
+    </ng-container>
+  </div>
+</main>

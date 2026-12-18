@@ -10,4 +10,6 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.PagoTrabajo;
 public interface PagoTrabajoRepository extends JpaRepository<PagoTrabajo, Long> {
 
     Optional<PagoTrabajo> findByTrabajoId(Long idTrabajo);
+
+    java.util.List<PagoTrabajo> findAllByOrderByIdDesc();
 }

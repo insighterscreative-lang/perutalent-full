@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from 'src/app/core/services/auth';
 import { Router } from '@angular/router';
 
 import { EmpleadorService } from 'src/app/core/services/empleador';
@@ -52,6 +53,7 @@ export class CrearPerfilEmpleadorComponent implements OnInit {
   };
 
   constructor(
+    private authService: AuthService,
     private empleadorService: EmpleadorService,
     private catalogoService: CatalogoService,
     private router: Router,
@@ -211,15 +213,21 @@ export class CrearPerfilEmpleadorComponent implements OnInit {
     this.cargando = true;
 
     this.empleadorService.crearPerfil(this.perfil, this.logoSeleccionado).subscribe({
-      next: () => {
-        this.cargando = false;
-        this.mensajeExito = 'Perfil de empleador creado exitosamente';
-
+      next: (res) => {
+        this.mensajeExito = 'Perfil de negocio creado';
         this.cdr.detectChanges();
-
-        setTimeout(() => {
-          this.router.navigate(['/empleador/perfil']);
-        }, 800);
+        const idNegocio = Number(res?.data);
+        // El token nuevo trae el permiso de negocio; luego se entra como ese negocio.
+        this.authService.renovarSesion().subscribe({
+          next: () => {
+            this.authService.cambiarModo(idNegocio > 0 ? idNegocio : 'negocio');
+            window.location.href = '/empleador/perfil';
+          },
+          error: () => {
+            this.authService.cambiarModo(idNegocio > 0 ? idNegocio : 'negocio');
+            window.location.href = '/empleador/perfil';
+          }
+        });
       },
       error: (error) => {
         this.cargando = false;

@@ -78,7 +78,7 @@ class PerfilesPublicosPrivacidadTest {
         String json = objectMapper.writeValueAsString(publico);
 
         assertEquals("Empresa Demo", publico.getNombreComercial());
-        assertEquals("https://empresa.example", publico.getSitioWeb());
+        assertEquals(null, publico.getSitioWeb());
         assertFalse(json.contains("razonSocial"));
         assertFalse(json.contains("tipoDoc"));
         assertFalse(json.contains("numDoc"));

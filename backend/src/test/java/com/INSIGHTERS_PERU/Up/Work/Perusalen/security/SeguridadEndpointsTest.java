@@ -34,8 +34,8 @@ class SeguridadEndpointsTest {
     }
 
     @Test
-    void listadoDeOfertasRequiereAutenticacion() throws Exception {
+    void listadoDeOfertasEsPublico() throws Exception {
         mockMvc.perform(get("/ofertas-laborales/paginadas"))
-                .andExpect(status().is4xxClientError());
+                .andExpect(status().is2xxSuccessful());
     }
 }

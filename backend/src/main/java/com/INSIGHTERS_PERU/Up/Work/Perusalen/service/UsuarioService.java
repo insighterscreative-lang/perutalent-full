@@ -62,20 +62,27 @@ public class UsuarioService {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private void validarRoles(UsuarioRegisterRequestDTO dto) {
-        boolean esEmpleado = Boolean.TRUE.equals(dto.getEsEmpleado());
-        boolean esEmpleador = Boolean.TRUE.equals(dto.getEsEmpleador());
-
-        if (esEmpleado == esEmpleador) {
-            throw new BadRequestException("Debe seleccionar un único tipo de usuario");
-        }
+        // Todas las cuentas nuevas son de persona; los negocios se crean después desde la cuenta.
+        dto.setEsEmpleado(true);
+        dto.setEsEmpleador(false);
     }
 
-    private String obtenerRol(Usuario usuario) {
-        if (usuario.isEsEmpleado() == usuario.isEsEmpleador()) {
-            throw new IllegalStateException("La cuenta debe tener un único rol válido");
-        }
+    private java.util.List<String> obtenerRoles(Usuario usuario) {
+        java.util.List<String> roles = new java.util.ArrayList<>();
+        if (usuario.isEsEmpleado()) roles.add("EMPLEADO");
+        if (usuario.isEsEmpleador()) roles.add("EMPLEADOR");
+        if (roles.isEmpty()) roles.add("EMPLEADO");
+        return roles;
+    }
 
-        return usuario.isEsEmpleado() ? "EMPLEADO" : "EMPLEADOR";
+    @Transactional(readOnly = true)
+    public AuthResponseDTO renovarSesion(Long idUsuario) {
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new UnauthorizedException("Sesión no válida"));
+        if (!ESTADO_ACTIVO.equals(usuario.getEstado().getNombreEstado())) {
+            throw new UnauthorizedException("Cuenta no activa. Contacte al soporte.");
+        }
+        return construirAuthResponse(usuario);
     }
 
     @Transactional
@@ -589,12 +596,10 @@ public class UsuarioService {
     }
 
     private AuthResponseDTO construirAuthResponse(Usuario usuario) {
-        String rol = obtenerRol(usuario);
-
         String token = jwtUtil.generateToken(
                 usuario.getEmail(),
                 usuario.getId(),
-                rol
+                obtenerRoles(usuario)
         );
 
         return new AuthResponseDTO(

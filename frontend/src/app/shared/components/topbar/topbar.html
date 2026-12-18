@@ -57,16 +57,43 @@
           (click)="toggleMenu()">
           <img *ngIf="fotoUrl(); else sinFoto" class="yo-avatar yo-foto" [src]="fotoUrl()" alt="Tu foto" (error)="fotoFallo()">
           <ng-template #sinFoto><span class="yo-avatar">{{ iniciales }}</span></ng-template>
-          <span class="nav-texto">Yo ▾</span>
+          <span class="nav-texto">{{ esEmpleado ? 'Yo' : 'Negocio' }} ▾</span>
         </button>
 
         <div class="dropdown" *ngIf="menuAbierto">
+          <div class="perfiles">
+            <span class="perfiles-titulo">Usar Pacta como</span>
+            <button type="button" class="perfil-opcion" [class.activo]="esEmpleado" (click)="cambiarA('persona')">
+              <span class="perfil-icono">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
+              </span>
+              <span class="perfil-nombre">Mi perfil personal</span>
+            </button>
+            <button type="button" class="perfil-opcion" *ngFor="let n of negocios()" [class.activo]="negocioActivo?.id === n.id" (click)="cambiarA(n.id)">
+              <img class="perfil-icono perfil-logo" *ngIf="n.tieneLogo; else sinLogo" [src]="logoNegocio(n.id)" alt="">
+              <ng-template #sinLogo><img class="perfil-icono perfil-logo" src="empresa.svg" alt=""></ng-template>
+              <span class="perfil-nombre">{{ n.nombre }}</span>
+            </button>
+            <button type="button" class="perfil-opcion crear" (click)="crearNegocio()">
+              <span class="perfil-icono">+</span>
+              <span class="perfil-nombre">Crear perfil de negocio</span>
+            </button>
+          </div>
+
           <button type="button" class="dropdown-item" (click)="irEditarCuenta()">
             Editar cuenta
           </button>
 
           <button type="button" class="dropdown-item" (click)="ir('/pagos')">
             {{ esEmpleado ? 'Billetera' : 'Pagos' }}
+          </button>
+
+          <button type="button" class="dropdown-item" *ngIf="esEmpleado" (click)="ir('/cobros')">
+            Datos de cobro
+          </button>
+
+          <button type="button" class="dropdown-item" *ngIf="esAdmin()" (click)="ir('/admin')">
+            Panel de administrador
           </button>
 
           <button type="button" class="dropdown-item" (click)="ir('/suscripciones')">

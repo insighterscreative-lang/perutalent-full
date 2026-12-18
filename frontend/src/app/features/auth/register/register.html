@@ -6,7 +6,7 @@
       <div class="puntos">
         <div class="punto"><span class="check">✓</span><div><strong>Ofertas cerca de ti</strong><span>Trabajos por proyecto, temporales o flexibles.</span></div></div>
         <div class="punto"><span class="check">✓</span><div><strong>Postula con tu CV</strong><span>Envía tu CV guardado o uno distinto para cada oferta.</span></div></div>
-        <div class="punto"><span class="check">✓</span><div><strong>Conoce a la empresa</strong><span>Revisa su perfil y sus trabajos antes de postular.</span></div></div>
+        <div class="punto"><span class="check">✓</span><div><strong>Una cuenta para todo</strong><span>Trabaja como freelancer y crea perfiles para tus negocios cuando quieras.</span></div></div>
       </div>
     </div>
 
@@ -14,19 +14,6 @@
       <h2>Crear cuenta</h2>
 
       <form (ngSubmit)="register()">
-        <div class="tipos" role="radiogroup" aria-label="Tipo de cuenta">
-          <button type="button" role="radio" class="tipo" [class.activo]="tipo === 'empleado'" [attr.aria-checked]="tipo === 'empleado'" (click)="tipo = 'empleado'">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
-            <strong>Busco trabajo</strong>
-            <span>Cuenta de empleado</span>
-          </button>
-          <button type="button" role="radio" class="tipo" [class.activo]="tipo === 'empleador'" [attr.aria-checked]="tipo === 'empleador'" (click)="tipo = 'empleador'">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3"></path></svg>
-            <strong>Busco talento</strong>
-            <span>Cuenta de empleador</span>
-          </button>
-        </div>
-
         <label class="campo">
           <span>Nombre completo</span>
           <input type="text" name="nombre" [(ngModel)]="nombre" required>
@@ -68,7 +55,7 @@
 
         <p class="mensaje error" *ngIf="error">{{ error }}</p>
 
-        <button class="boton-acceso" type="submit" [disabled]="loading || !tipo || !aceptaTerminos || !passwordValida || password !== confirmPassword">
+        <button class="boton-acceso" type="submit" [disabled]="loading || !aceptaTerminos || !passwordValida || password !== confirmPassword">
           {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
         </button>
       </form>

@@ -49,12 +49,12 @@ public class UsuarioEmpleadorController {
 
         Long idUsuario = jwtUtil.getIdFromRequest(request);
 
-        usuarioEmpleadorService.crearPerfil(dto, idUsuario, null);
+        Long idNegocio = usuarioEmpleadorService.crearPerfil(dto, idUsuario, null);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ApiResponse<>(
                         "Perfil de empleador creado exitosamente",
-                        null
+                        String.valueOf(idNegocio)
                 ));
     }
 
@@ -69,13 +69,18 @@ public class UsuarioEmpleadorController {
 
         Long idUsuario = jwtUtil.getIdFromRequest(request);
 
-        usuarioEmpleadorService.crearPerfil(dto, idUsuario, logo);
+        Long idNegocio = usuarioEmpleadorService.crearPerfil(dto, idUsuario, logo);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ApiResponse<>(
                         "Perfil de empleador creado exitosamente",
-                        null
+                        String.valueOf(idNegocio)
                 ));
+    }
+
+    @GetMapping("/mis-negocios")
+    public ResponseEntity<ApiResponse<java.util.List<java.util.Map<String, Object>>>> misNegocios(HttpServletRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("Negocios", usuarioEmpleadorService.misNegocios(jwtUtil.getIdFromRequest(request))));
     }
 
     @GetMapping("/perfil")

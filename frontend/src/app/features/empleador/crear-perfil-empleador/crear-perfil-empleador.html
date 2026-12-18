@@ -3,20 +3,20 @@
 <div class="pagina">
   <div class="contenido">
 
-    <h1>Crea el perfil de tu empresa</h1>
+    <h1>Crea el perfil de tu negocio</h1>
 
     <form class="columnas" (ngSubmit)="crearPerfil()">
 
       <div class="principal">
         <section class="tarjeta">
           <div class="tarjeta-cabecera">
-            <h2>Datos de la empresa</h2>
+            <h2>Datos del negocio</h2>
             <span class="visibilidad privado">Privado</span>
           </div>
 
           <div class="rejilla tres">
             <label class="campo">
-              <span>Tipo de empleador</span>
+              <span>Tipo de negocio</span>
               <select name="tipoEmpleador" [(ngModel)]="perfil.tipoEmpleador" (change)="cambiarTipoEmpleador()" required>
                 <option value="">Seleccionar</option>
                 <option *ngFor="let tipo of tiposEmpleador" [value]="tipo">{{ tipo }}</option>
@@ -55,7 +55,7 @@
 
         <section class="tarjeta">
           <div class="tarjeta-cabecera">
-            <h2>Sobre la empresa</h2>
+            <h2>Sobre el negocio</h2>
             <span class="visibilidad publico">Público</span>
           </div>
 

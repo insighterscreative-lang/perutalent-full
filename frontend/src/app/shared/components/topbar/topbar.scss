@@ -155,7 +155,7 @@
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  width: 240px;
+  width: 260px;
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -365,4 +365,87 @@
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
+}
+
+.perfiles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.perfiles-titulo {
+  padding: 4px 12px 6px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.perfil-opcion {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #ffffff;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  &.activo {
+    background: rgba(59, 224, 138, 0.14);
+    color: #3BE08A;
+  }
+
+  &.crear {
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.perfil-icono {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 18px;
+  font-weight: 700;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.perfil-logo {
+  object-fit: cover;
+  background: #ffffff;
+}
+
+.perfil-nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

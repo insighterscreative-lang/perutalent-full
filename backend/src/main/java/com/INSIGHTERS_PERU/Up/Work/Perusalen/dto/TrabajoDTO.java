@@ -82,7 +82,10 @@ public final class TrabajoDTO {
             BigDecimal monto,
             String estado,
             String fechaRegistro,
-            String fechaLiberacion
+            String fechaLiberacion,
+            BigDecimal montoTotal,
+            BigDecimal comision,
+            BigDecimal comisionPct
     ) {
     }
 
@@ -105,7 +108,8 @@ public final class TrabajoDTO {
             Pago pago,
             List<Actividad> actividad,
             boolean puedeCalificar,
-            boolean yaCalifico
+            boolean yaCalifico,
+            String estadoContrato
     ) {
     }
 

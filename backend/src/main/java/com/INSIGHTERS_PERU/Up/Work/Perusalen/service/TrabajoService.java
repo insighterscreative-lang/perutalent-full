@@ -54,13 +54,16 @@ public class TrabajoService {
     public static final String POSTULACION_ACEPTADA = "ACEPTADA";
     public static final String POSTULACION_CONTRATADA = "CONTRATADA";
 
+    public static final String PENDIENTE_PAGO = "PENDIENTE_PAGO";
     public static final String EN_CURSO = "EN_CURSO";
     public static final String EN_REVISION = "EN_REVISION";
     public static final String CAMBIOS_SOLICITADOS = "CAMBIOS_SOLICITADOS";
     public static final String FINALIZADO = "FINALIZADO";
 
-    private static final String PAGO_RETENIDO = "RETENIDO";
-    private static final String PAGO_LIBERADO = "LIBERADO";
+    public static final String PAGO_PENDIENTE = "PENDIENTE_PAGO";
+    public static final String PAGO_RETENIDO = "RETENIDO";
+    public static final String PAGO_POR_LIBERAR = "POR_LIBERAR";
+    public static final String PAGO_LIBERADO = "LIBERADO";
 
     private static final String ENTREGA_ENVIADA = "ENVIADA";
     private static final String ENTREGA_APROBADA = "APROBADA";
@@ -78,6 +81,10 @@ public class TrabajoService {
     private final ArchivoTrabajoRepository archivoTrabajoRepository;
     private final PagoTrabajoRepository pagoTrabajoRepository;
     private final ActividadTrabajoRepository actividadTrabajoRepository;
+    private final ControlContactoService controlContacto;
+    private final ChatEnVivoService chatEnVivo;
+    private final AvisoPagosService avisoPagos;
+    private final com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.ContratoRepository contratoRepository;
     private final CalificacionRepository calificacionRepository;
     private final UsuarioEmpleadoRepository usuarioEmpleadoRepository;
     private final UsuarioEmpleadorRepository usuarioEmpleadorRepository;
@@ -157,14 +164,17 @@ public class TrabajoService {
                 pago,
                 actividad,
                 trabajo != null && FINALIZADO.equals(trabajo.getEstado()) && !yaCalifico,
-                yaCalifico
+                yaCalifico,
+                contratoRepository.findFirstByPostulacionIdOrderByIdDesc(idPostulacion).map(c -> c.getEstado()).orElse(null)
         );
     }
 
     @Transactional
     public List<TrabajoDTO.Mensaje> mensajes(Long idPostulacion, Long idUsuario) {
-        postulacionParticipante(idPostulacion, idUsuario);
-        mensajeChatRepository.marcarLeidos(idPostulacion, idUsuario);
+        Postulacion postulacion = postulacionParticipante(idPostulacion, idUsuario);
+        if (mensajeChatRepository.marcarLeidos(idPostulacion, idUsuario) > 0) {
+            chatEnVivo.avisarAlConfirmar(otroParticipante(postulacion, idUsuario), "leido", java.util.Map.of("idPostulacion", idPostulacion));
+        }
 
         return mensajeChatRepository.findByPostulacionIdOrderByFechaAscIdAsc(idPostulacion).stream()
                 .map(m -> toMensaje(m, idUsuario))
@@ -185,9 +195,23 @@ public class TrabajoService {
             throw new BadRequestException("El mensaje puede tener hasta 2000 caracteres.");
         }
 
+        Usuario autor = usuarioDe(postulacion, idUsuario);
+        LocalDateTime desde = FechaPeru.ahora().minusMinutes(60);
+        List<String> recientes = mensajeChatRepository.findByPostulacionIdOrderByFechaAscIdAsc(idPostulacion).stream()
+                .filter(m -> m.getAutor().getId().equals(idUsuario) && m.getTexto() != null && m.getFecha().isAfter(desde))
+                .map(MensajeChat::getTexto)
+                .toList();
+        if (recientes.size() > 15) {
+            recientes = recientes.subList(recientes.size() - 15, recientes.size());
+        }
+        controlContacto.controlar(autor, idPostulacion, "chat", limpio, recientes, true);
+        if (conArchivo) {
+            controlContacto.controlar(autor, idPostulacion, "nombre de archivo", nombreArchivo(archivo), List.of(), false);
+        }
+
         MensajeChat mensaje = new MensajeChat();
         mensaje.setPostulacion(postulacion);
-        mensaje.setAutor(usuarioDe(postulacion, idUsuario));
+        mensaje.setAutor(autor);
         mensaje.setTexto(limpio.isEmpty() ? null : limpio);
         mensaje.setFecha(FechaPeru.ahora());
         mensaje.setLeido(false);
@@ -198,7 +222,23 @@ public class TrabajoService {
             mensaje.setArchivoTamano(archivo.getSize());
         }
 
-        return toMensaje(mensajeChatRepository.save(mensaje), idUsuario);
+        MensajeChat guardado = mensajeChatRepository.save(mensaje);
+        java.util.Map<String, Object> aviso = java.util.Map.of("idPostulacion", idPostulacion, "idMensaje", guardado.getId());
+        chatEnVivo.avisarAlConfirmar(otroParticipante(postulacion, idUsuario), "mensaje", aviso);
+        chatEnVivo.avisarAlConfirmar(idUsuario, "mensaje", aviso);
+        return toMensaje(guardado, idUsuario);
+    }
+
+    @Transactional(readOnly = true)
+    public void escribiendo(Long idPostulacion, Long idUsuario) {
+        Postulacion postulacion = postulacionParticipante(idPostulacion, idUsuario);
+        chatEnVivo.avisar(otroParticipante(postulacion, idUsuario), "escribiendo", java.util.Map.of("idPostulacion", idPostulacion));
+    }
+
+    private Long otroParticipante(Postulacion p, Long idUsuario) {
+        return esEmpleado(p, idUsuario)
+                ? p.getIdOferta().getIdEmpleador().getUsuario().getId()
+                : p.getIdEmpleado().getUsuario().getId();
     }
 
     @Transactional(readOnly = true)
@@ -216,13 +256,14 @@ public class TrabajoService {
 
     @Transactional
     public TrabajoDTO.Detalle contratar(Long idPostulacion, Long idUsuario) {
-        Postulacion postulacion = postulacionRepository.findById(idPostulacion)
-                .orElseThrow(() -> new ResourceNotFoundException("Postulación no encontrada"));
-        OfertaLaboral oferta = postulacion.getIdOferta();
+        throw new ConflictException("Para contratar, envía una propuesta de contrato desde el trabajo.");
+    }
 
-        if (!oferta.getIdEmpleador().getUsuario().getId().equals(idUsuario)) {
-            throw new ForbiddenException("No tienes permiso para contratar en esta oferta");
-        }
+    /** Crea el trabajo cuando el freelancer acepta el contrato. Queda esperando el pago del negocio. */
+    @Transactional
+    public Trabajo crearTrabajoDesdeContrato(com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Contrato contrato) {
+        Postulacion postulacion = contrato.getPostulacion();
+        OfertaLaboral oferta = postulacion.getIdOferta();
 
         if (!POSTULACION_ACEPTADA.equals(postulacion.getEstadoPostulacion())) {
             throw new ConflictException("Solo puedes contratar a postulantes preseleccionados");
@@ -238,14 +279,14 @@ public class TrabajoService {
         trabajo.setPostulacion(postulacion);
         trabajo.setOferta(oferta);
         trabajo.setEmpleado(postulacion.getIdEmpleado());
-        trabajo.setEmpleador(oferta.getIdEmpleador());
-        trabajo.setEstado(EN_CURSO);
-        trabajo.setMonto(oferta.getMontoTotal());
+        trabajo.setEmpleador(contrato.getEmpleador());
+        trabajo.setEstado(PENDIENTE_PAGO);
+        trabajo.setMonto(contrato.getMonto());
         trabajo.setFechaInicio(ahora);
         trabajo = trabajoRepository.save(trabajo);
 
         int orden = 0;
-        for (TrabajoDTO.Tarea t : tareasDesdeTexto(oferta.getTareasEspecificas())) {
+        for (TrabajoDTO.Tarea t : tareasDesdeTexto(contrato.getEntregables())) {
             TareaTrabajo tarea = new TareaTrabajo();
             tarea.setTrabajo(trabajo);
             tarea.setTexto(t.texto());
@@ -256,8 +297,11 @@ public class TrabajoService {
 
         PagoTrabajo pago = new PagoTrabajo();
         pago.setTrabajo(trabajo);
-        pago.setMonto(oferta.getMontoTotal());
-        pago.setEstado(PAGO_RETENIDO);
+        pago.setMonto(contrato.getMonto());
+        pago.setComisionPct(contrato.getComisionPct());
+        pago.setComision(contrato.getComision());
+        pago.setMontoFreelancer(contrato.getMontoFreelancer());
+        pago.setEstado(PAGO_PENDIENTE);
         pago.setFechaRegistro(ahora);
         pagoTrabajoRepository.save(pago);
 
@@ -268,9 +312,28 @@ public class TrabajoService {
         oferta.setEstadoOferta("FINALIZADA");
         ofertaLaboralRepository.save(oferta);
 
-        registrar(trabajo, oferta.getIdEmpleador().getUsuario(), "Contrató a " + nombreEmpleado(postulacion.getIdEmpleado()));
+        registrar(trabajo, postulacion.getIdEmpleado().getUsuario(), "Firmó el contrato " + contrato.getCodigo());
+        registrar(trabajo, null, "Esperando el pago del negocio para empezar");
+        return trabajo;
+    }
 
-        return detalle(idPostulacion, idUsuario);
+    /** Marca el pago como recibido y empieza el trabajo. */
+    @Transactional
+    public void registrarPagoRecibido(Trabajo trabajo, String chargeId) {
+        PagoTrabajo pago = pagoTrabajoRepository.findByTrabajoId(trabajo.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Pago no encontrado"));
+        if (!PAGO_PENDIENTE.equals(pago.getEstado())) {
+            throw new ConflictException("Este trabajo ya fue pagado");
+        }
+        LocalDateTime ahora = FechaPeru.ahora();
+        pago.setEstado(PAGO_RETENIDO);
+        pago.setCulqiChargeId(chargeId);
+        pago.setFechaPago(ahora);
+        pagoTrabajoRepository.save(pago);
+        trabajo.setEstado(EN_CURSO);
+        trabajo.setFechaInicio(ahora);
+        trabajoRepository.save(trabajo);
+        registrar(trabajo, trabajo.getEmpleador().getUsuario(), "Pagó S/ " + pago.getMonto().toPlainString() + ". Pacta guarda el pago hasta que se apruebe la entrega");
     }
 
     @Transactional
@@ -288,6 +351,8 @@ public class TrabajoService {
         }
 
         if (request.texto() != null && !request.texto().isBlank()) {
+            controlContacto.controlar(usuarioDe(trabajo.getPostulacion(), idUsuario), trabajo.getPostulacion().getId(),
+                    "tarea", request.texto(), List.of(), true);
             tarea.setTexto(recortar(request.texto().trim(), 300));
         }
 
@@ -303,6 +368,8 @@ public class TrabajoService {
         if (request.texto() == null || request.texto().isBlank()) {
             throw new BadRequestException("Escribe la tarea.");
         }
+        controlContacto.controlar(usuarioDe(trabajo.getPostulacion(), idUsuario), trabajo.getPostulacion().getId(),
+                "tarea", request.texto(), List.of(), true);
 
         TareaTrabajo tarea = new TareaTrabajo();
         tarea.setTrabajo(trabajo);
@@ -330,6 +397,8 @@ public class TrabajoService {
         if (descripcion == null || descripcion.isBlank()) {
             throw new BadRequestException("Describe lo que estás entregando.");
         }
+        controlContacto.controlar(usuarioDe(trabajo.getPostulacion(), idUsuario), trabajo.getPostulacion().getId(),
+                "entrega", descripcion, List.of(), true);
 
         EntregaTrabajo entrega = new EntregaTrabajo();
         entrega.setTrabajo(trabajo);
@@ -368,15 +437,20 @@ public class TrabajoService {
         trabajo.setFechaFin(ahora);
         trabajoRepository.save(trabajo);
 
-        pagoTrabajoRepository.findByTrabajoId(trabajo.getId()).ifPresent(pago -> {
-            pago.setEstado(PAGO_LIBERADO);
-            pago.setFechaLiberacion(ahora);
-            pagoTrabajoRepository.save(pago);
-        });
+        PagoTrabajo pagoAprobado = pagoTrabajoRepository.findByTrabajoId(trabajo.getId()).orElse(null);
+        if (pagoAprobado != null && PAGO_RETENIDO.equals(pagoAprobado.getEstado())) {
+            pagoAprobado.setEstado(PAGO_POR_LIBERAR);
+            pagoAprobado.setFechaAprobacion(ahora);
+            pagoTrabajoRepository.save(pagoAprobado);
+        }
 
         Usuario autor = trabajo.getEmpleador().getUsuario();
         registrar(trabajo, autor, "Aprobó la entrega");
-        registrar(trabajo, null, "Pago liberado: S/ " + trabajo.getMonto().toPlainString());
+        if (pagoAprobado != null) {
+            BigDecimal neto = pagoAprobado.getMontoFreelancer() == null ? pagoAprobado.getMonto() : pagoAprobado.getMontoFreelancer();
+            registrar(trabajo, null, "Pacta transferirá S/ " + neto.toPlainString() + " al freelancer");
+            avisoPagos.pagoPorLiberar(pagoAprobado);
+        }
 
         return detalle(trabajo.getPostulacion().getId(), idUsuario);
     }
@@ -389,6 +463,8 @@ public class TrabajoService {
 
         EntregaTrabajo entrega = entregaParaRevisar(idEntrega, idUsuario);
         Trabajo trabajo = entrega.getTrabajo();
+        controlContacto.controlar(usuarioDe(trabajo.getPostulacion(), idUsuario), trabajo.getPostulacion().getId(),
+                "pedido de cambios", comentario, List.of(), true);
 
         entrega.setEstado(CAMBIOS_SOLICITADOS);
         entrega.setComentario(recortar(comentario.trim(), 2000));
@@ -439,7 +515,7 @@ public class TrabajoService {
                 .map(p -> toPago(p, soyEmpleado))
                 .toList();
 
-        BigDecimal pendiente = sumar(pagos, PAGO_RETENIDO);
+        BigDecimal pendiente = sumar(pagos, PAGO_RETENIDO).add(sumar(pagos, PAGO_POR_LIBERAR));
         BigDecimal liberado = sumar(pagos, PAGO_LIBERADO);
 
         return new TrabajoDTO.ResumenPagos(pendiente, liberado, pendiente.add(liberado), pagos);
@@ -590,6 +666,9 @@ public class TrabajoService {
         if (FINALIZADO.equals(trabajo.getEstado())) {
             throw new ConflictException("El trabajo ya está finalizado");
         }
+        if (PENDIENTE_PAGO.equals(trabajo.getEstado())) {
+            throw new ConflictException("El trabajo empieza cuando el negocio realice el pago");
+        }
     }
 
     private boolean esEmpleado(Postulacion p, Long idUsuario) {
@@ -658,10 +737,13 @@ public class TrabajoService {
                 t.getPostulacion().getId(),
                 t.getOferta().getTitulo(),
                 soyEmpleado ? nombreEmpresa(t.getEmpleador()) : nombreEmpleado(t.getEmpleado()),
-                p.getMonto(),
+                soyEmpleado && p.getMontoFreelancer() != null ? p.getMontoFreelancer() : p.getMonto(),
                 p.getEstado(),
                 fechaHora(p.getFechaRegistro()),
-                fechaHora(p.getFechaLiberacion())
+                fechaHora(p.getFechaLiberacion()),
+                p.getMonto(),
+                p.getComision(),
+                p.getComisionPct()
         );
     }
 

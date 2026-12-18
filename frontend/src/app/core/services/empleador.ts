@@ -18,6 +18,10 @@ export class EmpleadorService {
     return this.http.post<ApiResponse<string>>(`${this.apiUrl}/perfil`, formData);
   }
 
+  misNegocios(): Observable<ApiResponse<{ id: number; nombre: string; tieneLogo: boolean }[]>> {
+    return this.http.get<ApiResponse<{ id: number; nombre: string; tieneLogo: boolean }[]>>(`${this.apiUrl}/mis-negocios`);
+  }
+
   obtenerPerfil(): Observable<ApiResponse<EmpleadorResponse>> {
     return this.http.get<ApiResponse<EmpleadorResponse>>(`${this.apiUrl}/perfil`);
   }

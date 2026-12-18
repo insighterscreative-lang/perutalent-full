@@ -121,6 +121,22 @@ public class CulqiService {
         return respuesta;
     }
 
+    /** Cargo único con un token de tarjeta (pago de un trabajo). */
+    public Map<String, Object> crearCargo(String tokenId, long montoCentimos, String email, String descripcion, Map<String, Object> metadata) {
+        validarConfiguracionSecreta();
+        validarIdAmbiente(tokenId, "tkn_", "token");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("amount", montoCentimos);
+        body.put("currency_code", "PEN");
+        body.put("email", validarYNormalizarEmail(email));
+        body.put("source_id", tokenId);
+        body.put("description", descripcion.length() > 80 ? descripcion.substring(0, 80) : descripcion);
+        body.put("metadata", metadata);
+        Map<String, Object> respuesta = post("/charges", body, "No se pudo procesar el pago.");
+        validarIdAmbiente(obtenerId(respuesta), "chr_", "cargo");
+        return respuesta;
+    }
+
     public Map<String, Object> crearTarjeta(String customerId, String tokenId) {
         validarConfiguracionSecreta();
         validarToken(tokenId);

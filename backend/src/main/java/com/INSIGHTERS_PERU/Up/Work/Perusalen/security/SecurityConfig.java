@@ -47,6 +47,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.POST, "/reclamos").permitAll()
                 .requestMatchers(HttpMethod.POST, "/reportes-problemas").permitAll()
+                .requestMatchers(HttpMethod.GET, "/trabajos/en-vivo").permitAll()
 
                 .requestMatchers(
                         "/usuarios/registro",
@@ -74,11 +75,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/calificaciones/empleados/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/empleadores/perfil-publico/*").hasAnyAuthority("ROLE_EMPLEADO", "ROLE_EMPLEADOR")
 
-                .requestMatchers(HttpMethod.POST, "/empleados/perfil").hasAuthority("ROLE_EMPLEADO")
+                .requestMatchers(HttpMethod.POST, "/empleados/perfil").authenticated()
                 .requestMatchers(HttpMethod.GET, "/empleados/perfil").hasAuthority("ROLE_EMPLEADO")
                 .requestMatchers(HttpMethod.PUT, "/empleados/perfil").hasAuthority("ROLE_EMPLEADO")
 
-                .requestMatchers(HttpMethod.POST, "/empleadores/perfil").hasAuthority("ROLE_EMPLEADOR")
+                .requestMatchers(HttpMethod.POST, "/empleadores/perfil").authenticated()
                 .requestMatchers(HttpMethod.GET, "/empleadores/perfil").hasAuthority("ROLE_EMPLEADOR")
                 .requestMatchers(HttpMethod.PUT, "/empleadores/perfil").hasAuthority("ROLE_EMPLEADOR")
 

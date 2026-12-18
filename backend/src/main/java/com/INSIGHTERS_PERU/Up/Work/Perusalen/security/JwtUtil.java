@@ -34,19 +34,14 @@ public class JwtUtil {
     /**
      * Generar token JWT
      */
-    public String generateToken(String email, Long id, String rol) {
+    public String generateToken(String email, Long id, List<String> roles0) {
 
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expiration);
 
         List<String> roles = new ArrayList<>();
-
-        if ("EMPLEADO".equals(rol)) {
-            roles.add("ROLE_EMPLEADO");
-        }
-
-        if ("EMPLEADOR".equals(rol)) {
-            roles.add("ROLE_EMPLEADOR");
+        for (String rol : roles0) {
+            roles.add("ROLE_" + rol);
         }
 
         return Jwts.builder()

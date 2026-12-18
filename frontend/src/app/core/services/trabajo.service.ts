@@ -73,10 +73,20 @@ export interface PagoTrabajo {
   titulo: string;
   contraparte: string;
   monto: number;
-  estado: 'RETENIDO' | 'LIBERADO';
+  estado: 'PENDIENTE_PAGO' | 'RETENIDO' | 'POR_LIBERAR' | 'LIBERADO';
   fechaRegistro: string;
   fechaLiberacion: string | null;
+  montoTotal: number | null;
+  comision: number | null;
+  comisionPct: number | null;
 }
+
+export const ESTADOS_PAGO: Record<string, { texto: string; clase: string }> = {
+  PENDIENTE_PAGO: { texto: 'Esperando pago', clase: 'warn' },
+  RETENIDO: { texto: 'Guardado en Pacta', clase: 'warn' },
+  POR_LIBERAR: { texto: 'Por transferir', clase: 'warn' },
+  LIBERADO: { texto: 'Transferido', clase: 'ok' }
+};
 
 export interface Actividad {
   descripcion: string;
@@ -101,6 +111,7 @@ export interface DetalleTrabajo {
   actividad: Actividad[];
   puedeCalificar: boolean;
   yaCalifico: boolean;
+  estadoContrato: string | null;
 }
 
 export interface Mensaje {
@@ -128,6 +139,7 @@ interface Respuesta<T> {
 
 export const ESTADOS_TRABAJO: Record<string, { texto: string; clase: string }> = {
   PRESELECCIONADO: { texto: 'Preseleccionado', clase: '' },
+  PENDIENTE_PAGO: { texto: 'Esperando pago', clase: 'warn' },
   EN_CURSO: { texto: 'En curso', clase: 'ok' },
   EN_REVISION: { texto: 'En revisión', clase: 'warn' },
   CAMBIOS_SOLICITADOS: { texto: 'Cambios pedidos', clase: 'no' },

@@ -506,6 +506,53 @@
   }
 }
 
+.escribiendo {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--pt-chip-bg);
+  color: var(--pt-muted);
+  font-size: 13px;
+
+  .puntos {
+    display: inline-flex;
+    gap: 3px;
+
+    i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pt-punto 1.2s infinite ease-in-out;
+
+      &:nth-child(2) { animation-delay: .15s; }
+      &:nth-child(3) { animation-delay: .3s; }
+    }
+  }
+}
+
+@keyframes pt-punto {
+  0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+.aviso-contacto {
+  margin: 0 16px 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--pt-no-bg);
+  color: var(--pt-no-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.escribir textarea.pt-campo.con-aviso {
+  border-color: var(--pt-no-ink);
+}
+
 .adjunto-listo {
   margin: 0 16px;
   padding: 8px 12px;
@@ -706,5 +753,99 @@
 
   .ver-contraparte {
     display: none;
+  }
+}
+
+.contrato-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--pt-panel2);
+}
+
+.contrato-linea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.contrato-codigo {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.contrato-resumen > .pt-muted {
+  font-size: 13px;
+}
+
+.contrato-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-contrato {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cifras-contrato {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--pt-line);
+  }
+
+  span {
+    color: var(--pt-muted);
+    font-size: 12px;
+  }
+
+  strong {
+    font-size: 16px;
+  }
+
+  div:last-child strong {
+    color: #08A35F;
+  }
+}
+
+.check-contrato {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+
+  input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    accent-color: #08A35F;
+  }
+
+  a {
+    color: var(--pt-link);
+  }
+}
+
+@media (max-width: 640px) {
+  .form-contrato,
+  .cifras-contrato {
+    grid-template-columns: 1fr;
   }
 }

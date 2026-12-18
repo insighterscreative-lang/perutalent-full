@@ -1,0 +1,57 @@
+.cobros {
+  max-width: 720px;
+}
+
+.subtitulo-x {
+  margin: 4px 0 18px;
+}
+
+.form-cobro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metodos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.metodo {
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--pt-line);
+  background: var(--pt-panel2);
+  color: var(--pt-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.activo {
+    border-color: #08A35F;
+    background: var(--pt-ok-bg);
+    color: var(--pt-ok-ink);
+  }
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pie {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+.titulo {
+  margin-bottom: 16px;
+}

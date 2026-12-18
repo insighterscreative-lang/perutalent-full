@@ -39,6 +39,9 @@ import { TrabajosComponent } from './features/trabajos/trabajos';
 import { CalificacionesComponent } from './features/calificaciones/calificaciones';
 import { PagosComponent } from './features/pagos/pagos';
 import { BuscarComponent } from './features/buscar/buscar';
+import { ContratoComponent } from './features/contrato/contrato';
+import { CobrosComponent } from './features/cobros/cobros';
+import { AdminComponent } from './features/admin/admin';
 
 export const routes: Routes = [
 
@@ -77,10 +80,7 @@ export const routes: Routes = [
   {
     path: 'empleado/crear-perfil',
     component: CrearPerfilEmpleadoComponent,
-    canActivate: [RoleGuard],
-    data: {
-      roles: ['ROLE_EMPLEADO']
-    }
+    canActivate: [AuthGuard]
   },
 
   {
@@ -114,10 +114,7 @@ export const routes: Routes = [
   {
     path: 'empleador/crear-perfil',
     component: CrearPerfilEmpleadorComponent,
-    canActivate: [RoleGuard],
-    data: {
-      roles: ['ROLE_EMPLEADOR']
-    }
+    canActivate: [AuthGuard]
   },
 
   {
@@ -260,6 +257,24 @@ export const routes: Routes = [
   {
     path: 'pagos',
     component: PagosComponent,
+    canActivate: [AuthGuard]
+  },
+
+  {
+    path: 'contratos/:id',
+    component: ContratoComponent,
+    canActivate: [AuthGuard]
+  },
+
+  {
+    path: 'cobros',
+    component: CobrosComponent,
+    canActivate: [AuthGuard]
+  },
+
+  {
+    path: 'admin',
+    component: AdminComponent,
     canActivate: [AuthGuard]
   },
 

@@ -35,6 +35,10 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class UsuarioEmpleadorService {
 
+    private static final FiltroContactoService FILTRO_CONTACTO = new FiltroContactoService();
+
+    private static final int MAX_NEGOCIOS = 10;
+
     private static final String TIPO_DOC_RUC = "RUC";
     private static final String TIPO_DOC_DNI = "DNI";
     private static final String TIPO_DOC_CARNET_EXTRANJERIA = "Carnet de extranjería";
@@ -57,7 +61,7 @@ public class UsuarioEmpleadorService {
     private final EmailService emailService;
 
     @Transactional
-    public void crearPerfil(UsuarioEmpleadorRequestDTO dto, Long idUsuario, MultipartFile logo) {
+    public Long crearPerfil(UsuarioEmpleadorRequestDTO dto, Long idUsuario, MultipartFile logo) {
 
         normalizarDto(dto);
         validarDatosPerfil(dto);
@@ -66,12 +70,8 @@ public class UsuarioEmpleadorService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Usuario no encontrado"));
 
-        if (!usuario.isEsEmpleador()) {
-            throw new UnauthorizedException("El usuario no tiene permisos de empleador");
-        }
-
-        if (usuarioEmpleadorRepository.findByUsuarioId(idUsuario).isPresent()) {
-            throw new ConflictException("El usuario ya tiene un perfil de empleador");
+        if (usuarioEmpleadorRepository.countByUsuarioId(idUsuario) >= MAX_NEGOCIOS) {
+            throw new ConflictException("Puedes administrar hasta " + MAX_NEGOCIOS + " negocios");
         }
 
         if (usuarioEmpleadorRepository.existsByNumDoc(dto.getNumDoc())) {
@@ -90,7 +90,27 @@ public class UsuarioEmpleadorService {
         UsuarioEmpleador empleadorGuardado = usuarioEmpleadorRepository.save(empleador);
 
         guardarCategorias(empleadorGuardado, dto.getCategoriasId());
+
+        if (!usuario.isEsEmpleador()) {
+            usuario.setEsEmpleador(true);
+            usuarioRepository.save(usuario);
+        }
+
         enviarCorreoPerfilEmpleadorCreado(empleadorGuardado);
+        return empleadorGuardado.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<java.util.Map<String, Object>> misNegocios(Long idUsuario) {
+        return usuarioEmpleadorRepository.findByUsuarioIdOrderByIdAsc(idUsuario).stream()
+                .map(e -> {
+                    java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+                    m.put("id", e.getId());
+                    m.put("nombre", e.getNombreComercial());
+                    m.put("tieneLogo", e.getLogoEmpleador() != null && !e.getLogoEmpleador().isBlank());
+                    return m;
+                })
+                .toList();
     }
 
     private void enviarCorreoPerfilEmpleadorCreado(UsuarioEmpleador empleador) {
@@ -225,6 +245,10 @@ public class UsuarioEmpleadorService {
     }
 
     private void validarDatosPerfil(UsuarioEmpleadorRequestDTO dto) {
+        if (FILTRO_CONTACTO.revisar(dto.getDescripcionNegocio()).isPresent()) {
+            throw new BadRequestException("La descripción no puede incluir teléfonos, correos, enlaces, redes sociales ni direcciones. Todo el contacto se hace dentro de Pacta.");
+        }
+
         validarCamposObligatorios(dto);
         validarAniosOperacion(dto.getAniosOperacion());
         validarDocumento(dto.getTipoDoc(), dto.getNumDoc());

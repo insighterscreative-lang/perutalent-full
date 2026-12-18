@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from 'src/enviroments/enviroment';
 
 export interface LoginRequest {
@@ -66,6 +66,8 @@ export interface RestablecerPasswordRequest {
   confirmarPassword: string;
 }
 
+export const CLAVE_MODO = 'pacta-modo';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -122,6 +124,35 @@ export class AuthService {
     localStorage.setItem('email', data.email);
     localStorage.setItem('esEmpleado', String(data.esEmpleado));
     localStorage.setItem('esEmpleador', String(data.esEmpleador));
+    const modo = localStorage.getItem(CLAVE_MODO);
+    if (!modo || (modo !== 'persona' && !data.esEmpleador)) {
+      localStorage.setItem(CLAVE_MODO, data.esEmpleado || !data.esEmpleador ? 'persona' : 'negocio');
+    }
+  }
+
+  /** Pide un token nuevo con los permisos actuales de la cuenta (por ejemplo, tras crear un negocio). */
+  renovarSesion(): Observable<AuthData> {
+    return this.http.get<AuthResponse>(`${this.apiUrl}/sesion`).pipe(
+      map(r => { this.guardarSesion(r.data); return r.data; })
+    );
+  }
+
+  /** "persona", "negocio" (el primero) o el id del negocio con el que se actúa. */
+  modo(): string {
+    return localStorage.getItem(CLAVE_MODO) || 'persona';
+  }
+
+  esModoNegocio(): boolean {
+    return this.modo() !== 'persona' && this.rolesDelToken().includes('ROLE_EMPLEADOR');
+  }
+
+  idNegocioActivo(): number | null {
+    const m = Number(this.modo());
+    return Number.isFinite(m) && m > 0 ? m : null;
+  }
+
+  cambiarModo(modo: 'persona' | 'negocio' | number): void {
+    localStorage.setItem(CLAVE_MODO, String(modo));
   }
 
   obtenerToken(): string | null {
@@ -138,6 +169,7 @@ export class AuthService {
     localStorage.removeItem('email');
     localStorage.removeItem('esEmpleado');
     localStorage.removeItem('esEmpleador');
+    localStorage.removeItem(CLAVE_MODO);
   }
 
   estaAutenticado(): boolean {
@@ -163,13 +195,21 @@ export class AuthService {
     }
   }
 
-  obtenerRoles(): string[] {
+  /** Permisos reales de la cuenta según el token. */
+  rolesDelToken(): string[] {
     const payload = this.obtenerPayloadToken();
     if (!payload) return [];
     if (Array.isArray(payload.roles)) return payload.roles;
     if (typeof payload.roles === 'string') return [payload.roles];
     if (Array.isArray(payload.authorities)) return payload.authorities;
     return [];
+  }
+
+  /** Rol con el que se está usando la app ahora: como persona (freelancer) o como uno de sus negocios. */
+  obtenerRoles(): string[] {
+    const roles = this.rolesDelToken();
+    if (!roles.length) return [];
+    return this.esModoNegocio() ? ['ROLE_EMPLEADOR'] : ['ROLE_EMPLEADO'];
   }
 
   tieneRol(rol: string): boolean {

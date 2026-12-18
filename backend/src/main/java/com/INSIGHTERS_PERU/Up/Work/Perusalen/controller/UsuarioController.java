@@ -72,6 +72,11 @@ public class UsuarioController {
         return ResponseEntity.ok(new ApiResponse<>("Contraseña restablecida correctamente", null));
     }
 
+    @GetMapping("/sesion")
+    public ResponseEntity<ApiResponse<AuthResponseDTO>> renovarSesion(HttpServletRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>("Sesión renovada", usuarioService.renovarSesion(jwtUtil.getIdFromRequest(request))));
+    }
+
     @GetMapping("/cuenta")
     public ResponseEntity<ApiResponse<UsuarioCuentaResponseDTO>> obtenerCuenta(HttpServletRequest request) {
         Long idUsuario = jwtUtil.getIdFromRequest(request);

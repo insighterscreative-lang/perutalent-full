@@ -42,4 +42,25 @@ public class PagoTrabajo {
 
     @Column(name = "fecha_liberacion")
     private LocalDateTime fechaLiberacion;
+
+    @Column(name = "comision_pct")
+    private BigDecimal comisionPct;
+
+    @Column(name = "comision")
+    private BigDecimal comision;
+
+    @Column(name = "monto_freelancer")
+    private BigDecimal montoFreelancer;
+
+    @Column(name = "culqi_charge_id", length = 100)
+    private String culqiChargeId;
+
+    @Column(name = "fecha_pago")
+    private LocalDateTime fechaPago;
+
+    @Column(name = "fecha_aprobacion")
+    private LocalDateTime fechaAprobacion;
+
+    @Column(name = "referencia_transferencia", length = 200)
+    private String referenciaTransferencia;
 }

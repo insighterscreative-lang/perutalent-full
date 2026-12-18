@@ -18,7 +18,7 @@ export class Register {
   email: string = '';
   password: string = '';
   confirmPassword: string = '';
-  tipo: string = '';
+  tipo: string = 'empleado';
   aceptaTerminos: boolean = false;
   mostrarResumenTerminos: boolean = false;
 
@@ -58,11 +58,6 @@ export class Register {
       return;
     }
 
-    if (!this.tipo) {
-      this.error = 'Selecciona un tipo de cuenta';
-      return;
-    }
-
     if (!this.aceptaTerminos) {
       this.error = 'Debes aceptar los Términos y Condiciones y la Política de Privacidad';
       return;
@@ -73,8 +68,8 @@ export class Register {
     const payload = {
       email: this.email,
       password: this.password,
-      esEmpleado: this.tipo === 'empleado',
-      esEmpleador: this.tipo === 'empleador',
+      esEmpleado: true,
+      esEmpleador: false,
       aceptaTerminos: this.aceptaTerminos
     };
 
@@ -101,40 +96,11 @@ export class Register {
       next: (res: any) => {
         console.log('LOGIN AUTOMÁTICO RESPONSE:', res);
 
-        const data = res.data;
-        const token = data.token;
-
-        this.authService.guardarToken(token);
-
-        localStorage.setItem('idUsuario', String(data.id));
-        localStorage.setItem('email', data.email);
-
-        const esEmpleado =
-          data.esEmpleado === true ||
-          data.esEmpleado === 'true' ||
-          this.tokenTieneRol(token, 'ROLE_EMPLEADO');
-
-        const esEmpleador =
-          data.esEmpleador === true ||
-          data.esEmpleador === 'true' ||
-          this.tokenTieneRol(token, 'ROLE_EMPLEADOR');
-
-        localStorage.setItem('esEmpleado', String(esEmpleado));
-        localStorage.setItem('esEmpleador', String(esEmpleador));
-
+        // Toda cuenta empieza como persona; los perfiles de negocio se crean después desde "Yo".
+        this.authService.cambiarModo('persona');
+        this.authService.guardarSesion(res.data);
         this.loading = false;
-
-        if (esEmpleado) {
-          this.router.navigate(['/empleado/crear-perfil']);
-          return;
-        }
-
-        if (esEmpleador) {
-          this.router.navigate(['/empleador/crear-perfil']);
-          return;
-        }
-
-        this.router.navigate(['/ofertas']);
+        this.router.navigate(['/empleado/crear-perfil']);
       },
       error: (err: any) => {
         console.error('LOGIN AUTOMÁTICO ERROR', err);

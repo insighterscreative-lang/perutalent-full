@@ -1,0 +1,67 @@
+<article class="doc">
+  <header class="doc-cab">
+    <img class="doc-logo claro" src="pacta-logo.svg" alt="Pacta">
+    <img class="doc-logo oscuro" src="pacta-logo-blanco.svg" alt="Pacta">
+    <div class="doc-id">
+      <strong>Contrato {{ contrato.codigo }}</strong>
+      <span class="pt-badge" [ngClass]="estados[contrato.estado].clase">{{ estados[contrato.estado].texto }}</span>
+    </div>
+  </header>
+
+  <h3 class="doc-titulo">{{ contrato.tituloOferta }}</h3>
+
+  <div class="doc-partes">
+    <div class="parte">
+      <span class="parte-rol">Negocio</span>
+      <strong>{{ contrato.empresa }}</strong>
+      <span>{{ contrato.empresaRazonSocial }}</span>
+      <span>{{ contrato.empresaDocumento }}</span>
+    </div>
+    <div class="parte">
+      <span class="parte-rol">Freelancer</span>
+      <strong>{{ contrato.freelancer }}</strong>
+      <span *ngIf="contrato.freelancerDocumento">{{ contrato.freelancerDocumento }}</span>
+    </div>
+  </div>
+
+  <div class="doc-cifras">
+    <div><span>Precio total</span><strong>{{ monto(contrato.monto) }}</strong></div>
+    <div><span>Comisión Pacta ({{ contrato.comisionPct }}%)</span><strong>{{ monto(contrato.comision) }}</strong></div>
+    <div><span>Recibe el freelancer</span><strong class="verde">{{ monto(contrato.montoFreelancer) }}</strong></div>
+  </div>
+
+  <dl class="doc-filas">
+    <div><dt>Inicio</dt><dd>{{ contrato.fechaInicio }}</dd></div>
+    <div><dt>Entrega</dt><dd>{{ contrato.fechaFin }}</dd></div>
+    <div><dt>Modalidad</dt><dd>{{ modalidad }}</dd></div>
+    <div *ngIf="contrato.modalidad !== 'REMOTO'">
+      <dt>Lugar</dt>
+      <dd>{{ contrato.direccion || 'Se muestra al firmar' }}<span class="ref" *ngIf="contrato.referencia"> · {{ contrato.referencia }}</span></dd>
+    </div>
+  </dl>
+
+  <h4 class="doc-sub">Entregables</h4>
+  <ul class="doc-entregables">
+    <li *ngFor="let e of entregables">{{ e }}</li>
+  </ul>
+
+  <h4 class="doc-sub">Cláusulas</h4>
+  <ol class="doc-clausulas">
+    <li *ngFor="let c of contrato.clausulas">{{ c }}</li>
+  </ol>
+
+  <div class="doc-firmas">
+    <div class="firma">
+      <span class="parte-rol">Firma del negocio</span>
+      <strong>{{ contrato.empresa }}</strong>
+      <span>{{ contrato.fechaPropuesta }}</span>
+    </div>
+    <div class="firma" [class.pendiente]="!contrato.fechaFirmaFreelancer">
+      <span class="parte-rol">Firma del freelancer</span>
+      <strong>{{ contrato.fechaFirmaFreelancer ? contrato.freelancer : 'Pendiente' }}</strong>
+      <span *ngIf="contrato.fechaFirmaFreelancer">{{ contrato.fechaFirmaFreelancer }}</span>
+    </div>
+  </div>
+
+  <p class="doc-rechazo" *ngIf="contrato.estado === 'RECHAZADO' && contrato.motivoRechazo">Motivo del rechazo: {{ contrato.motivoRechazo }}</p>
+</article>

@@ -1,3 +1,4 @@
+import { ChatEnVivoService } from 'src/app/core/services/chat-en-vivo.service';
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +9,12 @@ import { CLAVE_TEMA, TemaService } from '../../../core/services/tema.service';
 import { TrabajoService } from '../../../core/services/trabajo.service';
 import { EmpleadoService } from '../../../core/services/empleado';
 import { EmpleadorService } from '../../../core/services/empleador';
+import { CobroAdminService } from '../../../core/services/cobro-admin.service';
+import { environment } from 'src/enviroments/enviroment';
+
+interface NegocioMenu { id: number; nombre: string; tieneLogo: boolean; }
+let negociosCache: { usuario: string; lista: NegocioMenu[] } | null = null;
+let adminCache: { usuario: string; valor: boolean } | null = null;
 
 let fotoCache: { clave: string; url: string } | null = null;
 
@@ -59,18 +66,87 @@ export class TopbarComponent implements OnInit {
   private menuCache?: { empleado: boolean; items: ItemMenu[] };
 
   constructor(
+    private chatEnVivo: ChatEnVivoService,
     private router: Router,
     private authService: AuthService,
     public temaService: TemaService,
     public trabajoService: TrabajoService,
     private empleadoService: EmpleadoService,
-    private empleadorService: EmpleadorService
+    private empleadorService: EmpleadorService,
+    private cobroAdmin: CobroAdminService
   ) {}
+
+  negocios = signal<NegocioMenu[]>([]);
+  esAdmin = signal(false);
+
+  private cargarNegocios(): void {
+    const usuario = localStorage.getItem('idUsuario') || '';
+    if (!this.authService.rolesDelToken().includes('ROLE_EMPLEADOR')) {
+      this.negocios.set([]);
+      return;
+    }
+    const aplicar = (lista: NegocioMenu[]) => {
+      this.negocios.set(lista);
+      // "negocio" sin id significa el primero: se fija para que todas las pantallas usen el mismo.
+      if (this.authService.modo() === 'negocio' && lista.length) {
+        this.authService.cambiarModo(lista[0].id);
+      }
+    };
+    if (negociosCache && negociosCache.usuario === usuario) {
+      aplicar(negociosCache.lista);
+      return;
+    }
+    this.empleadorService.misNegocios().subscribe({
+      next: r => { negociosCache = { usuario, lista: r.data || [] }; aplicar(negociosCache.lista); },
+      error: () => aplicar([])
+    });
+  }
+
+  private cargarAdmin(): void {
+    const usuario = localStorage.getItem('idUsuario') || '';
+    if (adminCache && adminCache.usuario === usuario) {
+      this.esAdmin.set(adminCache.valor);
+      return;
+    }
+    this.cobroAdmin.esAdmin().subscribe({
+      next: v => { adminCache = { usuario, valor: v }; this.esAdmin.set(v); },
+      error: () => this.esAdmin.set(false)
+    });
+  }
+
+  get negocioActivo(): NegocioMenu | null {
+    if (!this.authService.esModoNegocio()) return null;
+    const id = this.authService.idNegocioActivo();
+    return this.negocios().find(n => n.id === id) || this.negocios()[0] || null;
+  }
+
+  get nombreActual(): string {
+    return this.negocioActivo?.nombre || 'Mi perfil personal';
+  }
+
+  cambiarA(modo: 'persona' | number): void {
+    this.authService.cambiarModo(modo);
+    fotoCache = null;
+    this.menuCache = undefined;
+    this.menuAbierto = false;
+    this.cargarFoto();
+    this.trabajoService.actualizarNoLeidos();
+    const sinPerfilPersonal = modo === 'persona' && !this.authService.rolesDelToken().includes('ROLE_EMPLEADO');
+    this.router.navigateByUrl(modo === 'persona' ? (sinPerfilPersonal ? '/empleado/crear-perfil' : '/empleado/perfil') : '/empleador/perfil');
+  }
+
+  logoNegocio(id: number): string {
+    return `${environment.apiUrl}empleadores/perfil-publico/${id}/logo`;
+  }
+
+  crearNegocio(): void {
+    this.ir('/empleador/crear-perfil');
+  }
 
   fotoUrl = signal('');
 
   private cargarFoto(): void {
-    const clave = (localStorage.getItem('idUsuario') || '') + (this.esEmpleado ? 'e' : 'r');
+    const clave = (localStorage.getItem('idUsuario') || '') + (this.esEmpleado ? 'e' : 'r' + this.authService.modo());
     if (fotoCache && fotoCache.clave === clave) {
       this.fotoUrl.set(fotoCache.url);
       return;
@@ -98,8 +174,11 @@ export class TopbarComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.autenticado) {
+      this.chatEnVivo.iniciar();
       this.trabajoService.actualizarNoLeidos();
+      this.cargarNegocios();
       this.cargarFoto();
+      this.cargarAdmin();
     }
   }
 
@@ -125,6 +204,7 @@ export class TopbarComponent implements OnInit {
     const empleado = this.esEmpleado;
 
     if (!this.menuCache || this.menuCache.empleado !== empleado) {
+      // se reconstruye al cambiar entre "Yo" y un negocio
       this.menuCache = { empleado, items: this.construirMenu(empleado) };
     }
 
@@ -210,8 +290,12 @@ export class TopbarComponent implements OnInit {
   }
 
   cerrarSesion(): void {
+    this.chatEnVivo.detener();
     // El tema es una preferencia del navegador: se conserva al cerrar sesión.
     const tema = localStorage.getItem(CLAVE_TEMA);
+    negociosCache = null;
+    adminCache = null;
+    fotoCache = null;
     localStorage.clear();
     if (tema) {
       localStorage.setItem(CLAVE_TEMA, tema);

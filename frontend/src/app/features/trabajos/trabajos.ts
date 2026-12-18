@@ -1,3 +1,5 @@
+import { ChatEnVivoService } from 'src/app/core/services/chat-en-vivo.service';
+import { revisarContacto } from 'src/app/core/utils/filtro-contacto';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +12,7 @@ import { PerfilExtraService } from 'src/app/core/services/perfil-extra.service';
 import {
   ArchivoTrabajo,
   DetalleTrabajo,
+  ESTADOS_PAGO,
   ESTADOS_TRABAJO,
   Entrega,
   ItemBandeja,
@@ -26,9 +29,12 @@ import {
   formatoTamano
 } from 'src/app/shared/components/comunes/comunes';
 import { TopbarComponent } from 'src/app/shared/components/topbar/topbar';
+import { ContratoDocumentoComponent, ESTADOS_CONTRATO } from 'src/app/shared/components/contrato-documento/contrato-documento';
+import { Contrato, ContratoService, MODALIDADES_CONTRATO, PropuestaContrato, calcularComision } from 'src/app/core/services/contrato.service';
+import { PagoContratoService } from 'src/app/core/services/pago-contrato.service';
 
 type Pestana = 'resumen' | 'chat' | 'entregas' | 'archivos' | 'pagos' | 'actividad';
-type Modal = '' | 'entregar' | 'cambios' | 'calificar' | 'comprobante' | 'contratar';
+type Modal = '' | 'entregar' | 'cambios' | 'calificar' | 'comprobante' | 'contratar' | 'contrato' | 'rechazar';
 
 const PESTANAS: { id: Pestana; nombre: string }[] = [
   { id: 'resumen', nombre: 'Resumen' },
@@ -42,7 +48,7 @@ const PESTANAS: { id: Pestana; nombre: string }[] = [
 @Component({
   selector: 'app-trabajos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TopbarComponent, AvatarComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TopbarComponent, AvatarComponent, ContratoDocumentoComponent],
   templateUrl: './trabajos.html',
   styleUrl: './trabajos.scss'
 })
@@ -79,6 +85,14 @@ export class TrabajosComponent implements OnInit, OnDestroy {
   nuevaTarea = '';
 
   readonly estados = ESTADOS_TRABAJO;
+  readonly estadosPago = ESTADOS_PAGO;
+  readonly estadosContrato = ESTADOS_CONTRATO;
+  readonly modalidades = MODALIDADES_CONTRATO;
+
+  contrato: Contrato | null = null;
+  propuesta: PropuestaContrato = this.propuestaVacia();
+  aceptaContrato = false;
+  motivoRechazo = '';
   readonly monto = formatoMonto;
   readonly fecha = formatoFecha;
   readonly hora = formatoHora;
@@ -86,15 +100,21 @@ export class TrabajosComponent implements OnInit, OnDestroy {
 
   private subs = new Subscription();
   private sondeo?: Subscription;
+  avisoContacto: string | null = null;
+  otroEscribiendo = false;
+  private timerEscribiendo: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private trabajos: TrabajoService,
     private calificaciones: CalificacionService,
     private perfilExtra: PerfilExtraService,
     private archivos: ArchivoService,
+    private contratos: ContratoService,
+    private pagoContrato: PagoContratoService,
     private route: ActivatedRoute,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private chatEnVivo: ChatEnVivoService
   ) {}
 
   ngOnInit(): void {
@@ -106,11 +126,67 @@ export class TrabajosComponent implements OnInit, OnDestroy {
       }
       this.cargarBandeja(id || null);
     }));
+    this.chatEnVivo.iniciar();
+    this.subs.add(this.chatEnVivo.eventos().subscribe(e => this.alEventoEnVivo(e.tipo, e.idPostulacion)));
+  }
+
+  private alEventoEnVivo(tipo: string, idPostulacion?: number): void {
+    const abierto = !!idPostulacion && idPostulacion === this.idSeleccionado;
+    if (tipo === 'mensaje') {
+      if (abierto && this.pestana === 'chat') {
+        this.ocultarEscribiendo();
+        this.cargarMensajes(false);
+      }
+      this.refrescarBandeja();
+    } else if (tipo === 'escribiendo' && abierto && this.pestana === 'chat') {
+      this.otroEscribiendo = true;
+      if (this.timerEscribiendo) clearTimeout(this.timerEscribiendo);
+      this.timerEscribiendo = setTimeout(() => this.ocultarEscribiendo(), 4500);
+      this.cdr.detectChanges();
+      this.bajarChat();
+    } else if (tipo === 'conectado') {
+      if (this.pestana === 'chat') this.cargarMensajes(false);
+      this.refrescarBandeja();
+    }
+  }
+
+  private ocultarEscribiendo(): void {
+    if (this.timerEscribiendo) clearTimeout(this.timerEscribiendo);
+    this.timerEscribiendo = null;
+    if (this.otroEscribiendo) {
+      this.otroEscribiendo = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  /** Actualiza la lista de la izquierda sin cambiar el trabajo abierto. */
+  private refrescarBandeja(): void {
+    this.trabajos.bandeja().subscribe({
+      next: lista => {
+        this.bandeja = lista.map(i => i.idPostulacion === this.idSeleccionado && this.pestana === 'chat' ? { ...i, noLeidos: 0 } : i);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  /** Mis mensajes de texto de la última hora en este chat (los últimos 15). */
+  private misRecientes(): string[] {
+    const desde = Date.now() - 60 * 60 * 1000;
+    return this.mensajes
+      .filter(m => m.mio && m.texto && new Date(m.fecha).getTime() >= desde)
+      .map(m => m.texto as string)
+      .slice(-15);
+  }
+
+  alEscribir(texto: string): void {
+    this.avisoContacto = revisarContacto(texto, true, this.misRecientes());
+    if (this.idSeleccionado && texto.trim()) this.chatEnVivo.escribiendo(this.idSeleccionado);
   }
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
     this.sondeo?.unsubscribe();
+    if (this.timerEscribiendo) clearTimeout(this.timerEscribiendo);
     bloquearScroll(false);
   }
 
@@ -149,8 +225,8 @@ export class TrabajosComponent implements OnInit, OnDestroy {
   get pasos(): { nombre: string; estado: 'hecho' | 'actual' | 'pendiente' }[] {
     const orden = ['EN_CURSO', 'EN_REVISION', 'FINALIZADO'];
     const e = this.detalle?.estado || 'PRESELECCIONADO';
-    let indice = e === 'PRESELECCIONADO' ? -1 : e === 'CAMBIOS_SOLICITADOS' ? 0 : orden.indexOf(e);
-    const nombres = ['Contratado', 'En progreso', 'Entregado', 'Completado'];
+    let indice = e === 'PRESELECCIONADO' || e === 'PENDIENTE_PAGO' ? -1 : e === 'CAMBIOS_SOLICITADOS' ? 0 : orden.indexOf(e);
+    const nombres = ['Pago', 'En progreso', 'Entregado', 'Completado'];
     return nombres.map((nombre, i) => {
       const actual = indice + 1;
       if (e === 'FINALIZADO') return { nombre, estado: 'hecho' as const };
@@ -172,7 +248,14 @@ export class TrabajosComponent implements OnInit, OnDestroy {
   }
 
   get abierto(): boolean {
-    return !!this.detalle?.idTrabajo && this.detalle.estado !== 'FINALIZADO';
+    return !!this.detalle?.idTrabajo && this.detalle.estado !== 'FINALIZADO' && this.detalle.estado !== 'PENDIENTE_PAGO';
+  }
+
+  get modalidadTexto(): string {
+    if (this.contrato?.estado === 'ACEPTADO') {
+      return this.modalidades.find(m => m.id === this.contrato?.modalidad)?.nombre || this.contrato.modalidad;
+    }
+    return this.detalle?.oferta.modalidad || '';
   }
 
   cargarBandeja(idPreferido: number | null): void {
@@ -205,6 +288,8 @@ export class TrabajosComponent implements OnInit, OnDestroy {
     }
     if (this.idSeleccionado !== idPostulacion) {
       this.mensajes = [];
+      this.otroEscribiendo = false;
+      this.avisoContacto = null;
     }
     this.idSeleccionado = idPostulacion;
     this.cargarDetalle();
@@ -225,6 +310,7 @@ export class TrabajosComponent implements OnInit, OnDestroy {
       next: d => {
         this.detalle = d;
         this.cargandoDetalle = false;
+        this.cargarContrato();
         if (!this.pestanas.some(p => p.id === this.pestana)) {
           this.pestana = 'resumen';
         }
@@ -248,7 +334,10 @@ export class TrabajosComponent implements OnInit, OnDestroy {
     this.sondeo?.unsubscribe();
     if (this.pestana === 'chat') {
       this.cargarMensajes(true);
-      this.sondeo = interval(10000).subscribe(() => this.cargarMensajes(false));
+      // Respaldo por si la conexión en vivo está caída.
+      this.sondeo = interval(15000).subscribe(() => {
+        if (!this.chatEnVivo.conectado) this.cargarMensajes(false);
+      });
     }
   }
 
@@ -285,11 +374,13 @@ export class TrabajosComponent implements OnInit, OnDestroy {
     if (!this.idSeleccionado || this.enviando) return;
     const texto = this.textoMensaje.trim();
     if (!texto && !this.archivoMensaje) return;
+    if (this.avisoContacto) return;
     this.enviando = true;
     this.trabajos.enviarMensaje(this.idSeleccionado, texto, this.archivoMensaje).subscribe({
       next: m => {
         this.mensajes = [...this.mensajes, m];
         this.textoMensaje = '';
+        this.avisoContacto = null;
         this.archivoMensaje = null;
         this.enviando = false;
         const item = this.bandeja.find(i => i.idPostulacion === this.idSeleccionado);
@@ -412,12 +503,164 @@ export class TrabajosComponent implements OnInit, OnDestroy {
 
   aprobar(entrega: Entrega): void {
     this.procesando = true;
-    this.ejecutar(this.trabajos.aprobar(entrega.id), 'Entrega aprobada y pago liberado.', 'resumen');
+    this.ejecutar(this.trabajos.aprobar(entrega.id), 'Entrega aprobada. Pacta transferirá el pago al freelancer.', 'resumen');
   }
 
-  contratar(): void {
+  // ---------------- Contrato ----------------
+
+  private propuestaVacia(): PropuestaContrato {
+    return { monto: null, fechaInicio: '', fechaFin: '', entregables: '', modalidad: 'REMOTO', direccion: '', referencia: '', aceptaTerminos: false };
+  }
+
+  private hoy(sumarDias = 0): string {
+    const d = new Date();
+    d.setDate(d.getDate() + sumarDias);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  cargarContrato(): void {
     if (!this.detalle) return;
-    this.ejecutar(this.trabajos.contratar(this.detalle.idPostulacion), 'Contratación registrada. Ya pueden trabajar desde aquí.', 'resumen', true);
+    const id = this.detalle.idPostulacion;
+    this.contratos.actual(id).subscribe({
+      next: c => {
+        if (this.detalle?.idPostulacion !== id) return;
+        this.contrato = c;
+        this.cdr.detectChanges();
+      },
+      error: () => { this.contrato = null; this.cdr.detectChanges(); }
+    });
+  }
+
+  get puedeProponer(): boolean {
+    return !!this.detalle && !this.esEmpleado && !this.detalle.idTrabajo
+      && (!this.contrato || this.contrato.estado === 'RECHAZADO' || this.contrato.estado === 'CANCELADO');
+  }
+
+  get comisionPropuesta() {
+    return calcularComision(Number(this.propuesta.monto) || 0);
+  }
+
+  get hoyMinimo(): string {
+    return this.hoy();
+  }
+
+  get esperandoPago(): boolean {
+    return this.contrato?.estado === 'ACEPTADO' && this.contrato.estadoPago === 'PENDIENTE_PAGO';
+  }
+
+  abrirPropuesta(): void {
+    if (!this.detalle) return;
+    const o = this.detalle.oferta;
+    this.propuesta = {
+      monto: o.monto || null,
+      fechaInicio: this.hoy(),
+      fechaFin: this.hoy(14),
+      entregables: (o.tareasEspecificas || '').trim(),
+      modalidad: (o.modalidad || '').toLowerCase().includes('presencial') ? 'PRESENCIAL' : (o.modalidad || '').toLowerCase().includes('h') ? 'HIBRIDO' : 'REMOTO',
+      direccion: '',
+      referencia: '',
+      aceptaTerminos: false
+    };
+    this.abrirModal('contratar');
+  }
+
+  enviarPropuesta(): void {
+    if (!this.detalle) return;
+    const p = this.propuesta;
+    if (!p.monto || p.monto < 20) { this.errorModal = 'El monto mínimo es S/ 20.'; return; }
+    if (!p.fechaInicio || !p.fechaFin) { this.errorModal = 'Indica las fechas.'; return; }
+    if (p.fechaFin < p.fechaInicio) { this.errorModal = 'La entrega debe ser después del inicio.'; return; }
+    if (p.entregables.trim().length < 10) { this.errorModal = 'Describe los entregables.'; return; }
+    if (p.modalidad !== 'REMOTO' && p.direccion.trim().length < 5) { this.errorModal = 'Escribe la dirección del lugar de trabajo.'; return; }
+    if (!p.aceptaTerminos) { this.errorModal = 'Acepta los términos para enviar el contrato.'; return; }
+    this.procesando = true;
+    this.errorModal = '';
+    this.contratos.proponer(this.detalle.idPostulacion, p).subscribe({
+      next: c => this.alCambiarContrato(c, 'Contrato enviado. Te avisaremos cuando lo firme.'),
+      error: err => this.errorContrato(err)
+    });
+  }
+
+  verContrato(): void {
+    this.aceptaContrato = false;
+    this.abrirModal('contrato');
+  }
+
+  firmarContrato(): void {
+    if (!this.contrato) return;
+    if (!this.aceptaContrato) { this.errorModal = 'Marca la casilla para aceptar el contrato.'; return; }
+    this.procesando = true;
+    this.contratos.aceptar(this.contrato.id).subscribe({
+      next: c => this.alCambiarContrato(c, 'Firmaste el contrato. El trabajo empieza cuando el negocio pague.', true),
+      error: err => this.errorContrato(err)
+    });
+  }
+
+  abrirRechazo(): void {
+    this.motivoRechazo = '';
+    this.abrirModal('rechazar');
+  }
+
+  rechazarContrato(): void {
+    if (!this.contrato) return;
+    this.procesando = true;
+    this.contratos.rechazar(this.contrato.id, this.motivoRechazo.trim()).subscribe({
+      next: c => this.alCambiarContrato(c, 'Rechazaste el contrato. El negocio puede enviarte otro.'),
+      error: err => this.errorContrato(err)
+    });
+  }
+
+  cancelarPropuesta(): void {
+    if (!this.contrato) return;
+    this.procesando = true;
+    this.contratos.cancelar(this.contrato.id).subscribe({
+      next: c => this.alCambiarContrato(c, 'Cancelaste la propuesta.'),
+      error: err => this.errorContrato(err)
+    });
+  }
+
+  async pagarContrato(): Promise<void> {
+    if (!this.contrato) return;
+    const c = this.contrato;
+    this.errorDetalle = '';
+    this.procesando = true;
+    this.cdr.detectChanges();
+    try {
+      const tokenId = await this.pagoContrato.obtenerToken(c);
+      this.contratos.pagar(c.id, tokenId).subscribe({
+        next: nuevo => this.alCambiarContrato(nuevo, 'Pago recibido. Pacta lo guarda hasta que apruebes la entrega.', true),
+        error: err => this.errorContrato(err)
+      });
+    } catch (e: any) {
+      this.procesando = false;
+      if (e?.message && e.message !== 'cancelado') this.errorDetalle = e.message;
+      this.cdr.detectChanges();
+    }
+  }
+
+  imprimirContrato(): void {
+    if (this.contrato) window.open('/contratos/' + this.contrato.id + '?imprimir=1', '_blank');
+  }
+
+  private alCambiarContrato(c: Contrato, aviso: string, recargar = false): void {
+    this.contrato = c;
+    this.procesando = false;
+    this.cerrarModal();
+    this.aviso = aviso;
+    if (recargar && this.detalle) {
+      this.cargarBandeja(this.detalle.idPostulacion);
+    } else if (this.detalle) {
+      this.detalle = { ...this.detalle, estadoContrato: c.estado };
+    }
+    this.cdr.detectChanges();
+    setTimeout(() => { this.aviso = ''; this.cdr.detectChanges(); }, 5000);
+  }
+
+  private errorContrato(err: any): void {
+    this.procesando = false;
+    const mensaje = err?.error?.message || 'No se pudo completar la acción.';
+    if (this.modal) this.errorModal = mensaje; else this.errorDetalle = mensaje;
+    this.cdr.detectChanges();
   }
 
   private ejecutar(obs: ReturnType<TrabajoService['aprobar']>, aviso: string, pestana: Pestana, recargarBandeja = false): void {

@@ -37,40 +37,9 @@ export class Login {
       next: (res: any) => {
         console.log('LOGIN RESPONSE:', res);
 
-        const data = res.data;
-        const token = data.token;
-
-        this.authService.guardarToken(token);
-
-        localStorage.setItem('idUsuario', String(data.id));
-        localStorage.setItem('email', data.email);
-
-        const esEmpleado =
-          data.esEmpleado === true ||
-          data.esEmpleado === 'true' ||
-          this.tokenTieneRol(token, 'ROLE_EMPLEADO');
-
-        const esEmpleador =
-          data.esEmpleador === true ||
-          data.esEmpleador === 'true' ||
-          this.tokenTieneRol(token, 'ROLE_EMPLEADOR');
-
-        localStorage.setItem('esEmpleado', String(esEmpleado));
-        localStorage.setItem('esEmpleador', String(esEmpleador));
-
+        this.authService.guardarSesion(res.data);
         this.loading = false;
-
-        if (esEmpleado) {
-          this.router.navigate(['/empleado/perfil']);
-          return;
-        }
-
-        if (esEmpleador) {
-          this.router.navigate(['/empleador/perfil']);
-          return;
-        }
-
-        this.router.navigate(['/ofertas']);
+        this.router.navigate([this.authService.esModoNegocio() ? '/empleador/perfil' : '/empleado/perfil']);
       },
       error: (err: any) => {
         console.error('LOGIN ERROR', err);

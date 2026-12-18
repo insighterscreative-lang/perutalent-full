@@ -102,7 +102,8 @@ public class UsuarioEmpleadorMapper {
         dto.setTrabajosActivosDetalle(perfilCompleto.getTrabajosActivosDetalle());
         dto.setTrabajosFinalizadosDetalle(perfilCompleto.getTrabajosFinalizadosDetalle());
         dto.setModalidadesContratacion(perfilCompleto.getModalidadesContratacion());
-        dto.setSitioWeb(perfilCompleto.getSitioWeb());
+        // El perfil público no muestra enlaces externos: todo el contacto pasa por Pacta.
+        dto.setSitioWeb(null);
 
         return dto;
     }

@@ -15,10 +15,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import org.springframework.http.HttpStatus;
+import jakarta.servlet.http.HttpServletResponse;
 
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.TrabajoDTO;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.response.ApiResponse;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.security.JwtUtil;
+import com.INSIGHTERS_PERU.Up.Work.Perusalen.service.ChatEnVivoService;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.service.S3StorageService;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.service.TrabajoService;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.util.DescargaArchivo;
@@ -34,6 +38,7 @@ public class TrabajoController {
     private final TrabajoService trabajoService;
     private final S3StorageService s3StorageService;
     private final JwtUtil jwtUtil;
+    private final ChatEnVivoService chatEnVivo;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<TrabajoDTO.ItemBandeja>>> bandeja(HttpServletRequest request) {
@@ -73,6 +78,31 @@ public class TrabajoController {
             HttpServletRequest request
     ) {
         return ok("Mensaje enviado", trabajoService.enviarMensaje(idPostulacion, id(request), texto, archivo));
+    }
+
+    @PostMapping("/postulaciones/{idPostulacion}/escribiendo")
+    public ResponseEntity<Void> escribiendo(@PathVariable Long idPostulacion, HttpServletRequest request) {
+        trabajoService.escribiendo(idPostulacion, id(request));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/en-vivo/ticket")
+    public ResponseEntity<ApiResponse<String>> ticketEnVivo(HttpServletRequest request) {
+        return ok("Ticket", chatEnVivo.crearTicket(id(request)));
+    }
+
+    @GetMapping(value = "/en-vivo", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter enVivo(@RequestParam("ticket") String ticket, HttpServletResponse response) {
+        Long idUsuario = chatEnVivo.usarTicket(ticket);
+        if (idUsuario == null) {
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+            SseEmitter cerrado = new SseEmitter(0L);
+            cerrado.complete();
+            return cerrado;
+        }
+        response.setHeader("Cache-Control", "no-cache");
+        response.setHeader("X-Accel-Buffering", "no");
+        return chatEnVivo.conectar(idUsuario);
     }
 
     @GetMapping("/mensajes/{idMensaje}/archivo")

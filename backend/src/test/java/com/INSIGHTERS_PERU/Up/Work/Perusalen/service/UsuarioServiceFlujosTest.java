@@ -97,13 +97,26 @@ class UsuarioServiceFlujosTest {
     }
 
     @Test
-    void rechazaRegistroConAmbosRoles() {
+    void registroSiempreCreaCuentaPersonal() {
         UsuarioRegisterRequestDTO request = registroBase();
-        request.setEsEmpleado(true);
+        request.setEsEmpleado(false);
         request.setEsEmpleador(true);
 
-        assertThrows(BadRequestException.class, () -> usuarioService.register(request));
-        verify(usuarioRepository, never()).save(any());
+        when(usuarioRepository.existsByEmail(any())).thenReturn(false);
+        when(usuarioEstadoRepository.findByNombreEstado("Activo")).thenReturn(Optional.of(estadoActivo));
+        when(passwordEncoder.encode(any())).thenReturn("hash-seguro");
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(invocation -> {
+            Usuario usuario = invocation.getArgument(0);
+            usuario.setId(16L);
+            return usuario;
+        });
+
+        usuarioService.register(request);
+
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository).save(captor.capture());
+        assertTrue(captor.getValue().isEsEmpleado());
+        assertFalse(captor.getValue().isEsEmpleador());
     }
 
     @Test
@@ -135,7 +148,7 @@ class UsuarioServiceFlujosTest {
 
         when(usuarioRepository.findByEmail("persona@correo.com")).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches("Prueba123!", "hash-actual")).thenReturn(true);
-        when(jwtUtil.generateToken("persona@correo.com", 7L, "EMPLEADO")).thenReturn("jwt-prueba");
+        when(jwtUtil.generateToken("persona@correo.com", 7L, java.util.List.of("EMPLEADO"))).thenReturn("jwt-prueba");
 
         AuthResponseDTO response = usuarioService.login(request);
 

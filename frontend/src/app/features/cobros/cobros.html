@@ -1,0 +1,55 @@
+<app-topbar></app-topbar>
+
+<main class="pt-pagina">
+  <div class="pt-contenido cobros">
+    <section class="pt-tarjeta">
+      <h1 class="pt-h2 titulo">Datos de cobro</h1>
+
+      <div class="pt-vacio" *ngIf="cargando">Cargando...</div>
+
+      <form *ngIf="!cargando" (ngSubmit)="guardar()" class="form-cobro">
+        <div class="metodos" role="radiogroup" aria-label="Cómo quieres cobrar">
+          <button type="button" role="radio" class="metodo" *ngFor="let m of metodos"
+            [class.activo]="datos.metodo === m.id" [attr.aria-checked]="datos.metodo === m.id"
+            (click)="datos.metodo = $any(m.id)">{{ m.nombre }}</button>
+        </div>
+
+        <div class="campos">
+          <label class="pt-campo-grupo" *ngIf="datos.metodo === 'BANCO'">
+            <span class="pt-lbl">Banco</span>
+            <select class="pt-campo" name="banco" [(ngModel)]="datos.banco">
+              <option *ngFor="let b of bancos" [value]="b">{{ b }}</option>
+            </select>
+          </label>
+
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">{{ datos.metodo === 'BANCO' ? 'Número de cuenta' : 'Celular asociado' }}</span>
+            <input class="pt-campo" name="numero" inputmode="numeric" maxlength="24" [(ngModel)]="datos.numero">
+          </label>
+
+          <label class="pt-campo-grupo" *ngIf="datos.metodo === 'BANCO'">
+            <span class="pt-lbl">CCI (opcional)</span>
+            <input class="pt-campo" name="cci" inputmode="numeric" maxlength="24" [(ngModel)]="datos.cci">
+          </label>
+
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">Titular</span>
+            <input class="pt-campo" name="titular" maxlength="150" [(ngModel)]="datos.titular">
+          </label>
+
+          <label class="pt-campo-grupo">
+            <span class="pt-lbl">DNI del titular (opcional)</span>
+            <input class="pt-campo" name="doc" maxlength="20" [(ngModel)]="datos.documentoTitular">
+          </label>
+        </div>
+
+        <div class="pt-error" *ngIf="error">{{ error }}</div>
+        <div class="pt-aviso" *ngIf="aviso">{{ aviso }}</div>
+
+        <div class="pie">
+          <button type="submit" class="pt-btn pt-btn-p" [disabled]="guardando">{{ guardando ? 'Guardando...' : 'Guardar' }}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
