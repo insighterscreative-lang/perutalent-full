@@ -121,7 +121,7 @@
       </ng-container>
       <ng-container *ngIf="modo === 'editar'">
         <button type="button" class="pt-btn" [class.pt-btn-peligro]="actual" (click)="actual ? eliminar() : cerrar()">{{ actual ? 'Eliminar' : 'Cancelar' }}</button>
-        <button type="button" class="pt-btn pt-btn-p" [disabled]="guardando" (click)="guardar()">Guardar</button>
+        <button type="button" class="pt-btn pt-btn-p" [disabled]="guardando" (click)="guardar()">{{ guardando ? (estado || 'Guardando') : 'Guardar' }}</button>
       </ng-container>
     </div>
   </div>

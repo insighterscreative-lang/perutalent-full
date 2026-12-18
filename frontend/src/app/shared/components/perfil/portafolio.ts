@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, HostListener, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { Observable, concat, defer, last, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
+import { prepararArchivo } from 'src/app/core/utils/comprimir-medio';
 
 import { CatalogoItem } from 'src/app/core/models/catalogo';
 import { ArchivoService } from 'src/app/core/services/archivo.service';
@@ -48,6 +49,8 @@ export class PortafolioComponent implements OnInit {
   /** Carrusel en el formulario: lo guardado que se mantiene y lo nuevo por subir, en orden. */
   medios: MedioForm[] = [];
   private quitados: number[] = [];
+  /** Avance al guardar (comprimir y subir), se muestra en el botón. */
+  estado = '';
   /** Posición en el carrusel del visor. */
   indice = 0;
   error = '';
@@ -263,31 +266,61 @@ export class PortafolioComponent implements OnInit {
       this.error = 'El PDF va solo. Para un carrusel usa imágenes o videos.';
       return;
     }
+    this.error = '';
+    this.guardando = true;
+    this.procesar(enlace).catch(err => {
+      this.guardando = false;
+      this.estado = '';
+      this.error = err?.error?.message || err?.message || 'No se pudo guardar.';
+      if (this.actual) this.cargar();
+      this.cdr.detectChanges();
+    });
+  }
+
+  /** Comprime lo pesado, guarda la pieza y sube los archivos uno por uno. Si algo falla, lo ya subido queda marcado. */
+  private async procesar(enlace: string): Promise<void> {
+    const nuevos = this.fuente === 'archivo' ? this.medios.filter(m => m.file) : [];
+    for (let i = 0; i < nuevos.length; i++) {
+      const m = nuevos[i];
+      const etiqueta = nuevos.length > 1 ? `${i + 1}/${nuevos.length}` : '';
+      this.estado = `Preparando ${etiqueta}`.trim();
+      this.cdr.detectChanges();
+      m.file = await prepararArchivo(m.file as File, p => {
+        this.estado = `Comprimiendo ${etiqueta} · ${Math.round(p * 100)}%`.replace('  ', ' ');
+        this.cdr.detectChanges();
+      });
+      m.tipo = m.file.type;
+    }
+
     const datos = new FormData();
     datos.append('titulo', this.form.titulo.trim());
     if (this.form.descripcion.trim()) datos.append('descripcion', this.form.descripcion.trim());
     if (this.form.idCategoria) datos.append('idCategoria', this.form.idCategoria);
     if (this.fuente === 'enlace') datos.append('enlace', enlace);
-    const nuevos = this.fuente === 'archivo' ? this.medios.filter(m => m.file).map(m => m.file as File) : [];
-    const quitados = this.fuente === 'archivo' ? [...this.quitados] : [];
-    // Pieza nueva: el primer archivo va como portada; el resto se sube uno por uno.
-    const id = this.actual?.id;
-    if (!id && nuevos.length) datos.append('archivo', nuevos.shift() as File);
-    this.guardando = true;
-    this.servicio.guardarPieza(datos, id).subscribe({
-      next: pieza => {
-        const pasos: Observable<unknown>[] = [
-          ...nuevos.map(f => defer(() => this.servicio.agregarMedio(pieza.id, f))),
-          // Quitar al final: si se quita la portada, la siguiente toma su lugar.
-          ...quitados.sort((a, b) => b - a).map(m => defer(() => this.servicio.quitarMedio(pieza.id, m)))
-        ];
-        (pasos.length ? concat(...pasos).pipe(last()) : of(null)).subscribe({
-          next: () => this.terminarGuardado(pieza.id),
-          error: err => { this.guardando = false; this.error = err?.error?.message || 'Se guardó la pieza, pero no todos los archivos.'; this.cargar(); this.cdr.detectChanges(); }
-        });
-      },
-      error: err => { this.guardando = false; this.error = err?.error?.message || 'No se pudo guardar.'; this.cdr.detectChanges(); }
-    });
+    // Pieza nueva: el primer archivo va como portada.
+    const portada = !this.actual && nuevos.length ? nuevos.shift() as MedioForm : null;
+    if (portada) datos.append('archivo', portada.file as File);
+    this.estado = 'Subiendo';
+    this.cdr.detectChanges();
+    let pieza = await firstValueFrom(this.servicio.guardarPieza(datos, this.actual?.id));
+    // Desde aquí, reintentar edita esta pieza en vez de crear otra.
+    this.actual = pieza;
+    if (portada) { portada.id = 0; portada.file = undefined; }
+
+    for (let i = 0; i < nuevos.length; i++) {
+      this.estado = `Subiendo ${i + 1}/${nuevos.length}`;
+      this.cdr.detectChanges();
+      pieza = await firstValueFrom(this.servicio.agregarMedio(pieza.id, nuevos[i].file as File));
+      nuevos[i].id = pieza.medios[pieza.medios.length - 1].id;
+      nuevos[i].file = undefined;
+    }
+    // Quitar al final: si se quita la portada, la siguiente toma su lugar.
+    for (const id of [...this.quitados].sort((x, y) => y - x)) {
+      await firstValueFrom(this.servicio.quitarMedio(pieza.id, id));
+      this.quitados = this.quitados.filter(q => q !== id);
+    }
+    this.estado = '';
+    this.terminarGuardado(pieza.id);
   }
 
   private terminarGuardado(id: number): void {
