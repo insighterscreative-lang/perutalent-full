@@ -1,5 +1,7 @@
 package com.INSIGHTERS_PERU.Up.Work.Perusalen.dto;
 
+import java.util.List;
+
 public final class PerfilExtraDTO {
 
     private PerfilExtraDTO() {
@@ -51,7 +53,12 @@ public final class PerfilExtraDTO {
             String archivoNombre,
             String contentType,
             Long idTrabajo,
-            String fecha
+            String fecha,
+            List<Medio> medios
     ) {
+    }
+
+    /** Un archivo de la pieza: id 0 es la portada; los demás se piden por su id. */
+    public record Medio(Long id, String nombre, String contentType) {
     }
 }

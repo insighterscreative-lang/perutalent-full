@@ -18,6 +18,7 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.ArchivoTrabajo;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Certificado;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.EntregaTrabajo;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.ExperienciaLaboral;
+import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.PiezaArchivo;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.PiezaPortafolio;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Usuario;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.UsuarioEmpleado;
@@ -26,6 +27,7 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.CategoriasTrabajosReposi
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.CertificadoRepository;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.EntregaTrabajoRepository;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.ExperienciaLaboralRepository;
+import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.PiezaArchivoRepository;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.PiezaPortafolioRepository;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.UsuarioEmpleadoRepository;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.UsuarioEmpleadorRepository;
@@ -43,6 +45,7 @@ public class PerfilExtraService {
     private final ExperienciaLaboralRepository experienciaRepository;
     private final CertificadoRepository certificadoRepository;
     private final PiezaPortafolioRepository piezaRepository;
+    private final PiezaArchivoRepository piezaArchivoRepository;
     private final CategoriasTrabajosRepository categoriasRepository;
     private final EntregaTrabajoRepository entregaRepository;
     private final ArchivoTrabajoRepository archivoTrabajoRepository;
@@ -157,7 +160,13 @@ public class PerfilExtraService {
 
     @Transactional(readOnly = true)
     public List<PerfilExtraDTO.Pieza> portafolioDeUsuario(Long idUsuario) {
-        return piezaRepository.findByUsuarioIdOrderByFechaDescIdDesc(idUsuario).stream().map(this::toPieza).toList();
+        List<PiezaPortafolio> piezas = piezaRepository.findByUsuarioIdOrderByFechaDescIdDesc(idUsuario);
+        if (piezas.isEmpty()) return List.of();
+        java.util.Map<Long, List<PiezaArchivo>> extras = new java.util.HashMap<>();
+        for (PiezaArchivo a : piezaArchivoRepository.findByPiezaIdInOrderByOrdenAscIdAsc(piezas.stream().map(PiezaPortafolio::getId).toList())) {
+            extras.computeIfAbsent(a.getPieza().getId(), k -> new java.util.ArrayList<>()).add(a);
+        }
+        return piezas.stream().map(p -> toPieza(p, extras.getOrDefault(p.getId(), List.of()))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -265,16 +274,98 @@ public class PerfilExtraService {
         p.setContentType(principal.getContentType());
         p.setTrabajo(entrega.getTrabajo());
         p.setFecha(FechaPeru.ahora());
+        PiezaPortafolio guardada = piezaRepository.save(p);
 
-        return toPieza(piezaRepository.save(p));
+        int orden = 1;
+        for (ArchivoTrabajo a : archivos) {
+            if (a == principal || orden >= MAX_MEDIOS || a.getContentType() == null) continue;
+            if (!a.getContentType().startsWith("image/") && !a.getContentType().startsWith("video/")) continue;
+            PiezaArchivo extra = new PiezaArchivo();
+            extra.setPieza(guardada);
+            extra.setArchivoKey(a.getArchivoKey());
+            extra.setArchivoNombre(a.getNombre());
+            extra.setContentType(a.getContentType());
+            extra.setOrden(orden++);
+            piezaArchivoRepository.save(extra);
+        }
+        return toPieza(guardada);
     }
 
     @Transactional
     public void eliminarPieza(Long idUsuario, Long idPieza) {
         PiezaPortafolio p = piezaPropia(idPieza, idUsuario);
-        String key = p.getTrabajo() == null ? p.getArchivoKey() : null;
+        List<PiezaArchivo> extras = piezaArchivoRepository.findByPiezaIdOrderByOrdenAscIdAsc(idPieza);
+        piezaArchivoRepository.deleteAll(extras);
         piezaRepository.delete(p);
-        borrarSinError(key);
+        if (p.getTrabajo() == null) {
+            borrarSinError(p.getArchivoKey());
+            extras.forEach(a -> borrarSinError(a.getArchivoKey()));
+        }
+    }
+
+    public static final int MAX_MEDIOS = 10;
+
+    /** Agrega una imagen o video a la pieza (carrusel). Si la pieza aún no tiene portada, pasa a serlo. */
+    @Transactional
+    public PerfilExtraDTO.Pieza agregarMedio(Long idUsuario, Long idPieza, MultipartFile archivo) {
+        PiezaPortafolio p = piezaPropia(idPieza, idUsuario);
+        if (archivo == null || archivo.isEmpty()) throw new BadRequestException("Sube una imagen o un video.");
+        if ("ENLACE".equals(p.getTipo())) throw new ConflictException("Las piezas con enlace no llevan archivos.");
+        String tipo = archivo.getContentType() == null ? "" : archivo.getContentType();
+        if (!tipo.startsWith("image/") && !tipo.startsWith("video/")) throw new BadRequestException("Para el carrusel sube imágenes o videos.");
+        long extras = piezaArchivoRepository.countByPiezaId(idPieza);
+        if ((p.getArchivoKey() == null ? 0 : 1) + extras >= MAX_MEDIOS) {
+            throw new ConflictException("Cada pieza admite hasta " + MAX_MEDIOS + " imágenes o videos.");
+        }
+        String key = s3StorageService.subirArchivoGeneral(archivo, idUsuario, "portafolio");
+        if (p.getArchivoKey() == null) {
+            p.setTipo("ARCHIVO");
+            p.setArchivoKey(key);
+            p.setArchivoNombre(archivo.getOriginalFilename());
+            p.setContentType(tipo);
+            return toPieza(piezaRepository.save(p));
+        }
+        PiezaArchivo a = new PiezaArchivo();
+        a.setPieza(p);
+        a.setArchivoKey(key);
+        a.setArchivoNombre(archivo.getOriginalFilename());
+        a.setContentType(tipo);
+        a.setOrden((int) extras + 1);
+        piezaArchivoRepository.save(a);
+        return toPieza(p);
+    }
+
+    /** Quita un archivo de la pieza (0 = portada: el siguiente pasa a ser la portada). */
+    @Transactional
+    public PerfilExtraDTO.Pieza quitarMedio(Long idUsuario, Long idPieza, Long idMedio) {
+        PiezaPortafolio p = piezaPropia(idPieza, idUsuario);
+        List<PiezaArchivo> extras = piezaArchivoRepository.findByPiezaIdOrderByOrdenAscIdAsc(idPieza);
+        boolean propio = p.getTrabajo() == null;
+        if (idMedio == null || idMedio == 0L) {
+            if (extras.isEmpty()) throw new ConflictException("La pieza necesita al menos un archivo.");
+            String anterior = p.getArchivoKey();
+            PiezaArchivo siguiente = extras.get(0);
+            p.setArchivoKey(siguiente.getArchivoKey());
+            p.setArchivoNombre(siguiente.getArchivoNombre());
+            p.setContentType(siguiente.getContentType());
+            piezaArchivoRepository.delete(siguiente);
+            piezaRepository.save(p);
+            if (propio) borrarSinError(anterior);
+        } else {
+            PiezaArchivo a = extras.stream().filter(x -> x.getId().equals(idMedio)).findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException("Archivo no encontrado"));
+            piezaArchivoRepository.delete(a);
+            if (propio) borrarSinError(a.getArchivoKey());
+        }
+        return toPieza(p);
+    }
+
+    @Transactional(readOnly = true)
+    public TrabajoService.ArchivoDescarga archivoMedio(Long idPieza, Long idMedio) {
+        PiezaArchivo a = piezaArchivoRepository.findById(idMedio)
+                .filter(x -> x.getPieza().getId().equals(idPieza))
+                .orElseThrow(() -> new ResourceNotFoundException("Archivo no encontrado"));
+        return new TrabajoService.ArchivoDescarga(a.getArchivoKey(), a.getArchivoNombre(), a.getContentType());
     }
 
     @Transactional(readOnly = true)
@@ -402,6 +493,13 @@ public class PerfilExtraService {
     }
 
     private PerfilExtraDTO.Pieza toPieza(PiezaPortafolio p) {
+        return toPieza(p, p.getId() == null ? List.of() : piezaArchivoRepository.findByPiezaIdOrderByOrdenAscIdAsc(p.getId()));
+    }
+
+    private PerfilExtraDTO.Pieza toPieza(PiezaPortafolio p, List<PiezaArchivo> extras) {
+        List<PerfilExtraDTO.Medio> medios = new java.util.ArrayList<>();
+        if (p.getArchivoKey() != null) medios.add(new PerfilExtraDTO.Medio(0L, p.getArchivoNombre(), p.getContentType()));
+        for (PiezaArchivo a : extras) medios.add(new PerfilExtraDTO.Medio(a.getId(), a.getArchivoNombre(), a.getContentType()));
         return new PerfilExtraDTO.Pieza(
                 p.getId(), p.getTitulo(), p.getDescripcion(),
                 p.getCategoria() == null ? null : p.getCategoria().getId(),
@@ -409,6 +507,7 @@ public class PerfilExtraService {
                 p.getTipo(), p.getEnlace(), p.getPlataforma(),
                 p.getArchivoKey() != null, p.getArchivoNombre(), p.getContentType(),
                 p.getTrabajo() == null ? null : p.getTrabajo().getId(),
-                p.getFecha() == null ? null : p.getFecha().toLocalDate().format(ISO));
+                p.getFecha() == null ? null : p.getFecha().toLocalDate().format(ISO),
+                medios);
     }
 }

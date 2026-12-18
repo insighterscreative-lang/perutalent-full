@@ -38,6 +38,14 @@ export interface Pieza {
   contentType: string | null;
   idTrabajo: number | null;
   fecha: string;
+  /** Portada (id 0) y demás imágenes o videos del carrusel. */
+  medios: Medio[];
+}
+
+export interface Medio {
+  id: number;
+  nombre: string | null;
+  contentType: string | null;
 }
 
 interface Respuesta<T> {
@@ -110,5 +118,19 @@ export class PerfilExtraService {
 
   rutaPieza(id: number): string {
     return `perfil/portafolio/${id}/archivo`;
+  }
+
+  rutaMedio(idPieza: number, idMedio: number): string {
+    return idMedio ? `perfil/portafolio/${idPieza}/medios/${idMedio}/archivo` : this.rutaPieza(idPieza);
+  }
+
+  agregarMedio(idPieza: number, archivo: File): Observable<Pieza> {
+    const datos = new FormData();
+    datos.append('archivo', archivo);
+    return this.http.post<Respuesta<Pieza>>(`${this.api}/portafolio/${idPieza}/medios`, datos).pipe(map(r => r.data));
+  }
+
+  quitarMedio(idPieza: number, idMedio: number): Observable<Pieza> {
+    return this.http.delete<Respuesta<Pieza>>(`${this.api}/portafolio/${idPieza}/medios/${idMedio}`).pipe(map(r => r.data));
   }
 }

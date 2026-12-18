@@ -157,6 +157,25 @@ public class PerfilExtraController {
         return ok(service.portafolioDeEmpleador(idEmpleador));
     }
 
+    @PostMapping(value = "/portafolio/{idPieza}/medios", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<PerfilExtraDTO.Pieza>> agregarMedio(
+            @PathVariable Long idPieza,
+            @RequestParam("archivo") MultipartFile archivo,
+            HttpServletRequest request) {
+        return ok(service.agregarMedio(id(request), idPieza, archivo));
+    }
+
+    @DeleteMapping("/portafolio/{idPieza}/medios/{idMedio}")
+    public ResponseEntity<ApiResponse<PerfilExtraDTO.Pieza>> quitarMedio(
+            @PathVariable Long idPieza, @PathVariable Long idMedio, HttpServletRequest request) {
+        return ok(service.quitarMedio(id(request), idPieza, idMedio));
+    }
+
+    @GetMapping("/portafolio/{idPieza}/medios/{idMedio}/archivo")
+    public ResponseEntity<InputStreamResource> archivoMedio(@PathVariable Long idPieza, @PathVariable Long idMedio) {
+        return descargar(service.archivoMedio(idPieza, idMedio));
+    }
+
     @GetMapping("/portafolio/{idPieza}/archivo")
     public ResponseEntity<InputStreamResource> archivoPieza(@PathVariable Long idPieza) {
         return descargar(service.archivoPieza(idPieza));

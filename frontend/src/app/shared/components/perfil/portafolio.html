@@ -10,6 +10,9 @@
         <span class="vista-icono" *ngIf="!embed(p.enlace)"><b>URL</b>{{ p.enlace }}</span>
         <span class="plataforma">{{ nombrePlataforma(p) }}</span>
       </ng-container>
+      <span class="cantidad" *ngIf="listaMedios(p).length > 1" [attr.aria-label]="listaMedios(p).length + ' archivos'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11"/></svg>{{ listaMedios(p).length }}
+      </span>
     </div>
     <span class="pieza-texto">
       <strong>{{ p.titulo }}</strong>
@@ -28,11 +31,27 @@
 
     <div class="pt-dialogo-cuerpo" *ngIf="modo === 'ver' && actual">
       <div class="visor" [class.ig]="esInstagram(actual.enlace)">
-        <img *ngIf="esImagen(actual)" [ptSrc]="ruta(actual)" [alt]="actual.titulo">
-        <video *ngIf="esVideo(actual)" [ptSrc]="ruta(actual)" controls></video>
-        <iframe *ngIf="esPdf(actual)" [ptSrc]="ruta(actual)" [title]="actual.titulo"></iframe>
+        <ng-container *ngIf="actual.tipo !== 'ENLACE' && medioActual(actual) as m">
+          <img *ngIf="esImagenM(m)" [ptSrc]="rutaMedio(actual, m)" [alt]="actual.titulo">
+          <video *ngIf="esVideoM(m)" [ptSrc]="rutaMedio(actual, m)" controls autoplay playsinline></video>
+          <iframe *ngIf="esPdfM(m)" [ptSrc]="rutaMedio(actual, m)" [title]="actual.titulo"></iframe>
+        </ng-container>
         <iframe *ngIf="actual.tipo === 'ENLACE' && embed(actual.enlace) as url" [src]="url" [title]="actual.titulo" allowfullscreen></iframe>
         <button type="button" class="pt-btn" *ngIf="actual.tipo === 'ENLACE' && !embed(actual.enlace)" (click)="abrirEnlace(actual)">Abrir enlace</button>
+        <ng-container *ngIf="listaMedios(actual).length > 1">
+          <button type="button" class="flecha izq" aria-label="Anterior" (click)="irA(indice - 1)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="flecha der" aria-label="Siguiente" (click)="irA(indice + 1)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <span class="contador">{{ indice + 1 }} / {{ listaMedios(actual).length }}</span>
+        </ng-container>
+      </div>
+      <div class="miniaturas" *ngIf="listaMedios(actual).length > 1">
+        <button type="button" class="mini" *ngFor="let m of listaMedios(actual); let i = index" [class.activa]="i === indice" (click)="irA(i)" [attr.aria-label]="'Ver ' + (i + 1)">
+          <img *ngIf="esImagenM(m)" [ptSrc]="rutaMedio(actual, m)" alt="">
+          <ng-container *ngIf="esVideoM(m)">
+            <video [ptSrc]="rutaMedio(actual, m)" muted preload="metadata"></video>
+            <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          </ng-container>
+        </button>
       </div>
       <div class="pt-chips" *ngIf="actual.categoria || actual.idTrabajo">
         <span class="pt-chip" *ngIf="actual.categoria">{{ actual.categoria }}</span>
@@ -49,13 +68,26 @@
       </div>
 
       <ng-container *ngIf="fuente === 'archivo'">
-        <div class="visor" *ngIf="vistaLocal">
-          <img *ngIf="archivo?.type?.startsWith('image/')" [src]="vistaLocal" alt="">
-          <video *ngIf="archivo?.type?.startsWith('video/')" [src]="vistaLocal" controls></video>
-        </div>
-        <div class="fila-campo">
-          <span class="pt-campo campo-archivo">{{ archivo?.name || actual?.archivoNombre || 'Imagen, video o PDF' }}</span>
-          <label class="pt-btn">{{ archivo || actual?.tieneArchivo ? 'Cambiar archivo' : 'Subir' }}<input type="file" accept="image/*,video/*,application/pdf" hidden (change)="elegirArchivo($event)"></label>
+        <div class="tira">
+          <div class="mini fija" *ngFor="let m of medios; let i = index">
+            <ng-container *ngIf="m.file; else guardado">
+              <img *ngIf="esImagenM(m)" [src]="m.url" alt="">
+              <video *ngIf="esVideoM(m)" [src]="m.url" muted preload="metadata"></video>
+            </ng-container>
+            <ng-template #guardado>
+              <img *ngIf="esImagenM(m)" [ptSrc]="rutaGuardado(m)" alt="">
+              <video *ngIf="esVideoM(m)" [ptSrc]="rutaGuardado(m)" muted preload="metadata"></video>
+            </ng-template>
+            <span class="doc" *ngIf="esPdfM(m)">PDF</span>
+            <span class="play" *ngIf="esVideoM(m)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="portada" *ngIf="i === 0">Portada</span>
+            <button type="button" class="quitar" aria-label="Quitar" (click)="quitarMedio(i)">×</button>
+          </div>
+          <label class="mini agregar" *ngIf="medios.length < 10">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>{{ medios.length ? 'Agregar' : 'Subir' }}</span>
+            <input type="file" accept="image/*,video/*,application/pdf" multiple hidden (change)="elegirArchivos($event)">
+          </label>
         </div>
       </ng-container>
 

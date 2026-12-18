@@ -1,13 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Observable, concat, defer, last, of } from 'rxjs';
 
 import { CatalogoItem } from 'src/app/core/models/catalogo';
 import { ArchivoService } from 'src/app/core/services/archivo.service';
 import { CatalogoService } from 'src/app/core/services/catalogo';
-import { PerfilExtraService, Pieza } from 'src/app/core/services/perfil-extra.service';
+import { Medio, PerfilExtraService, Pieza } from 'src/app/core/services/perfil-extra.service';
 import { ImagenSeguraDirective, bloquearScroll } from '../comunes/comunes';
+
+const MAX_MEDIOS = 10;
+
+/** Archivo en el formulario: uno ya guardado (id) o uno nuevo por subir (file). */
+interface MedioForm { id?: number; file?: File; url?: string; tipo: string; }
 
 const NOMBRES_PLATAFORMA: Record<string, string> = {
   INSTAGRAM: 'Instagram',
@@ -39,8 +45,11 @@ export class PortafolioComponent implements OnInit {
   actual: Pieza | null = null;
   fuente: 'archivo' | 'enlace' = 'archivo';
   form = { titulo: '', descripcion: '', idCategoria: '', enlace: '' };
-  archivo: File | null = null;
-  vistaLocal = '';
+  /** Carrusel en el formulario: lo guardado que se mantiene y lo nuevo por subir, en orden. */
+  medios: MedioForm[] = [];
+  private quitados: number[] = [];
+  /** Posición en el carrusel del visor. */
+  indice = 0;
   error = '';
   guardando = false;
 
@@ -78,6 +87,50 @@ export class PortafolioComponent implements OnInit {
 
   ruta(p: Pieza): string {
     return this.servicio.rutaPieza(p.id);
+  }
+
+  listaMedios(p: Pieza | null): Medio[] {
+    return p?.medios || [];
+  }
+
+  rutaMedio(p: Pieza, m: Medio): string {
+    return this.servicio.rutaMedio(p.id, m.id);
+  }
+
+  medioActual(p: Pieza): Medio | null {
+    const l = this.listaMedios(p);
+    return l[Math.min(this.indice, l.length - 1)] || null;
+  }
+
+  esImagenM(m: Medio | MedioForm | null): boolean {
+    return !!this.tipoDe(m)?.startsWith('image/');
+  }
+
+  esVideoM(m: Medio | MedioForm | null): boolean {
+    return !!this.tipoDe(m)?.startsWith('video/');
+  }
+
+  esPdfM(m: Medio | MedioForm | null): boolean {
+    return this.tipoDe(m) === 'application/pdf';
+  }
+
+  private tipoDe(m: Medio | MedioForm | null): string | null {
+    if (!m) return null;
+    return 'contentType' in m ? m.contentType : m.tipo;
+  }
+
+  irA(i: number): void {
+    const n = this.listaMedios(this.actual).length;
+    if (!n) return;
+    this.indice = (i + n) % n;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  teclas(e: KeyboardEvent): void {
+    if (this.modo !== 'ver') return;
+    if (e.key === 'ArrowLeft') this.irA(this.indice - 1);
+    else if (e.key === 'ArrowRight') this.irA(this.indice + 1);
+    else if (e.key === 'Escape') this.cerrar();
   }
 
   esImagen(p: Pieza | null): boolean {
@@ -123,6 +176,7 @@ export class PortafolioComponent implements OnInit {
 
   ver(p: Pieza): void {
     this.actual = p;
+    this.indice = 0;
     this.modo = 'ver';
     bloquearScroll(true);
   }
@@ -147,24 +201,42 @@ export class PortafolioComponent implements OnInit {
     };
     this.fuente = p.tipo === 'ENLACE' ? 'enlace' : 'archivo';
     this.limpiarArchivo();
+    this.medios = this.listaMedios(p).map(m => ({ id: m.id, tipo: m.contentType || '' }));
     this.error = '';
     this.modo = 'editar';
   }
 
-  elegirArchivo(evento: Event): void {
+  elegirArchivos(evento: Event): void {
     const input = evento.target as HTMLInputElement;
-    const f = input.files?.[0] || null;
+    const files = Array.from(input.files || []);
     input.value = '';
-    if (!f) return;
-    this.limpiarArchivo();
-    this.archivo = f;
-    if (f.type.startsWith('image/') || f.type.startsWith('video/')) this.vistaLocal = URL.createObjectURL(f);
+    this.error = '';
+    for (const f of files) {
+      if (this.medios.length >= MAX_MEDIOS) {
+        this.error = `Cada pieza admite hasta ${MAX_MEDIOS} imágenes o videos.`;
+        break;
+      }
+      const tipo = f.type || '';
+      const url = tipo.startsWith('image/') || tipo.startsWith('video/') ? URL.createObjectURL(f) : '';
+      this.medios.push({ file: f, url, tipo });
+    }
+  }
+
+  quitarMedio(i: number): void {
+    const m = this.medios[i];
+    if (m.url) URL.revokeObjectURL(m.url);
+    if (m.id !== undefined) this.quitados.push(m.id);
+    this.medios.splice(i, 1);
+  }
+
+  rutaGuardado(m: MedioForm): string {
+    return this.actual && m.id !== undefined ? this.servicio.rutaMedio(this.actual.id, m.id) : '';
   }
 
   private limpiarArchivo(): void {
-    if (this.vistaLocal) URL.revokeObjectURL(this.vistaLocal);
-    this.vistaLocal = '';
-    this.archivo = null;
+    for (const m of this.medios) if (m.url) URL.revokeObjectURL(m.url);
+    this.medios = [];
+    this.quitados = [];
   }
 
   cerrar(): void {
@@ -183,8 +255,12 @@ export class PortafolioComponent implements OnInit {
       this.error = 'Pega el enlace de la publicación.';
       return;
     }
-    if (this.fuente === 'archivo' && !this.archivo && !(this.actual?.tieneArchivo)) {
-      this.error = 'Sube un archivo.';
+    if (this.fuente === 'archivo' && !this.medios.length) {
+      this.error = 'Sube al menos una imagen, video o PDF.';
+      return;
+    }
+    if (this.fuente === 'archivo' && this.medios.length > 1 && this.medios.some(m => this.esPdfM(m))) {
+      this.error = 'El PDF va solo. Para un carrusel usa imágenes o videos.';
       return;
     }
     const datos = new FormData();
@@ -192,18 +268,33 @@ export class PortafolioComponent implements OnInit {
     if (this.form.descripcion.trim()) datos.append('descripcion', this.form.descripcion.trim());
     if (this.form.idCategoria) datos.append('idCategoria', this.form.idCategoria);
     if (this.fuente === 'enlace') datos.append('enlace', enlace);
-    if (this.fuente === 'archivo' && this.archivo) datos.append('archivo', this.archivo);
-    this.guardando = true;
+    const nuevos = this.fuente === 'archivo' ? this.medios.filter(m => m.file).map(m => m.file as File) : [];
+    const quitados = this.fuente === 'archivo' ? [...this.quitados] : [];
+    // Pieza nueva: el primer archivo va como portada; el resto se sube uno por uno.
     const id = this.actual?.id;
+    if (!id && nuevos.length) datos.append('archivo', nuevos.shift() as File);
+    this.guardando = true;
     this.servicio.guardarPieza(datos, id).subscribe({
-      next: () => {
-        if (id) this.archivos.olvidar(this.servicio.rutaPieza(id));
-        this.guardando = false;
-        this.cerrar();
-        this.cargar();
+      next: pieza => {
+        const pasos: Observable<unknown>[] = [
+          ...nuevos.map(f => defer(() => this.servicio.agregarMedio(pieza.id, f))),
+          // Quitar al final: si se quita la portada, la siguiente toma su lugar.
+          ...quitados.sort((a, b) => b - a).map(m => defer(() => this.servicio.quitarMedio(pieza.id, m)))
+        ];
+        (pasos.length ? concat(...pasos).pipe(last()) : of(null)).subscribe({
+          next: () => this.terminarGuardado(pieza.id),
+          error: err => { this.guardando = false; this.error = err?.error?.message || 'Se guardó la pieza, pero no todos los archivos.'; this.cargar(); this.cdr.detectChanges(); }
+        });
       },
       error: err => { this.guardando = false; this.error = err?.error?.message || 'No se pudo guardar.'; this.cdr.detectChanges(); }
     });
+  }
+
+  private terminarGuardado(id: number): void {
+    this.archivos.olvidar(this.servicio.rutaPieza(id));
+    this.guardando = false;
+    this.cerrar();
+    this.cargar();
   }
 
   eliminar(): void {
