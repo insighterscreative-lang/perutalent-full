@@ -64,9 +64,12 @@
           <div class="perfiles">
             <span class="perfiles-titulo">Usar Pacta como</span>
             <button type="button" class="perfil-opcion" [class.activo]="esEmpleado" (click)="cambiarA('persona')">
-              <span class="perfil-icono">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
-              </span>
+              <img class="perfil-icono perfil-logo" *ngIf="fotoPersona(); else sinFotoPersona" [src]="fotoPersona()" alt="" (error)="fotoPersona.set('')">
+              <ng-template #sinFotoPersona>
+                <span class="perfil-icono">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>
+                </span>
+              </ng-template>
               <span class="perfil-nombre">Mi perfil personal</span>
             </button>
             <button type="button" class="perfil-opcion" *ngFor="let n of negocios()" [class.activo]="negocioActivo?.id === n.id" (click)="cambiarA(n.id)">

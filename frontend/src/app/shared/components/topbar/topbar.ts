@@ -17,6 +17,7 @@ let negociosCache: { usuario: string; lista: NegocioMenu[] } | null = null;
 let adminCache: { usuario: string; valor: boolean } | null = null;
 
 let fotoCache: { clave: string; url: string } | null = null;
+let fotoPersonaCache: { usuario: string; url: string } | null = null;
 
 const CLAVE_HISTORIAL = 'pacta-busquedas';
 
@@ -144,6 +145,24 @@ export class TopbarComponent implements OnInit {
   }
 
   fotoUrl = signal('');
+  /** Foto del perfil personal, para el selector "Usar Pacta como" en cualquier modo. */
+  fotoPersona = signal('');
+
+  private cargarFotoPersona(): void {
+    const usuario = localStorage.getItem('idUsuario') || '';
+    if (fotoPersonaCache && fotoPersonaCache.usuario === usuario) {
+      this.fotoPersona.set(fotoPersonaCache.url);
+      return;
+    }
+    this.empleadoService.obtenerPerfil().subscribe({
+      next: r => {
+        const url = r.data?.fotoPerfil ? this.empleadoService.obtenerUrlFotoPerfilPublica(r.data.idEmpleado, r.data.fotoPerfil) : '';
+        fotoPersonaCache = { usuario, url };
+        this.fotoPersona.set(url);
+      },
+      error: () => { fotoPersonaCache = { usuario, url: '' }; this.fotoPersona.set(''); }
+    });
+  }
 
   private cargarFoto(): void {
     const clave = (localStorage.getItem('idUsuario') || '') + (this.esEmpleado ? 'e' : 'r' + this.authService.modo());
@@ -178,6 +197,7 @@ export class TopbarComponent implements OnInit {
       this.trabajoService.actualizarNoLeidos();
       this.cargarNegocios();
       this.cargarFoto();
+      if (this.authService.rolesDelToken().includes('ROLE_EMPLEADO')) this.cargarFotoPersona();
       this.cargarAdmin();
     }
   }
@@ -296,6 +316,7 @@ export class TopbarComponent implements OnInit {
     negociosCache = null;
     adminCache = null;
     fotoCache = null;
+    fotoPersonaCache = null;
     localStorage.clear();
     if (tema) {
       localStorage.setItem(CLAVE_TEMA, tema);
