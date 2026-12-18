@@ -2,6 +2,7 @@ import { PreloadAllModules, provideRouter, withInMemoryScrolling, withNavigation
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
+import { actividadInterceptor } from './core/interceptors/actividad-interceptor';
 
 export const appConfig = {
   providers: [
@@ -25,7 +26,7 @@ export const appConfig = {
       })
     ),
     provideHttpClient(
-      withInterceptors([authInterceptor])
+      withInterceptors([actividadInterceptor, authInterceptor])
     )
   ]
 };

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { FooterComponent } from './shared/components/footer/footer';
 import { TemaService } from './core/services/tema.service';
+import { pedidosPendientes } from './core/interceptors/actividad-interceptor';
 
 @Component({
   selector: 'app-root',
@@ -35,11 +36,21 @@ export class App {
     });
   }
 
-  /** La pantalla azul del inicio se va cuando la primera pantalla está lista. */
+  /**
+   * La pantalla azul del inicio se va cuando la primera pantalla ya trajo sus datos:
+   * sin pedidos pendientes durante 300 ms seguidos (o a los 25 s, como tope).
+   */
   private quitarPantallaInicial(): void {
     const splash = document.getElementById('pt-splash');
     if (!splash) return;
-    splash.classList.add('listo');
-    setTimeout(() => splash.remove(), 500);
+    const inicio = Date.now();
+    let quieto = 0;
+    const revisar = setInterval(() => {
+      quieto = pedidosPendientes() === 0 ? quieto + 100 : 0;
+      if (quieto < 300 && Date.now() - inicio < 25000) return;
+      clearInterval(revisar);
+      splash.classList.add('listo');
+      setTimeout(() => splash.remove(), 500);
+    }, 100);
   }
 }
