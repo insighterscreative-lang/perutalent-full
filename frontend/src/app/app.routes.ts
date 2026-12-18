@@ -1,71 +1,33 @@
 import { Routes } from '@angular/router';
 
-import { Login } from './features/auth/login/login';
-import { Register } from './features/auth/register/register';
-import { RecuperarPasswordComponent } from './features/auth/recuperar-password/recuperar-password';
-
 import { AuthGuard } from './core/guards/auth-guard';
 import { NoAuthGuard } from './core/guards/no-auth-guard';
 import { RoleGuard } from './core/guards/role-guard';
 import { OfertasPublicasGuard } from './core/guards/ofertas-publicas-guard';
 
-import { OfertasComponent } from './features/ofertas/ofertas';
-import { CrearOferta } from './features/ofertas/crear-oferta/crear-oferta';
-
-import { CrearPerfilEmpleadoComponent } from './features/empleado/crear-perfil-empleado/crear-perfil-empleado';
-import { PerfilEmpleadoComponent } from './features/empleado/perfil-empleado/perfil-empleado';
-import { EditarPerfilEmpleadoComponent } from './features/empleado/editar-perfil-empleado/editar-perfil-empleado';
-import { PerfilEmpleadoPublicoComponent } from './features/empleado/perfil-empleado-publico/perfil-empleado-publico';
-
-import { CrearPerfilEmpleadorComponent } from './features/empleador/crear-perfil-empleador/crear-perfil-empleador';
-import { PerfilEmpleadorComponent } from './features/empleador/perfil-empleador/perfil-empleador';
-import { PerfilEmpleadorPublicoComponent } from './features/empleador/perfil-empleador-publico/perfil-empleador-publico';
-import { EditarPerfilEmpleadorComponent } from './features/empleador/editar-perfil-empleador/editar-perfil-empleador';
-import { MisOfertasEmpleadorComponent } from './features/empleador/mis-ofertas-empleador/mis-ofertas-empleador';
-
-import { PostularOfertaComponent } from './features/postulaciones/postular-oferta/postular-oferta';
-import { PostulantesOfertaComponent } from './features/postulaciones/postulantes-oferta/postulantes-oferta';
-import { MisPostulacionesComponent } from './features/postulaciones/mis-postulaciones/mis-postulaciones';
-
-import { SuscripcionesComponent } from './features/suscripciones/suscripciones/suscripciones';
-import { EditarCuentaComponent } from './features/cuenta/editar-cuenta/editar-cuenta';
-
-import { TerminosCondicionesComponent } from './features/legal/terminos-condiciones/terminos-condiciones';
-import { PoliticaPrivacidadComponent } from './features/legal/politica-privacidad/politica-privacidad';
-import { PoliticaDevolucionesComponent } from './features/legal/politica-devoluciones/politica-devoluciones';
-import { LibroReclamacionesComponent } from './features/legal/libro-reclamaciones/libro-reclamaciones';
-import { ReportarProblemaComponent } from './features/soporte/reportar-problema/reportar-problema';
-import { TrabajosComponent } from './features/trabajos/trabajos';
-import { CalificacionesComponent } from './features/calificaciones/calificaciones';
-import { PagosComponent } from './features/pagos/pagos';
-import { BuscarComponent } from './features/buscar/buscar';
-import { ContratoComponent } from './features/contrato/contrato';
-import { CobrosComponent } from './features/cobros/cobros';
-import { AdminComponent } from './features/admin/admin';
-
 export const routes: Routes = [
 
   {
     path: 'login',
-    component: Login,
+    loadComponent: () => import('./features/auth/login/login').then(m => m.Login),
     canActivate: [NoAuthGuard]
   },
 
   {
     path: 'register',
-    component: Register,
+    loadComponent: () => import('./features/auth/register/register').then(m => m.Register),
     canActivate: [NoAuthGuard]
   },
 
   {
     path: 'recuperar-password',
-    component: RecuperarPasswordComponent,
+    loadComponent: () => import('./features/auth/recuperar-password/recuperar-password').then(m => m.RecuperarPasswordComponent),
     canActivate: [NoAuthGuard]
   },
 
   {
     path: 'empleado/perfil',
-    component: PerfilEmpleadoComponent,
+    loadComponent: () => import('./features/empleado/perfil-empleado/perfil-empleado').then(m => m.PerfilEmpleadoComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADO']
@@ -74,18 +36,18 @@ export const routes: Routes = [
 
   {
     path: 'empleado/perfil-publico/:idEmpleado',
-    component: PerfilEmpleadoPublicoComponent
+    loadComponent: () => import('./features/empleado/perfil-empleado-publico/perfil-empleado-publico').then(m => m.PerfilEmpleadoPublicoComponent)
   },
 
   {
     path: 'empleado/crear-perfil',
-    component: CrearPerfilEmpleadoComponent,
+    loadComponent: () => import('./features/empleado/crear-perfil-empleado/crear-perfil-empleado').then(m => m.CrearPerfilEmpleadoComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'empleado/editar-perfil',
-    component: EditarPerfilEmpleadoComponent,
+    loadComponent: () => import('./features/empleado/editar-perfil-empleado/editar-perfil-empleado').then(m => m.EditarPerfilEmpleadoComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADO']
@@ -94,17 +56,16 @@ export const routes: Routes = [
 
   {
     path: 'empleador/perfil',
-    component: PerfilEmpleadorComponent,
+    loadComponent: () => import('./features/empleador/perfil-empleador/perfil-empleador').then(m => m.PerfilEmpleadorComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADOR']
     }
   },
 
-
   {
     path: 'empleador/perfil-publico/:idEmpleador',
-    component: PerfilEmpleadorPublicoComponent,
+    loadComponent: () => import('./features/empleador/perfil-empleador-publico/perfil-empleador-publico').then(m => m.PerfilEmpleadorPublicoComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADO', 'ROLE_EMPLEADOR']
@@ -113,13 +74,13 @@ export const routes: Routes = [
 
   {
     path: 'empleador/crear-perfil',
-    component: CrearPerfilEmpleadorComponent,
+    loadComponent: () => import('./features/empleador/crear-perfil-empleador/crear-perfil-empleador').then(m => m.CrearPerfilEmpleadorComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'empleador/editar-perfil',
-    component: EditarPerfilEmpleadorComponent,
+    loadComponent: () => import('./features/empleador/editar-perfil-empleador/editar-perfil-empleador').then(m => m.EditarPerfilEmpleadorComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADOR']
@@ -128,7 +89,7 @@ export const routes: Routes = [
 
   {
     path: 'empleador/mis-ofertas',
-    component: MisOfertasEmpleadorComponent,
+    loadComponent: () => import('./features/empleador/mis-ofertas-empleador/mis-ofertas-empleador').then(m => m.MisOfertasEmpleadorComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADOR']
@@ -137,7 +98,7 @@ export const routes: Routes = [
 
   {
     path: 'empleador/ofertas/crear',
-    component: CrearOferta,
+    loadComponent: () => import('./features/ofertas/crear-oferta/crear-oferta').then(m => m.CrearOferta),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADOR']
@@ -146,7 +107,7 @@ export const routes: Routes = [
 
   {
     path: 'empleador/ofertas/editar/:id',
-    component: CrearOferta,
+    loadComponent: () => import('./features/ofertas/crear-oferta/crear-oferta').then(m => m.CrearOferta),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADOR']
@@ -155,7 +116,7 @@ export const routes: Routes = [
 
   {
     path: 'ofertas',
-    component: OfertasComponent,
+    loadComponent: () => import('./features/ofertas/ofertas').then(m => m.OfertasComponent),
     canActivate: [OfertasPublicasGuard],
     data: {
       modo: 'general'
@@ -164,7 +125,7 @@ export const routes: Routes = [
 
   {
     path: 'ofertas/para-ti',
-    component: OfertasComponent,
+    loadComponent: () => import('./features/ofertas/ofertas').then(m => m.OfertasComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADO'],
@@ -174,7 +135,7 @@ export const routes: Routes = [
 
   {
     path: 'empleado/mis-postulaciones',
-    component: MisPostulacionesComponent,
+    loadComponent: () => import('./features/postulaciones/mis-postulaciones/mis-postulaciones').then(m => m.MisPostulacionesComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADO']
@@ -183,7 +144,7 @@ export const routes: Routes = [
 
   {
     path: 'postulaciones/ofertas/:id/postular',
-    component: PostularOfertaComponent,
+    loadComponent: () => import('./features/postulaciones/postular-oferta/postular-oferta').then(m => m.PostularOfertaComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADO']
@@ -192,95 +153,94 @@ export const routes: Routes = [
 
   {
     path: 'postulaciones/ofertas/:id/postulantes',
-    component: PostulantesOfertaComponent,
+    loadComponent: () => import('./features/postulaciones/postulantes-oferta/postulantes-oferta').then(m => m.PostulantesOfertaComponent),
     canActivate: [RoleGuard],
     data: {
       roles: ['ROLE_EMPLEADOR']
     }
   },
 
-
   {
     path: 'cuenta/editar',
-    component: EditarCuentaComponent,
+    loadComponent: () => import('./features/cuenta/editar-cuenta/editar-cuenta').then(m => m.EditarCuentaComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'suscripciones',
-    component: SuscripcionesComponent
+    loadComponent: () => import('./features/suscripciones/suscripciones/suscripciones').then(m => m.SuscripcionesComponent)
   },
 
   {
     path: 'terminos-condiciones',
-    component: TerminosCondicionesComponent
+    loadComponent: () => import('./features/legal/terminos-condiciones/terminos-condiciones').then(m => m.TerminosCondicionesComponent)
   },
 
   {
     path: 'politica-privacidad',
-    component: PoliticaPrivacidadComponent
+    loadComponent: () => import('./features/legal/politica-privacidad/politica-privacidad').then(m => m.PoliticaPrivacidadComponent)
   },
 
   {
     path: 'politica-devoluciones',
-    component: PoliticaDevolucionesComponent
+    loadComponent: () => import('./features/legal/politica-devoluciones/politica-devoluciones').then(m => m.PoliticaDevolucionesComponent)
   },
 
   {
     path: 'libro-reclamaciones',
-    component: LibroReclamacionesComponent
+    loadComponent: () => import('./features/legal/libro-reclamaciones/libro-reclamaciones').then(m => m.LibroReclamacionesComponent)
   },
 
   {
     path: 'reportar-problema',
-    component: ReportarProblemaComponent
+    loadComponent: () => import('./features/soporte/reportar-problema/reportar-problema').then(m => m.ReportarProblemaComponent)
   },
 
   {
     path: 'trabajos',
-    component: TrabajosComponent,
+    loadComponent: () => import('./features/trabajos/trabajos').then(m => m.TrabajosComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'trabajos/:idPostulacion',
-    component: TrabajosComponent,
+    loadComponent: () => import('./features/trabajos/trabajos').then(m => m.TrabajosComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'calificaciones',
-    component: CalificacionesComponent,
+    loadComponent: () => import('./features/calificaciones/calificaciones').then(m => m.CalificacionesComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'pagos',
-    component: PagosComponent,
+    loadComponent: () => import('./features/pagos/pagos').then(m => m.PagosComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'contratos/:id',
-    component: ContratoComponent,
+    loadComponent: () => import('./features/contrato/contrato').then(m => m.ContratoComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'cobros',
-    component: CobrosComponent,
+    loadComponent: () => import('./features/cobros/cobros').then(m => m.CobrosComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'admin',
-    component: AdminComponent,
+    loadComponent: () => import('./features/admin/admin').then(m => m.AdminComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path: 'buscar',
-    component: BuscarComponent
+    loadComponent: () => import('./features/buscar/buscar').then(m => m.BuscarComponent)
   },
 
   {

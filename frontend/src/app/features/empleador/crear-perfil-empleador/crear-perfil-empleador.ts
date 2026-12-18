@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from 'src/app/core/services/auth';
-import { Router } from '@angular/router';
 
 import { EmpleadorService } from 'src/app/core/services/empleador';
 import { CatalogoService } from 'src/app/core/services/catalogo';
@@ -56,7 +55,6 @@ export class CrearPerfilEmpleadorComponent implements OnInit {
     private authService: AuthService,
     private empleadorService: EmpleadorService,
     private catalogoService: CatalogoService,
-    private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 

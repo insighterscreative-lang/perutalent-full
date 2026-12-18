@@ -16,12 +16,6 @@ interface CatalogoDTO {
   nombre: string;
 }
 
-interface FiltrosOfertasResponse {
-  categorias: CatalogoDTO[];
-  modalidades: CatalogoDTO[];
-  experiencias: CatalogoDTO[];
-  rangosSalario?: unknown[];
-}
 
 interface ApiResponse<T> {
   message: string;

@@ -1,5 +1,6 @@
 package com.INSIGHTERS_PERU.Up.Work.Perusalen.service;
 
+import com.INSIGHTERS_PERU.Up.Work.Perusalen.util.NegocioActivo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -197,13 +198,10 @@ public class TrabajoService {
 
         Usuario autor = usuarioDe(postulacion, idUsuario);
         LocalDateTime desde = FechaPeru.ahora().minusMinutes(60);
-        List<String> recientes = mensajeChatRepository.findByPostulacionIdOrderByFechaAscIdAsc(idPostulacion).stream()
-                .filter(m -> m.getAutor().getId().equals(idUsuario) && m.getTexto() != null && m.getFecha().isAfter(desde))
-                .map(MensajeChat::getTexto)
-                .toList();
-        if (recientes.size() > 15) {
-            recientes = recientes.subList(recientes.size() - 15, recientes.size());
-        }
+        List<String> recientes = new java.util.ArrayList<>(mensajeChatRepository
+                .findTop15ByPostulacionIdAndAutorIdAndFechaAfterAndTextoIsNotNullOrderByFechaDescIdDesc(idPostulacion, idUsuario, desde)
+                .stream().map(MensajeChat::getTexto).toList());
+        java.util.Collections.reverse(recientes);
         String textoFinal = limpio.isEmpty() ? limpio : controlContacto.filtrarChat(autor, idPostulacion, limpio, recientes);
         if (conArchivo) {
             controlContacto.controlar(autor, idPostulacion, "nombre de archivo", nombreArchivo(archivo), List.of(), false);
@@ -497,7 +495,7 @@ public class TrabajoService {
 
     @Transactional(readOnly = true)
     public TrabajoDTO.ResumenPagos pagos(Long idUsuario) {
-        UsuarioEmpleado empleado = usuarioEmpleadoRepository.findByUsuarioId(idUsuario).orElse(null);
+        UsuarioEmpleado empleado = NegocioActivo.activo() ? null : usuarioEmpleadoRepository.findByUsuarioId(idUsuario).orElse(null);
         List<Trabajo> trabajos;
         boolean soyEmpleado = empleado != null;
 
@@ -577,7 +575,7 @@ public class TrabajoService {
     }
 
     private List<Postulacion> postulacionesConChat(Long idUsuario) {
-        UsuarioEmpleado empleado = usuarioEmpleadoRepository.findByUsuarioId(idUsuario).orElse(null);
+        UsuarioEmpleado empleado = NegocioActivo.activo() ? null : usuarioEmpleadoRepository.findByUsuarioId(idUsuario).orElse(null);
 
         if (empleado != null) {
             return postulacionRepository.findByIdEmpleadoIdAndEstadoPostulacionIn(empleado.getId(), ESTADOS_CON_CHAT);

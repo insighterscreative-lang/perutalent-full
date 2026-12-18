@@ -1,5 +1,6 @@
 package com.INSIGHTERS_PERU.Up.Work.Perusalen.service;
 
+import com.INSIGHTERS_PERU.Up.Work.Perusalen.util.NegocioActivo;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
@@ -111,7 +112,7 @@ public class CalificacionService {
     public CalificacionRequestDTO.Mio mio(Long idUsuario) {
         List<Calificacion> recibidas = calificacionRepository.findByIdCalificadoIdOrderByFechaCalificacionDescIdDesc(idUsuario);
 
-        List<Trabajo> trabajos = usuarioEmpleadoRepository.findByUsuarioId(idUsuario)
+        List<Trabajo> trabajos = (NegocioActivo.activo() ? java.util.Optional.<UsuarioEmpleado>empty() : usuarioEmpleadoRepository.findByUsuarioId(idUsuario))
                 .map(e -> trabajoRepository.findByEmpleadoIdOrderByFechaInicioDesc(e.getId()))
                 .orElseGet(() -> usuarioEmpleadorRepository.findByUsuarioId(idUsuario)
                         .map(e -> trabajoRepository.findByEmpleadorIdOrderByFechaInicioDesc(e.getId()))

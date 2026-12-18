@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { SuscripcionService } from 'src/app/core/services/suscripcion';
-import { OfertaService, PaginaResponse } from 'src/app/core/services/oferta.service';
+import { OfertaService } from 'src/app/core/services/oferta.service';
 import { UsoPlanUsuario } from 'src/app/core/models/suscripcion';
 import { TrabajoPerfil } from 'src/app/core/models/empleador';
 import { Oferta } from 'src/app/core/models/oferta';

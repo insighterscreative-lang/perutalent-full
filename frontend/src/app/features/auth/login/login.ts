@@ -35,14 +35,12 @@ export class Login {
       password: this.password
     }).subscribe({
       next: (res: any) => {
-        console.log('LOGIN RESPONSE:', res);
 
         this.authService.guardarSesion(res.data);
         this.loading = false;
         this.router.navigate([this.authService.esModoNegocio() ? '/empleador/perfil' : '/empleado/perfil']);
       },
       error: (err: any) => {
-        console.error('LOGIN ERROR', err);
 
         this.loading = false;
         this.error = err.error?.message || 'Credenciales inválidas';
@@ -50,18 +48,5 @@ export class Login {
         this.cdr.detectChanges();
       }
     });
-  }
-
-  private tokenTieneRol(token: string, rol: string): boolean {
-    try {
-      const payloadBase64 = token.split('.')[1];
-      const payloadJson = atob(payloadBase64);
-      const payload = JSON.parse(payloadJson);
-
-      return Array.isArray(payload.roles) && payload.roles.includes(rol);
-    } catch (error) {
-      console.error('Error leyendo roles del token:', error);
-      return false;
-    }
   }
 }

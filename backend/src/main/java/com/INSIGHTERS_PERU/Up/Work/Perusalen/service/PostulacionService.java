@@ -20,7 +20,6 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.HabilidadesResponseDTO;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.MiPostulacionResponseDTO;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.PaginaResponseDTO;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.PostulacionResponseDTO;
-import com.INSIGHTERS_PERU.Up.Work.Perusalen.dto.SimpleDTO;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.exception.BadRequestException;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.exception.ConflictException;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.EmpleadoHabilidad;

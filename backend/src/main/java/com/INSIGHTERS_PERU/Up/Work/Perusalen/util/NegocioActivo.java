@@ -10,6 +10,11 @@ public final class NegocioActivo {
 
     private NegocioActivo() {}
 
+    /** La persona está usando Pacta como uno de sus negocios. */
+    public static boolean activo() {
+        return idSolicitado() != null;
+    }
+
     public static Long idSolicitado() {
         if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) {
             return null;

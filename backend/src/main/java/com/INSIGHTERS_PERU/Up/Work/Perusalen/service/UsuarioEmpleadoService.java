@@ -27,7 +27,6 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.EmpleadoModalidad;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Habilidades;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Herramientas;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Modalidad;
-import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.OfertaLaboral;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.Usuario;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.UsuarioEmpleado;
 import com.INSIGHTERS_PERU.Up.Work.Perusalen.repository.CategoriasTrabajosRepository;

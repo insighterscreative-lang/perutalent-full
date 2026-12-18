@@ -1,5 +1,6 @@
 package com.INSIGHTERS_PERU.Up.Work.Perusalen.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +14,10 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.MensajeChat;
 public interface MensajeChatRepository extends JpaRepository<MensajeChat, Long> {
 
     List<MensajeChat> findByPostulacionIdOrderByFechaAscIdAsc(Long idPostulacion);
+
+    /** Últimos mensajes de texto de una persona en el chat, del más nuevo al más antiguo. */
+    List<MensajeChat> findTop15ByPostulacionIdAndAutorIdAndFechaAfterAndTextoIsNotNullOrderByFechaDescIdDesc(
+            Long idPostulacion, Long idAutor, LocalDateTime desde);
 
     Optional<MensajeChat> findFirstByPostulacionIdOrderByFechaDescIdDesc(Long idPostulacion);
 

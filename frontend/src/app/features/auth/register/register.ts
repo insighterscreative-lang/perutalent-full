@@ -94,7 +94,6 @@ export class Register {
       password: this.password
     }).subscribe({
       next: (res: any) => {
-        console.log('LOGIN AUTOMÁTICO RESPONSE:', res);
 
         // Toda cuenta empieza como persona; los perfiles de negocio se crean después desde "Yo".
         this.authService.cambiarModo('persona');
@@ -135,18 +134,5 @@ export class Register {
 
   get passwordValida(): boolean {
     return cumplePoliticaPassword(this.password);
-  }
-
-  private tokenTieneRol(token: string, rol: string): boolean {
-    try {
-      const payloadBase64 = token.split('.')[1];
-      const payloadJson = atob(payloadBase64);
-      const payload = JSON.parse(payloadJson);
-
-      return Array.isArray(payload.roles) && payload.roles.includes(rol);
-    } catch (error) {
-      console.error('Error leyendo roles del token:', error);
-      return false;
-    }
   }
 }

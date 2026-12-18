@@ -131,7 +131,7 @@ const HABLADO = new RegExp(`\\b(?:(${alt(CENTENAS)})(?:\\s+(?:(${alt(DECENAS)})(
 
 /** Números dichos como se hablan (noventa y ocho, quinientos diecinueve) pasan a cifras. */
 function convertirHablados(t: string): string {
-  return t.replace(HABLADO, (m, c, d1, u1, e1, u2, d2, u3, e2) => {
+  return t.replace(HABLADO, (_m, c, d1, u1, e1, u2, d2, u3, e2) => {
     const n = (c ? CENTENAS[c] : 0) + (d1 ? DECENAS[d1] : 0) + (u1 ? UNIDADES[u1] : 0) + (e1 ? ESPECIALES[e1] : 0)
       + (u2 ? UNIDADES[u2] : 0) + (d2 ? DECENAS[d2] : 0) + (u3 ? UNIDADES[u3] : 0) + (e2 ? ESPECIALES[e2] : 0);
     return String(n);
