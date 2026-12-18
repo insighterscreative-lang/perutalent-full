@@ -1,5 +1,5 @@
 import { ChatEnVivoService } from 'src/app/core/services/chat-en-vivo.service';
-import { revisarContacto } from 'src/app/core/utils/filtro-contacto';
+import { OCULTO, analizarMensaje } from 'src/app/core/utils/filtro-contacto';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -101,6 +101,9 @@ export class TrabajosComponent implements OnInit, OnDestroy {
   private subs = new Subscription();
   private sondeo?: Subscription;
   avisoContacto: string | null = null;
+  /** Solo se ocultará un dato: se puede enviar igual. */
+  avisoOculta = false;
+  readonly OCULTO = OCULTO;
   otroEscribiendo = false;
   private timerEscribiendo: ReturnType<typeof setTimeout> | null = null;
 
@@ -178,8 +181,20 @@ export class TrabajosComponent implements OnInit, OnDestroy {
       .slice(-15);
   }
 
+  /** Parte el texto para resaltar lo que Pacta ocultó. */
+  partesTexto(t: string): { oculto: boolean; t: string }[] {
+    const out: { oculto: boolean; t: string }[] = [];
+    t.split(OCULTO).forEach((p, i) => {
+      if (i > 0) out.push({ oculto: true, t: OCULTO });
+      if (p) out.push({ oculto: false, t: p });
+    });
+    return out;
+  }
+
   alEscribir(texto: string): void {
-    this.avisoContacto = revisarContacto(texto, true, this.misRecientes());
+    const a = texto.trim() ? analizarMensaje(texto, true, this.misRecientes()) : null;
+    this.avisoOculta = a?.accion === 'ocultar';
+    this.avisoContacto = a && a.accion !== 'enviar' ? a.motivo : null;
     if (this.idSeleccionado && texto.trim()) this.chatEnVivo.escribiendo(this.idSeleccionado);
   }
 
@@ -374,15 +389,19 @@ export class TrabajosComponent implements OnInit, OnDestroy {
     if (!this.idSeleccionado || this.enviando) return;
     const texto = this.textoMensaje.trim();
     if (!texto && !this.archivoMensaje) return;
-    if (this.avisoContacto) return;
+    if (this.avisoContacto && !this.avisoOculta) return;
     this.enviando = true;
     this.trabajos.enviarMensaje(this.idSeleccionado, texto, this.archivoMensaje).subscribe({
       next: m => {
         this.mensajes = [...this.mensajes, m];
         this.textoMensaje = '';
         this.avisoContacto = null;
+        this.avisoOculta = false;
         this.archivoMensaje = null;
         this.enviando = false;
+        if (m.texto?.includes(OCULTO)) {
+          this.errorDetalle = 'Se ocultó un dato de contacto. Si vuelve a pasar, tu cuenta pasará a revisión del equipo de Pacta.';
+        }
         const item = this.bandeja.find(i => i.idPostulacion === this.idSeleccionado);
         if (item) {
           item.ultimoMensaje = m.texto || ('Archivo: ' + m.archivoNombre);

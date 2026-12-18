@@ -47,20 +47,31 @@ public class ControlContactoService {
     }
 
     /** Lanza un error si el texto tiene datos de contacto. Registra la infracción antes. */
-    public void controlar(Usuario usuario, Long idPostulacion, String lugar, String texto, List<String> recientes, boolean conDireccion) {
+    /**
+     * Revisa un mensaje del chat. Si solo trae un dato suelto (teléfono, correo, enlace, usuario), lo devuelve con ese
+     * dato oculto y cuenta como oportunidad; si hay intención de salir de Pacta, no se envía.
+     */
+    public String filtrarChat(Usuario usuario, Long idPostulacion, String texto, List<String> recientes) {
         verificarActivo(usuario);
-        Optional<String> motivo = filtro.revisar(texto, recientes == null ? List.of() : recientes, conDireccion);
-        if (motivo.isEmpty()) {
-            return;
+        FiltroContactoService.Analisis a = filtro.analizar(texto, recientes == null ? List.of() : recientes, true);
+        switch (a.accion()) {
+            case "enviar":
+                return texto;
+            case "ocultar":
+                contarInfraccion(usuario, idPostulacion, "chat", a.motivo(), texto);
+                return a.texto();
+            default:
+                controlar(usuario, idPostulacion, "chat", texto, recientes, true);
+                return texto;
         }
-        if (FiltroContactoService.esLeve(motivo.get())) {
-            throw new BadRequestException("No se envió: parece " + motivo.get() + ". "
-                    + "En Pacta todo se coordina dentro de la plataforma.");
-        }
+    }
+
+    /** Registra la oportunidad usada; si es la segunda, suspende la cuenta, avisa al equipo y corta el envío. */
+    private void contarInfraccion(Usuario usuario, Long idPostulacion, String lugar, String motivo, String texto) {
         TransactionTemplate nueva = new TransactionTemplate(transactionManager);
         nueva.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         long total = nueva.execute(st -> {
-            registrar(usuario, idPostulacion, lugar, motivo.get(), texto);
+            registrar(usuario, idPostulacion, lugar, motivo, texto);
             long n = infraccionRepository.countByUsuarioId(usuario.getId());
             if (n >= LIMITE) {
                 suspender(usuario);
@@ -71,6 +82,19 @@ public class ControlContactoService {
             avisarEquipo(usuario);
             throw new ForbiddenException("Volviste a intentar compartir datos de contacto. Tu cuenta quedó en revisión y el equipo de Pacta revisará el caso.");
         }
+    }
+
+    public void controlar(Usuario usuario, Long idPostulacion, String lugar, String texto, List<String> recientes, boolean conDireccion) {
+        verificarActivo(usuario);
+        Optional<String> motivo = filtro.revisar(texto, recientes == null ? List.of() : recientes, conDireccion);
+        if (motivo.isEmpty()) {
+            return;
+        }
+        if (FiltroContactoService.esLeve(motivo.get())) {
+            throw new BadRequestException("No se envió: parece " + motivo.get() + ". "
+                    + "En Pacta todo se coordina dentro de la plataforma.");
+        }
+        contarInfraccion(usuario, idPostulacion, lugar, motivo.get(), texto);
         throw new BadRequestException(
                 "No se envió: parece que incluye " + motivo.get() + ". En Pacta todo se coordina y se paga dentro de la plataforma"
                 + (FiltroContactoService.MOTIVO_DIRECCION.equals(motivo.get()) ? "; si el trabajo es presencial, la dirección va en el contrato" : "")

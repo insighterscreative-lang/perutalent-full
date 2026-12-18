@@ -68,10 +68,18 @@ public class FiltroContactoService {
 
     private static final List<String> REDES_LARGAS = List.of(
             "whatsapp", "whatsap", "watsap", "wasap", "wassap", "guasap", "wazap", "whats", "wasa", "wassa", "wasza", "uatsap", "uasap", "wtsp", "wsap", "wapp", "wats",
-            "telegram", "instagram", "facebook", "messenger", "tiktok", "discord", "skype",
-            "linkedin", "snapchat", "twitter", "gmail", "hotmail", "outlook", "yahoo", "icloud", "signal");
+            "telegram", "messenger", "discord", "skype", "gmail", "hotmail", "outlook", "yahoo", "icloud", "signal");
+    /** Redes que se pueden nombrar por trabajo (post para Instagram); solo bloquean con intención de contacto. */
+    private static final String SOCIALES = "(instagram|insta|ig|facebook|face|feis|fbk|fb|tiktok|tik\\s*tok|linkedin|twitter|tuiter|threads|snapchat|youtube|pinterest|x)";
+    private static final Pattern SOCIAL_INTENCION = Pattern.compile(
+            
+  "\\b(mi|tu|su|nuestro|nuestra)\\s+(cuenta\\s+de\\s+|perfil\\s+de\\s+|usuario\\s+de\\s+)?" + SOCIALES + "\\b"
+            + "|\\b(en|por|al)\\s+(mi|tu)\\s+" + SOCIALES + "\\b"
+            + "|\\b(busca|sigue|agrega|escribe|habla|manda|ubica|encuentra|contacta|stalkea|siga|agregue|escriba|hable)(me|nos)\\s+(\\w+\\s+){0,2}(en|por|al)\\s+(el\\s+|la\\s+)?" + SOCIALES + "\\b"
+            + "|\\b" + SOCIALES + "\\s*:\\s*\\S+"
+            + "|\\b(te\\s+)?sig(o|ueme|amonos)\\s+en\\b");
     private static final Pattern REDES_CORTAS = Pattern.compile(
-            "\\b(face|feis|fbk|twitter|tuiter|threads|kontactame|kontacto|guasa|guasapp?|wsp|wpp|wa|insta|ig|fb|tg|correo|email|e-mail|mail|telf|tlf|llamame|escribeme|escribime|agregame|contactame|whatsapeame|marcame)\\b");
+            "\\b(kontactame|kontacto|guasa|guasapp?|wsp|wpp|wa|tg|correo|email|e-mail|mail|telf|tlf|llamame|escribeme|escribime|agregame|contactame|whatsapeame|marcame)\\b");
     private static final Pattern FRASE_CONTACTO = Pattern.compile(
             "\\b(mi|tu|su|al|te paso|pasame|pasa|dame|manda|mandame|envia|enviame)\\s+(numero|nro|celular|celu|cel|telefono|tele|fono|movil|wsp|whatsapp|correo|email|insta|ig|usuario|user|perfil|arroba|contacto)\\b"
             + "|\\b(red|app|aplicacion)(\\s+social)?\\s+(del|de\\s+la|de\\s+los|de)\\s+(pajar\\w*|camar\\w*|corazon\\w*|foto\\w*|mensaj\\w*|chat\\w*|video\\w*|telefon\\w*|verde|azul|celeste)"
@@ -81,10 +89,12 @@ public class FiltroContactoService {
             + "|\\b(hablemos|conversemos|sigamos|seguimos|coordinemos|coordinamos|hablamos|conversamos)\\s+(por|x|en|fuera|afuera)\\b"
             + "|\\b(por|x)\\s+(fuera|afuera|privado|interno|otro\\s+lado|otra\\s+app|otro\\s+medio)\\b|\\bfuera\\s+de\\s+(pacta|la\\s+(app|pagina|plataforma))\\b");
     private static final Pattern PAGO = Pattern.compile(
-            "\\b(bcp|interbank|bbva|scotiabank|scotia|banbif|pichincha|mibanco|bn|banco\\s+(de\\s+credito|de\\s+la\\s+nacion|continental|falabella|ripley|azteca)|caja\\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica)|depositame|depositarte|deposito\\s+a\\s+tu|transfiereme|transferirte|te\\s+transfiero|te\\s+deposito|yape|yapeo|yapear|yapeame|plin|plinear|tunki|lukita|agora|bim|paypal|western(\\s*union)?|moneygram|cash|binance|cripto|usdt"
+            "\\b(depositame|depositarte|deposito\\s+a\\s+tu|transfiereme|transferirte|te\\s+transfiero|te\\s+deposito|yape|yapeo|yapear|yapeame|plin|plinear|tunki|lukita|agora|bim|paypal|western(\\s*union)?|moneygram|binance|cripto|usdt"
             + "|cuenta\\s+(bancaria|de\\s+ahorros|corriente|interbancaria)|cci|nro\\s+de\\s+cuenta|numero\\s+de\\s+cuenta"
             + "|transferencia\\s+directa|deposito\\s+directo|pago\\s+directo|te\\s+pago\\s+(directo|aparte|por\\s+fuera)"
-            + "|en\\s+efectivo|efectivo)\\b");
+            + "|(pag\\w*|cobr\\w*|doy|das|dar|recibo|acepto)\\s+(\\w+\\s+)?(en\\s+)?(efectivo|cash)"
+            + "|(deposit\\w*|transfi\\w*|abon\\w*|yape\\w*|plin\\w*|pag\\w*|cuenta|cta|cci|envi\\w*|manda\\w*)\\s+(\\w+\\s+){0,3}(al|a\\s+mi|a\\s+tu|en|por|del|de)\\s+(el\\s+|mi\\s+|tu\\s+)?(bcp|interbank|bbva|scotiabank|scotia|banbif|pichincha|mibanco|bn|banco\\s+(de\\s+credito|de\\s+la\\s+nacion|continental|falabella|ripley|azteca)|caja\\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica))"
+            + "|(bcp|interbank|bbva|scotiabank|scotia|banbif|pichincha|mibanco|bn|banco\\s+(de\\s+credito|de\\s+la\\s+nacion|continental|falabella|ripley|azteca)|caja\\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica))\\s*:?\\s*(cuenta|cta|cci|ahorros|\\d+))\\b");
     private static final Pattern FUERA = Pattern.compile(
             "\\bsin\\s+(comision|intermediari\\w*|pacta)\\b"
             + "|\\b(evitar|evitemos|evitamos|ahorrar|ahorramos|ahorrarnos|ahorremos|saltar|saltarnos|saltemos)\\s+(nos\\s+)?(la\\s+|lo\\s+de\\s+|el\\s+)?(comision|pacta|cobro|fee)\\b"
@@ -237,6 +247,7 @@ public class FiltroContactoService {
     }
 
     private boolean contieneRed(String t) {
+        if (SOCIAL_INTENCION.matcher(t).find()) return true;
         if (REDES_CORTAS.matcher(t).find() || FRASE_CONTACTO.matcher(t).find()) {
             return true;
         }
@@ -466,4 +477,116 @@ public class FiltroContactoService {
         return letras.length() <= 3;
     }
 
+
+    public static final String OCULTO = "(oculto por Pacta)";
+
+    /** enviar: pasa tal cual; ocultar: sale con los datos tapados; frenar: no sale ni cuenta; bloquear: no sale y cuenta. */
+    public record Analisis(String accion, String motivo, String texto) {
+        public boolean cuenta() {
+            return "ocultar".equals(accion) || "bloquear".equals(accion);
+        }
+    }
+
+    /** Decide qué pasa con un mensaje: se envía, se envía con datos ocultos, se frena o se bloquea. */
+    public Analisis analizar(String texto, List<String> recientes, boolean conDireccion) {
+        Optional<String> m = revisar(texto, recientes, conDireccion);
+        if (m.isEmpty()) return new Analisis("enviar", null, texto);
+        String motivo = m.get();
+        if (esLeve(motivo)) return new Analisis("frenar", motivo, texto);
+        String t = normalizar(texto);
+        boolean dato = MOTIVO_TELEFONO.equals(motivo) || MOTIVO_CORREO.equals(motivo) || MOTIVO_ENLACE.equals(motivo) || MOTIVO_RED.equals(motivo);
+        if (dato && !hayIntencion(t, conDireccion)) {
+            List<int[]> ts = tramos(base(texto));
+            if (!ts.isEmpty()) {
+                StringBuilder out = new StringBuilder(texto);
+                for (int k = ts.size() - 1; k >= 0; k--) out.replace(ts.get(k)[0], ts.get(k)[1], OCULTO);
+                String oculto = out.toString();
+                if (revisar(oculto.replace(OCULTO, " "), List.of(), conDireccion).isEmpty()) {
+                    return new Analisis("ocultar", motivo, oculto);
+                }
+            }
+        }
+        return new Analisis("bloquear", motivo, texto);
+    }
+
+    /** Misma longitud que el original: minúsculas y sin tildes, letra por letra. */
+    private static String base(String t) {
+        StringBuilder sb = new StringBuilder();
+        t.codePoints().forEach(cp -> {
+            String ch = new String(Character.toChars(cp));
+            String b = Normalizer.normalize(ch.toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+            sb.append(b.length() == ch.length() ? b : ch);
+        });
+        return sb.toString();
+    }
+
+    private static final java.util.Set<String> CONECTORES = java.util.Set.of("y", "mil", "un", "una");
+    private static final Pattern TOKEN_TRAMO = Pattern.compile("[a-z0-9]+|[^a-z0-9]+");
+    private static final Pattern ALFANUM = Pattern.compile("[a-z0-9]");
+
+    private static boolean esPalabraNumero(String t) {
+        if (t.chars().anyMatch(Character::isDigit)) return SOLO_PARECIDAS.matcher(t).matches();
+        return NUMEROS.containsKey(t) || CENTENAS.containsKey(t) || DECENAS.containsKey(t) || ESPECIALES.containsKey(t)
+                || UNIDADES.containsKey(t) || CONECTORES.contains(t) || PEGADOS.matcher(t).matches();
+    }
+
+    /** Tramos de números (en cifras, palabras o letras que parecen números) que forman un teléfono o una cuenta. */
+    private List<int[]> tramosNumericos(String b) {
+        List<int[]> toks = new java.util.ArrayList<>();
+        List<String> txt = new java.util.ArrayList<>();
+        Matcher m = TOKEN_TRAMO.matcher(b);
+        while (m.find()) { toks.add(new int[] { m.start(), m.end() }); txt.add(m.group()); }
+        List<int[]> out = new java.util.ArrayList<>();
+        int i = 0;
+        while (i < toks.size()) {
+            String ti = txt.get(i);
+            if (!ALFANUM.matcher(ti).find() || !esPalabraNumero(ti) || CONECTORES.contains(ti)) { i++; continue; }
+            int j = i, fin = i;
+            while (j + 1 < toks.size()) {
+                String sep = txt.get(j + 1);
+                if (ALFANUM.matcher(sep).find()) {
+                    if (esPalabraNumero(sep)) { j++; if (!CONECTORES.contains(sep)) fin = j; continue; }
+                    break;
+                }
+                if (sep.length() > 3 || sep.contains("\n")) break;
+                if (j + 2 < toks.size() && esPalabraNumero(txt.get(j + 2))) { j += 2; if (!CONECTORES.contains(txt.get(j))) fin = j; continue; }
+                break;
+            }
+            String tramo = b.substring(toks.get(i)[0], toks.get(fin)[1]);
+            String limpio = limpiarNoContacto(tramo);
+            if (maxDigitos(limpio) >= 7 || pareceCelular(limpio) || digitos(limpio).length() >= 9) {
+                out.add(new int[] { toks.get(i)[0], toks.get(fin)[1] });
+            }
+            i = fin + 1;
+        }
+        return out;
+    }
+
+    private List<int[]> tramos(String b) {
+        List<int[]> out = new java.util.ArrayList<>();
+        for (Pattern p : List.of(CORREO, URL, PUNTO_COM, ARROBA_USUARIO)) {
+            Matcher m = p.matcher(b);
+            while (m.find()) {
+                int k = 0;
+                while (k < m.group().length() && Character.isWhitespace(m.group().charAt(k))) k++;
+                out.add(new int[] { m.start() + k, m.end() });
+            }
+        }
+        out.addAll(tramosNumericos(b));
+        out.sort((x, y) -> x[0] - y[0]);
+        List<int[]> unidos = new java.util.ArrayList<>();
+        for (int[] t : out) {
+            int[] u = unidos.isEmpty() ? null : unidos.get(unidos.size() - 1);
+            if (u != null && t[0] <= u[1]) u[1] = Math.max(u[1], t[1]); else unidos.add(new int[] { t[0], t[1] });
+        }
+        return unidos;
+    }
+
+    /** Hay intención de salir de Pacta, más allá de un dato suelto. */
+    private boolean hayIntencion(String t, boolean conDireccion) {
+        return FRASE_CONTACTO.matcher(t).find() || SOCIAL_INTENCION.matcher(t).find() || REDES_CORTAS.matcher(t).find()
+                || FUERA.matcher(t).find() || PAGO.matcher(t).find() || PAGO.matcher(numerosComoLetras(t)).find()
+                || (conDireccion && DIRECCION.matcher(limpiarNoContacto(t)).find())
+                || contieneRed(t.replaceAll("@\\s*[a-z0-9._]{3,}", " "));
+    }
 }

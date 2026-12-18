@@ -549,6 +549,19 @@
   font-weight: 700;
 }
 
+.aviso-contacto.suave {
+  background: var(--pt-chip-bg);
+  color: var(--pt-ink);
+}
+
+.burbuja .oculto {
+  padding: 0 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .escribir textarea.pt-campo.con-aviso {
   border-color: var(--pt-no-ink);
 }

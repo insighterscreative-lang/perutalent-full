@@ -204,7 +204,7 @@ public class TrabajoService {
         if (recientes.size() > 15) {
             recientes = recientes.subList(recientes.size() - 15, recientes.size());
         }
-        controlContacto.controlar(autor, idPostulacion, "chat", limpio, recientes, true);
+        String textoFinal = limpio.isEmpty() ? limpio : controlContacto.filtrarChat(autor, idPostulacion, limpio, recientes);
         if (conArchivo) {
             controlContacto.controlar(autor, idPostulacion, "nombre de archivo", nombreArchivo(archivo), List.of(), false);
         }
@@ -212,7 +212,7 @@ public class TrabajoService {
         MensajeChat mensaje = new MensajeChat();
         mensaje.setPostulacion(postulacion);
         mensaje.setAutor(autor);
-        mensaje.setTexto(limpio.isEmpty() ? null : limpio);
+        mensaje.setTexto(textoFinal.isEmpty() ? null : textoFinal);
         mensaje.setFecha(FechaPeru.ahora());
         mensaje.setLeido(false);
 

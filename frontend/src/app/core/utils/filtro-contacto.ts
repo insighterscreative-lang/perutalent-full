@@ -24,9 +24,16 @@ const ARROBA_USUARIO = /(^|\s)@\s*[a-z0-9._]{3,}|\barroba\s+[a-z0-9._]{3,}/;
 
 const REDES_LARGAS = [
   'whatsapp', 'whatsap', 'watsap', 'wasap', 'wassap', 'guasap', 'wazap', 'whats', 'wasa', 'wassa', 'wasza', 'uatsap', 'uasap', 'wtsp', 'wsap', 'wapp', 'wats',
-  'telegram', 'instagram', 'facebook', 'messenger', 'tiktok', 'discord', 'skype',
-  'linkedin', 'snapchat', 'twitter', 'gmail', 'hotmail', 'outlook', 'yahoo', 'icloud', 'signal'];
-const REDES_CORTAS = /\b(face|feis|fbk|twitter|tuiter|threads|kontactame|kontacto|guasa|guasapp?|wsp|wpp|wa|insta|ig|fb|tg|correo|email|e-mail|mail|telf|tlf|llamame|escribeme|escribime|agregame|contactame|whatsapeame|marcame)\b/;
+  'telegram', 'messenger', 'discord', 'skype', 'gmail', 'hotmail', 'outlook', 'yahoo', 'icloud', 'signal'];
+/** Redes que se pueden nombrar por trabajo (post para Instagram); solo bloquean con intención de contacto. */
+const SOCIALES = '(instagram|insta|ig|facebook|face|feis|fbk|fb|tiktok|tik\\s*tok|linkedin|twitter|tuiter|threads|snapchat|youtube|pinterest|x)';
+const SOCIAL_INTENCION = new RegExp(
+  '\\b(mi|tu|su|nuestro|nuestra)\\s+(cuenta\\s+de\\s+|perfil\\s+de\\s+|usuario\\s+de\\s+)?' + SOCIALES + '\\b'
+  + '|\\b(en|por|al)\\s+(mi|tu)\\s+' + SOCIALES + '\\b'
+  + '|\\b(busca|sigue|agrega|escribe|habla|manda|ubica|encuentra|contacta|stalkea|siga|agregue|escriba|hable)(me|nos)\\s+(\\w+\\s+){0,2}(en|por|al)\\s+(el\\s+|la\\s+)?' + SOCIALES + '\\b'
+  + '|\\b' + SOCIALES + '\\s*:\\s*\\S+'
+  + '|\\b(te\\s+)?sig(o|ueme|amonos)\\s+en\\b');
+const REDES_CORTAS = /\b(kontactame|kontacto|guasa|guasapp?|wsp|wpp|wa|tg|correo|email|e-mail|mail|telf|tlf|llamame|escribeme|escribime|agregame|contactame|whatsapeame|marcame)\b/;
 const FRASE_CONTACTO = new RegExp(
   '\\b(mi|tu|su|al|te paso|pasame|pasa|dame|manda|mandame|envia|enviame)\\s+(numero|nro|celular|celu|cel|telefono|tele|fono|movil|wsp|whatsapp|correo|email|insta|ig|usuario|user|perfil|arroba|contacto)\\b'
   + '|\\b(red|app|aplicacion)(\\s+social)?\\s+(del|de\\s+la|de\\s+los|de)\\s+(pajar\\w*|camar\\w*|corazon\\w*|foto\\w*|mensaj\\w*|chat\\w*|video\\w*|telefon\\w*|verde|azul|celeste)'
@@ -36,10 +43,12 @@ const FRASE_CONTACTO = new RegExp(
   + '|\\b(hablemos|conversemos|sigamos|seguimos|coordinemos|coordinamos|hablamos|conversamos)\\s+(por|x|en|fuera|afuera)\\b'
   + '|\\b(por|x)\\s+(fuera|afuera|privado|interno|otro\\s+lado|otra\\s+app|otro\\s+medio)\\b|\\bfuera\\s+de\\s+(pacta|la\\s+(app|pagina|plataforma))\\b');
 const PAGO = new RegExp(
-  '\\b(bcp|interbank|bbva|scotiabank|scotia|banbif|pichincha|mibanco|bn|banco\\s+(de\\s+credito|de\\s+la\\s+nacion|continental|falabella|ripley|azteca)|caja\\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica)|depositame|depositarte|deposito\\s+a\\s+tu|transfiereme|transferirte|te\\s+transfiero|te\\s+deposito|yape|yapeo|yapear|yapeame|plin|plinear|tunki|lukita|agora|bim|paypal|western(\\s*union)?|moneygram|cash|binance|cripto|usdt'
+  '\\b(depositame|depositarte|deposito\\s+a\\s+tu|transfiereme|transferirte|te\\s+transfiero|te\\s+deposito|yape|yapeo|yapear|yapeame|plin|plinear|tunki|lukita|agora|bim|paypal|western(\\s*union)?|moneygram|binance|cripto|usdt'
   + '|cuenta\\s+(bancaria|de\\s+ahorros|corriente|interbancaria)|cci|nro\\s+de\\s+cuenta|numero\\s+de\\s+cuenta'
   + '|transferencia\\s+directa|deposito\\s+directo|pago\\s+directo|te\\s+pago\\s+(directo|aparte|por\\s+fuera)'
-  + '|en\\s+efectivo|efectivo)\\b');
+  + '|(pag\\w*|cobr\\w*|doy|das|dar|recibo|acepto)\\s+(\\w+\\s+)?(en\\s+)?(efectivo|cash)'
+  + '|(deposit\\w*|transfi\\w*|abon\\w*|yape\\w*|plin\\w*|pag\\w*|cuenta|cta|cci|envi\\w*|manda\\w*)\\s+(\\w+\\s+){0,3}(al|a\\s+mi|a\\s+tu|en|por|del|de)\\s+(el\\s+|mi\\s+|tu\\s+)?(bcp|interbank|bbva|scotiabank|scotia|banbif|pichincha|mibanco|bn|banco\\s+(de\\s+credito|de\\s+la\\s+nacion|continental|falabella|ripley|azteca)|caja\\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica))'
+  + '|(bcp|interbank|bbva|scotiabank|scotia|banbif|pichincha|mibanco|bn|banco\\s+(de\\s+credito|de\\s+la\\s+nacion|continental|falabella|ripley|azteca)|caja\\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica))\\s*:?\\s*(cuenta|cta|cci|ahorros|\\d+))\\b');
 const FUERA = new RegExp(
   '\\bsin\\s+(comision|intermediari\\w*|pacta)\\b'
   + '|\\b(evitar|evitemos|evitamos|ahorrar|ahorramos|ahorrarnos|ahorremos|saltar|saltarnos|saltemos)\\s+(nos\\s+)?(la\\s+|lo\\s+de\\s+|el\\s+)?(comision|pacta|cobro|fee)\\b'
@@ -97,7 +106,7 @@ function numerosComoLetras(t: string): string {
 }
 
 function contieneRed(t: string): boolean {
-  if (REDES_CORTAS.test(t) || FRASE_CONTACTO.test(t)) return true;
+  if (REDES_CORTAS.test(t) || FRASE_CONTACTO.test(t) || SOCIAL_INTENCION.test(t)) return true;
   const soloLetras = t
     .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a')
     .replace(/5/g, 's').replace(/7/g, 't').replace(/@/g, 'a').replace(/\$/g, 's')
@@ -303,4 +312,92 @@ export function revisarContacto(texto: string, conDireccion = true, recientes: s
   }
   if (conDireccion && DIRECCION.test(sinFechas)) return MOTIVOS_CONTACTO.direccion;
   return null;
+}
+
+export const OCULTO = '(oculto por Pacta)';
+
+export interface Analisis {
+  /** enviar: pasa tal cual; ocultar: sale con los datos tapados; frenar: no sale ni cuenta; bloquear: no sale y cuenta. */
+  accion: 'enviar' | 'ocultar' | 'frenar' | 'bloquear';
+  motivo: string | null;
+  texto: string;
+}
+
+/** Misma longitud que el original: minúsculas y sin tildes, letra por letra. */
+function base(t: string): string {
+  let out = '';
+  for (const ch of t) {
+    const b = ch.toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '');
+    out += b.length === ch.length ? b : ch;
+  }
+  return out;
+}
+
+const PALABRAS_NUMERO = new Set([...Object.keys(NUMEROS), ...Object.keys(CENTENAS), ...Object.keys(DECENAS),
+  ...Object.keys(ESPECIALES), ...Object.keys(UNIDADES), 'y', 'mil']);
+const CONECTORES = new Set(['y', 'mil', 'un', 'una']);
+
+/** Tramos de números (en cifras, palabras o letras que parecen números) que forman un teléfono o una cuenta. */
+function tramosNumericos(b: string): [number, number][] {
+  const toks = [...b.matchAll(/[a-z0-9]+|[^a-z0-9]+/g)].map(m => ({ s: m.index!, e: m.index! + m[0].length, t: m[0] }));
+  const esNum = (t: string) => /\d/.test(t) ? /^[0-9oqilzeahsgtb]+$/.test(t) : PALABRAS_NUMERO.has(t) || PEGADOS.test(t) && !(PEGADOS.lastIndex = 0);
+  const out: [number, number][] = [];
+  let i = 0;
+  while (i < toks.length) {
+    if (!/[a-z0-9]/.test(toks[i].t) || !esNum(toks[i].t) || CONECTORES.has(toks[i].t)) { i++; continue; }
+    let j = i, fin = i;
+    while (j + 1 < toks.length) {
+      const sep = toks[j + 1];
+      if (/[a-z0-9]/.test(sep.t)) { if (esNum(sep.t)) { j++; if (!CONECTORES.has(sep.t)) fin = j; continue; } break; }
+      if (sep.t.length > 3 || /[\n]/.test(sep.t)) break;
+      if (j + 2 < toks.length && esNum(toks[j + 2].t)) { j += 2; if (!CONECTORES.has(toks[j].t)) fin = j; continue; }
+      break;
+    }
+    const tramo = b.slice(toks[i].s, toks[fin].e);
+    const limpio = limpiarNoContacto(tramo);
+    if (maxDigitos(limpio) >= 7 || pareceCelular(limpio) || digitos(limpio).length >= 9) out.push([toks[i].s, toks[fin].e]);
+    i = fin + 1;
+  }
+  return out;
+}
+
+function tramos(b: string): [number, number][] {
+  const out: [number, number][] = [];
+  const agregar = (re: RegExp) => { for (const m of b.matchAll(new RegExp(re.source, 'g'))) { const k = m[0].search(/\S/); out.push([m.index! + Math.max(k, 0), m.index! + m[0].length]); } };
+  agregar(CORREO); agregar(URL); agregar(PUNTO_COM); agregar(ARROBA_USUARIO);
+  out.push(...tramosNumericos(b));
+  out.sort((x, y) => x[0] - y[0]);
+  const unidos: [number, number][] = [];
+  for (const t of out) {
+    const u = unidos[unidos.length - 1];
+    if (u && t[0] <= u[1]) u[1] = Math.max(u[1], t[1]); else unidos.push([...t] as [number, number]);
+  }
+  return unidos;
+}
+
+/** Hay intención de salir de Pacta, más allá de un dato suelto. */
+function hayIntencion(t: string, conDireccion: boolean): boolean {
+  return FRASE_CONTACTO.test(t) || SOCIAL_INTENCION.test(t) || REDES_CORTAS.test(t) || FUERA.test(t)
+    || PAGO.test(t) || PAGO.test(numerosComoLetras(t)) || (conDireccion && DIRECCION.test(limpiarNoContacto(t)))
+    || contieneRed(t.replace(/@\s*[a-z0-9._]{3,}/g, ' '));
+}
+
+/** Decide qué pasa con un mensaje: se envía, se envía con datos ocultos, se frena o se bloquea. */
+export function analizarMensaje(texto: string, conDireccion = true, recientes: string[] = []): Analisis {
+  const motivo = revisarContacto(texto, conDireccion, recientes);
+  if (!motivo) return { accion: 'enviar', motivo: null, texto };
+  if (MOTIVOS_LEVES.includes(motivo)) return { accion: 'frenar', motivo, texto };
+  const t = normalizar(texto);
+  const datos = [MOTIVOS_CONTACTO.telefono, MOTIVOS_CONTACTO.correo, MOTIVOS_CONTACTO.enlace, MOTIVOS_CONTACTO.red];
+  if (datos.includes(motivo) && !hayIntencion(t, conDireccion)) {
+    const b = base(texto);
+    const ts = tramos(b);
+    if (ts.length) {
+      let out = texto;
+      for (const [s, e] of [...ts].reverse()) out = out.slice(0, s) + OCULTO + out.slice(e);
+      const resto = revisarContacto(out.split(OCULTO).join(' '), conDireccion, []);
+      if (!resto) return { accion: 'ocultar', motivo, texto: out };
+    }
+  }
+  return { accion: 'bloquear', motivo, texto };
 }
