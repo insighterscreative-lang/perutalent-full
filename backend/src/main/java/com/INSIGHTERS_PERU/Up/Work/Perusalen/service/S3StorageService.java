@@ -27,7 +27,7 @@ public class S3StorageService {
     private static final java.util.Set<String> EXTENSIONES_GENERALES = java.util.Set.of(
             ".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif",
             ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
-            ".txt", ".csv", ".zip", ".mp4", ".mov", ".psd", ".ai", ".svg"
+            ".txt", ".csv", ".zip", ".mp4", ".mov", ".webm", ".m4v", ".psd", ".ai", ".svg"
     );
 
     private final S3Client s3Client;
@@ -181,7 +181,7 @@ public class S3StorageService {
                 : "";
 
         if (!EXTENSIONES_GENERALES.contains(extension)) {
-            throw new BadRequestException("Formato no permitido. Usa PDF, imágenes, documentos de Office, ZIP o video MP4.");
+            throw new BadRequestException("Formato no permitido. Usa PDF, imágenes, documentos de Office, ZIP o video (MP4, MOV o WEBM).");
         }
 
         String fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
