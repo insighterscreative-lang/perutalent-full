@@ -13,6 +13,11 @@ import com.INSIGHTERS_PERU.Up.Work.Perusalen.model.entity.MensajeChat;
 
 public interface MensajeChatRepository extends JpaRepository<MensajeChat, Long> {
 
+    /** Solo el texto de los mensajes de un autor en una conversación, del más antiguo al más nuevo. */
+    @Query("select m.texto from MensajeChat m where m.postulacion.id = :idPostulacion and m.autor.id = :idAutor "
+            + "and m.texto is not null order by m.fecha asc, m.id asc")
+    List<String> textosDelAutor(@Param("idPostulacion") Long idPostulacion, @Param("idAutor") Long idAutor);
+
     List<MensajeChat> findByPostulacionIdOrderByFechaAscIdAsc(Long idPostulacion);
 
     /** Últimos mensajes de texto de una persona en el chat, del más nuevo al más antiguo. */

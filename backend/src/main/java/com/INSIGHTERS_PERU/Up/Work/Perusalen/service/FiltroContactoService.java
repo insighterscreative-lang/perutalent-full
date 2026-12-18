@@ -124,6 +124,11 @@ public class FiltroContactoService {
      * @param conDireccion si se debe bloquear también direcciones
      */
     public Optional<String> revisar(String texto, List<String> recientes, boolean conDireccion) {
+        return revisar(texto, recientes, conDireccion, List.of());
+    }
+
+    /** @param historial todos los textos del mismo autor en la conversación, sin límite de tiempo (memoria larga) */
+    public Optional<String> revisar(String texto, List<String> recientes, boolean conDireccion, List<String> historial) {
         if (texto == null || texto.isBlank()) {
             return Optional.empty();
         }
@@ -168,6 +173,9 @@ public class FiltroContactoService {
             int partes = numeroEnPartes(sinFechas, recientes);
             if (partes == 2) return Optional.of(MOTIVO_TELEFONO);
             if (partes == 1) return Optional.of(MOTIVO_NUMERO_EN_PARTES);
+        }
+        if (!historial.isEmpty() && esParteDeNumero(sinFechas) && numeroEnHistorial(sinFechas, historial)) {
+            return Optional.of(MOTIVO_NUMERO_EN_PARTES);
         }
         if (conDireccion && DIRECCION.matcher(sinFechas).find()) {
             return Optional.of(MOTIVO_DIRECCION);
@@ -469,6 +477,28 @@ public class FiltroContactoService {
     }
 
     /** Mensaje que es solo una parte de un número (aunque sea un solo dígito). */
+    /**
+     * Memoria larga: pedazos de número sueltos de toda la conversación, sin límite de tiempo. Si con el actual
+     * completan 9 cifras que empiezan con 9, el mensaje se frena (no sale ni cuenta como oportunidad).
+     */
+    private boolean numeroEnHistorial(String actual, List<String> historial) {
+        List<String> partes = new java.util.ArrayList<>();
+        for (String r : historial) {
+            String rn = limpiarNoContacto(normalizar(r));
+            if (esParteDeNumero(rn)) partes.add(digitos(rn));
+        }
+        partes.add(digitos(actual));
+        StringBuilder junto = new StringBuilder();
+        int n = 0;
+        for (int i = partes.size() - 1; i >= 0; i--) {
+            if (partes.get(i).length() > 4) break;
+            junto.insert(0, partes.get(i));
+            n++;
+            if (junto.length() >= 9) return n >= 3 && junto.charAt(junto.length() - 9) == '9';
+        }
+        return false;
+    }
+
     private static boolean esParteDeNumero(String t) {
         String d = digitos(t);
         if (d.isEmpty()) return false;
@@ -489,7 +519,11 @@ public class FiltroContactoService {
 
     /** Decide qué pasa con un mensaje: se envía, se envía con datos ocultos, se frena o se bloquea. */
     public Analisis analizar(String texto, List<String> recientes, boolean conDireccion) {
-        Optional<String> m = revisar(texto, recientes, conDireccion);
+        return analizar(texto, recientes, conDireccion, List.of());
+    }
+
+    public Analisis analizar(String texto, List<String> recientes, boolean conDireccion, List<String> historial) {
+        Optional<String> m = revisar(texto, recientes, conDireccion, historial);
         if (m.isEmpty()) return new Analisis("enviar", null, texto);
         String motivo = m.get();
         if (esLeve(motivo)) return new Analisis("frenar", motivo, texto);

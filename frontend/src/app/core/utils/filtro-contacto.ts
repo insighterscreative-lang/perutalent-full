@@ -263,6 +263,28 @@ function numeroEnPartes(actual: string, recientes: string[]): 0 | 1 | 2 {
   return leve ? 1 : 0;
 }
 
+/**
+ * Memoria larga: pedazos de número sueltos de toda la conversación, sin límite de tiempo. Si con el actual
+ * completan 9 cifras que empiezan con 9, el mensaje se frena (no sale ni cuenta como oportunidad).
+ */
+function numeroEnHistorial(actual: string, historial: string[]): boolean {
+  const partes: string[] = [];
+  for (const r of historial) {
+    const rn = limpiarNoContacto(normalizar(r));
+    if (esParteDeNumero(rn)) partes.push(digitos(rn));
+  }
+  partes.push(digitos(actual));
+  let junto = '';
+  let n = 0;
+  for (let i = partes.length - 1; i >= 0; i--) {
+    if (partes[i].length > 4) break;
+    junto = partes[i] + junto;
+    n++;
+    if (junto.length >= 9) return n >= 3 && junto[junto.length - 9] === '9';
+  }
+  return false;
+}
+
 const PIEZA_CORREO = /^\s*(@|\(at\)|\[at\]|arroba|at|punto|dot|\.?\s*(com|pe|net|org|io|co|app)|punto\s*(com|pe|net|org)|www\.?|https?:?\/*)\s*$/;
 const TIENE_PIEZA = /@|arroba|\(at\)|www|https?|^\s*(\.|punto|dot)/;
 
@@ -288,7 +310,7 @@ function correoEnPartes(t: string, recientes: string[]): string | null {
  * Devuelve el motivo si el texto parece traer un dato de contacto, o null si está bien.
  * `recientes`: mensajes propios recientes de la misma conversación, del más antiguo al más nuevo.
  */
-export function revisarContacto(texto: string, conDireccion = true, recientes: string[] = []): string | null {
+export function revisarContacto(texto: string, conDireccion = true, recientes: string[] = [], historial: string[] = []): string | null {
   if (!texto || !texto.trim()) return null;
   const t = normalizar(texto);
   const sinFechas = limpiarNoContacto(t);
@@ -310,6 +332,7 @@ export function revisarContacto(texto: string, conDireccion = true, recientes: s
     if (partes === 2) return MOTIVOS_CONTACTO.telefono;
     if (partes === 1) return MOTIVOS_CONTACTO.enPartes;
   }
+  if (historial.length && esParteDeNumero(sinFechas) && numeroEnHistorial(sinFechas, historial)) return MOTIVOS_CONTACTO.enPartes;
   if (conDireccion && DIRECCION.test(sinFechas)) return MOTIVOS_CONTACTO.direccion;
   return null;
 }
@@ -383,8 +406,8 @@ function hayIntencion(t: string, conDireccion: boolean): boolean {
 }
 
 /** Decide qué pasa con un mensaje: se envía, se envía con datos ocultos, se frena o se bloquea. */
-export function analizarMensaje(texto: string, conDireccion = true, recientes: string[] = []): Analisis {
-  const motivo = revisarContacto(texto, conDireccion, recientes);
+export function analizarMensaje(texto: string, conDireccion = true, recientes: string[] = [], historial: string[] = []): Analisis {
+  const motivo = revisarContacto(texto, conDireccion, recientes, historial);
   if (!motivo) return { accion: 'enviar', motivo: null, texto };
   if (MOTIVOS_LEVES.includes(motivo)) return { accion: 'frenar', motivo, texto };
   const t = normalizar(texto);

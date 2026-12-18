@@ -181,6 +181,11 @@ export class TrabajosComponent implements OnInit, OnDestroy {
       .slice(-15);
   }
 
+  /** Todos mis mensajes de esta conversación, para la memoria larga del filtro. */
+  private miHistorial(): string[] {
+    return this.mensajes.filter(m => m.mio && m.texto).map(m => m.texto as string);
+  }
+
   /** Parte el texto para resaltar lo que Pacta ocultó. */
   partesTexto(t: string): { oculto: boolean; t: string }[] {
     const out: { oculto: boolean; t: string }[] = [];
@@ -192,7 +197,7 @@ export class TrabajosComponent implements OnInit, OnDestroy {
   }
 
   alEscribir(texto: string): void {
-    const a = texto.trim() ? analizarMensaje(texto, true, this.misRecientes()) : null;
+    const a = texto.trim() ? analizarMensaje(texto, true, this.misRecientes(), this.miHistorial()) : null;
     this.avisoOculta = a?.accion === 'ocultar';
     this.avisoContacto = a && a.accion !== 'enviar' ? a.motivo : null;
     if (this.idSeleccionado && texto.trim()) this.chatEnVivo.escribiendo(this.idSeleccionado);

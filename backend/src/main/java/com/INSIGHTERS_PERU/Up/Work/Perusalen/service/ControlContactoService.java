@@ -51,17 +51,22 @@ public class ControlContactoService {
      * Revisa un mensaje del chat. Si solo trae un dato suelto (teléfono, correo, enlace, usuario), lo devuelve con ese
      * dato oculto y cuenta como oportunidad; si hay intención de salir de Pacta, no se envía.
      */
-    public String filtrarChat(Usuario usuario, Long idPostulacion, String texto, List<String> recientes) {
+    public String filtrarChat(Usuario usuario, Long idPostulacion, String texto, List<String> recientes, List<String> historial) {
         verificarActivo(usuario);
-        FiltroContactoService.Analisis a = filtro.analizar(texto, recientes == null ? List.of() : recientes, true);
+        List<String> previos = recientes == null ? List.of() : recientes;
+        List<String> todo = historial == null ? List.of() : historial;
+        FiltroContactoService.Analisis a = filtro.analizar(texto, previos, true, todo);
         switch (a.accion()) {
             case "enviar":
                 return texto;
             case "ocultar":
                 contarInfraccion(usuario, idPostulacion, "chat", a.motivo(), texto);
                 return a.texto();
+            case "frenar":
+                throw new BadRequestException("No se envió: parece " + a.motivo() + ". "
+                        + "En Pacta todo se coordina dentro de la plataforma.");
             default:
-                controlar(usuario, idPostulacion, "chat", texto, recientes, true);
+                controlar(usuario, idPostulacion, "chat", texto, previos, true);
                 return texto;
         }
     }

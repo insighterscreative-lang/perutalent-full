@@ -202,7 +202,8 @@ public class TrabajoService {
                 .findTop15ByPostulacionIdAndAutorIdAndFechaAfterAndTextoIsNotNullOrderByFechaDescIdDesc(idPostulacion, idUsuario, desde)
                 .stream().map(MensajeChat::getTexto).toList());
         java.util.Collections.reverse(recientes);
-        String textoFinal = limpio.isEmpty() ? limpio : controlContacto.filtrarChat(autor, idPostulacion, limpio, recientes);
+        String textoFinal = limpio.isEmpty() ? limpio : controlContacto.filtrarChat(autor, idPostulacion, limpio, recientes,
+                limpio.length() <= 60 ? mensajeChatRepository.textosDelAutor(idPostulacion, idUsuario) : List.of());
         if (conArchivo) {
             controlContacto.controlar(autor, idPostulacion, "nombre de archivo", nombreArchivo(archivo), List.of(), false);
         }
