@@ -5,7 +5,7 @@
 
     <h1>Crea tu perfil</h1>
 
-    <div class="aviso" *ngIf="cargandoCatalogos">Cargando opciones...</div>
+    <div class="pt-carga" *ngIf="cargandoCatalogos" aria-label="Cargando"></div>
 
     <form *ngIf="!cargandoCatalogos" class="columnas" (ngSubmit)="crearPerfil()" #perfilForm="ngForm">
 

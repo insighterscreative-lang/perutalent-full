@@ -4,7 +4,7 @@
   <div class="pt-contenido">
     <div class="pt-error" *ngIf="error">{{ error }}</div>
     <div class="pt-aviso" *ngIf="aviso">{{ aviso }}</div>
-    <div class="pt-vacio" *ngIf="cargando">Cargando...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
 
     <ng-container *ngIf="panel">
       <section class="cifras">

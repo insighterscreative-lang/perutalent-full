@@ -5,7 +5,7 @@
 
     <h1>Postular</h1>
 
-    <div class="aviso" *ngIf="cargandoOferta">Cargando información de la oferta...</div>
+    <div class="pt-carga" *ngIf="cargandoOferta" aria-label="Cargando"></div>
 
     <section class="tarjeta no-disponible" *ngIf="!cargandoOferta && oferta && !ofertaDisponible">
       <span class="reloj">

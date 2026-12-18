@@ -95,7 +95,7 @@
 
       <main class="resultados">
 
-        <div class="aviso" *ngIf="cargando">Cargando ofertas laborales...</div>
+        <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
 
         <div class="aviso error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
 

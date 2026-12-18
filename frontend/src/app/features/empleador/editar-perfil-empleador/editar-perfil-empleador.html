@@ -5,7 +5,7 @@
 
     <h1>Editar perfil</h1>
 
-    <div class="aviso" *ngIf="cargando">Cargando perfil...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
 
     <form class="columnas" *ngIf="!cargando" (ngSubmit)="guardarCambios()">
 

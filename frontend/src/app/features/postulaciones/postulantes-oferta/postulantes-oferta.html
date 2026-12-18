@@ -63,7 +63,7 @@
       </section>
     </div>
 
-    <div class="aviso" *ngIf="cargando">Cargando postulantes...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
     <div class="aviso error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
     <div class="aviso exito" *ngIf="!cargando && mensajeExito">{{ mensajeExito }}</div>
     <div class="aviso vacio" *ngIf="!cargando && postulantes.length === 0">No hay postulantes con estos filtros.</div>

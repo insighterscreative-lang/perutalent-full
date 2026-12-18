@@ -2,7 +2,7 @@
 
 <main class="pt-pagina">
   <div class="pt-contenido">
-    <div class="pt-vacio" *ngIf="cargando">Cargando perfil...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
     <div class="pt-error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
 
     <ng-container *ngIf="!cargando && perfil">

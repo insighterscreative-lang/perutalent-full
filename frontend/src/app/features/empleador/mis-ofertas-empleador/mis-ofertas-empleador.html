@@ -21,7 +21,7 @@
       <button type="button" class="boton principal" (click)="irSuscripciones()">Ver planes</button>
     </div>
 
-    <div class="aviso" *ngIf="cargando || cargandoOfertas">Cargando ofertas...</div>
+    <div class="pt-carga" *ngIf="cargando || cargandoOfertas" aria-label="Cargando"></div>
     <div class="aviso error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
     <div class="aviso exito" *ngIf="!cargando && mensajeExito">{{ mensajeExito }}</div>
 

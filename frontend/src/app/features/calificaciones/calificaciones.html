@@ -20,7 +20,7 @@
 
     <div class="columnas">
       <section class="pt-tarjeta lista">
-        <div class="pt-vacio" *ngIf="cargando">Cargando...</div>
+        <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
         <div class="pt-error" *ngIf="error">{{ error }}</div>
         <div class="pt-vacio" *ngIf="!cargando && !error && !ranking.length">Todavía no hay calificaciones para mostrar.</div>
         <button type="button" class="fila" *ngFor="let item of ranking; let i = index" (click)="abrirResenas(item)">
@@ -81,7 +81,7 @@
       <button type="button" class="pt-cerrar" aria-label="Cerrar" (click)="cerrarResenas()">×</button>
     </div>
     <div class="pt-dialogo-cuerpo">
-      <div class="pt-vacio" *ngIf="cargandoResumen">Cargando reseñas...</div>
+      <div class="pt-carga chica" *ngIf="cargandoResumen" aria-label="Cargando"></div>
       <ng-container *ngIf="resumen">
         <div class="resumen">
           <div class="resumen-nota">

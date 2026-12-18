@@ -5,7 +5,7 @@
     <section class="pt-tarjeta">
       <h1 class="pt-h2 titulo">Datos de cobro</h1>
 
-      <div class="pt-vacio" *ngIf="cargando">Cargando...</div>
+      <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
 
       <form *ngIf="!cargando" (ngSubmit)="guardar()" class="form-cobro">
         <div class="metodos" role="radiogroup" aria-label="Cómo quieres cobrar">

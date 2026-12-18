@@ -6,7 +6,7 @@
     <aside class="pt-tarjeta bandeja">
       <input class="pt-campo" type="search" placeholder="Buscar" aria-label="Buscar trabajos" [(ngModel)]="busqueda">
 
-      <div class="pt-vacio" *ngIf="cargandoBandeja">Cargando...</div>
+      <div class="pt-carga chica" *ngIf="cargandoBandeja" aria-label="Cargando"></div>
       <div class="pt-error" *ngIf="errorBandeja">{{ errorBandeja }}</div>
       <div class="pt-vacio" *ngIf="!cargandoBandeja && !errorBandeja && !bandeja.length">
         Aquí aparecerán tus conversaciones cuando una postulación sea preseleccionada.
@@ -37,7 +37,7 @@
     </aside>
 
     <section class="detalle" *ngIf="idSeleccionado">
-      <div class="pt-vacio" *ngIf="cargandoDetalle">Cargando trabajo...</div>
+      <div class="pt-carga" *ngIf="cargandoDetalle" aria-label="Cargando"></div>
       <div class="pt-error" *ngIf="errorDetalle && !detalle">{{ errorDetalle }}</div>
 
       <ng-container *ngIf="detalle && !cargandoDetalle">

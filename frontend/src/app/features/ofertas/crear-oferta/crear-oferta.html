@@ -8,7 +8,7 @@
       <span class="estado" [class.ok]="estadoOferta === 'ABIERTA'" *ngIf="modoEdicion && estadoOferta">{{ estadoOferta }}</span>
     </div>
 
-    <div class="aviso" *ngIf="!catalogosCargados || cargandoOferta">Cargando...</div>
+    <div class="pt-carga" *ngIf="!catalogosCargados || cargandoOferta" aria-label="Cargando"></div>
 
     <div class="limite" *ngIf="mostrarUpgradeOfertas">
       <span>{{ detalleUsoOfertas }}</span>

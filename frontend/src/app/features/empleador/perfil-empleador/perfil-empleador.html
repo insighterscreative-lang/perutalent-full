@@ -7,7 +7,7 @@
       <button type="button" class="pt-btn pt-btn-p pt-btn-sm" (click)="irSuscripciones()">Ver planes</button>
     </div>
 
-    <div class="pt-vacio" *ngIf="cargando">Cargando perfil...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
     <div class="pt-error" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
 
     <ng-container *ngIf="!cargando && perfil">

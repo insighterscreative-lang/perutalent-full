@@ -5,7 +5,7 @@
 
     <h1>Cuenta</h1>
 
-    <div class="aviso" *ngIf="cargando">Cargando información de la cuenta...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
     <p class="mensaje error" *ngIf="mensajeError">{{ mensajeError }}</p>
     <p class="mensaje exito" *ngIf="mensajeExito">{{ mensajeExito }}</p>
 

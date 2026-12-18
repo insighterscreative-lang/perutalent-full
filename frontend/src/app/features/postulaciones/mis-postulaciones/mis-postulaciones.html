@@ -19,7 +19,7 @@
       </div>
     </header>
 
-    <div class="aviso" *ngIf="cargando">Cargando tus postulaciones...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
 
     <div class="aviso error" *ngIf="!cargando && mensajeError">
       <span>{{ mensajeError }}</span>

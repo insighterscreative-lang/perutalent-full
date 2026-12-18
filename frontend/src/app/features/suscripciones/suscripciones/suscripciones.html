@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <div class="loading" *ngIf="cargando">Cargando suscripciones...</div>
+    <div class="pt-carga" *ngIf="cargando" aria-label="Cargando"></div>
 
     <div class="error-box" *ngIf="!cargando && mensajeError">{{ mensajeError }}</div>
 

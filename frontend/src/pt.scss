@@ -606,3 +606,25 @@ textarea.pt-campo {
     color: #0f172a;
   }
 }
+
+/* ===== Carga con el logo de Pacta (gris) ===== */
+.pt-carga {
+  min-height: 55vh;
+  background: url('/cargando.svg') center / 64px no-repeat;
+}
+
+.pt-carga.chica {
+  min-height: 180px;
+  background-size: 48px;
+}
+
+/* Al navegar entre pestañas: la barra se queda y el logo aparece en el espacio de contenido. */
+.pt-navegando {
+  position: fixed;
+  inset: 64px 0 0;
+  z-index: 40;
+  background: var(--pt-bg, #eef3f8) url('/cargando.svg') center / 64px no-repeat;
+  animation: pt-aparece .2s ease both;
+}
+
+@keyframes pt-aparece { from { opacity: 0; } to { opacity: 1; } }

@@ -28,6 +28,21 @@
   <meta name="description" content="Pacta: trabajos por proyecto entre empresas y freelancers del Perú.">
 </head>
 <body>
+  <div id="pt-splash" aria-label="Cargando">
+    <style>
+      #pt-splash { position: fixed; inset: 0; z-index: 1000; background: #05264B; display: flex; align-items: center; justify-content: center; transition: opacity .45s ease, visibility .45s; }
+      #pt-splash.listo { opacity: 0; visibility: hidden; }
+      #pt-splash svg { width: 96px; height: 96px; overflow: visible; }
+      #pt-splash .t { fill: none; stroke: #3BE08A; stroke-width: 60; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+      #pt-splash .c { animation: pt-c 2.6s infinite; }
+      #pt-splash .p { animation: pt-p 2.6s infinite; }
+      #pt-splash .g { transform-box: fill-box; transform-origin: 40% 80%; animation: pt-g 2.6s infinite; }
+      @keyframes pt-c { 0% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.65,0,.35,1); } 20% { stroke-dashoffset: 0; } 72% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); } 84%, 100% { stroke-dashoffset: -1; } }
+      @keyframes pt-p { 0%, 26% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.45,0,.2,1); } 58% { stroke-dashoffset: 0; } 80% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.65,0,.35,1); } 97%, 100% { stroke-dashoffset: -1; } }
+      @keyframes pt-g { 0%, 18% { transform: scale(1); } 23% { transform: scale(1.08); } 29%, 100% { transform: scale(1); } }
+    </style>
+    <svg viewBox="0 0 512 512"><g transform="translate(-33.5 -11)"><g class="g"><path class="t c" pathLength="1" d="M96 366 L168 435 L294 303"/></g><path class="t p" pathLength="1" d="M294 303 H379 A104 104 0 0 0 379 95 H180"/></g></svg>
+  </div>
   <app-root></app-root>
 </body>
 </html>
