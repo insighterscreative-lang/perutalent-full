@@ -1,3 +1,4 @@
+import { coincide } from 'src/app/core/utils/texto';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -299,7 +300,7 @@ export class EditarPerfilEmpleadoComponent implements OnInit {
     }
 
     return lista.filter(item =>
-      item.nombre.toLowerCase().includes(termino)
+      coincide(item.nombre, termino)
     );
   }
 

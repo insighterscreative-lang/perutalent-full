@@ -1,3 +1,4 @@
+import { coincide } from 'src/app/core/utils/texto';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -356,7 +357,7 @@ export class CrearOferta implements OnInit {
     }
 
     return this.habilidades.filter(habilidad =>
-      habilidad.nombre.toLowerCase().includes(busqueda)
+      coincide(habilidad.nombre, busqueda)
     );
   }
 

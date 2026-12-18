@@ -1,3 +1,4 @@
+import { coincide } from 'src/app/core/utils/texto';
 import { AuthService } from 'src/app/core/services/auth';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
@@ -226,7 +227,7 @@ export class CrearPerfilEmpleadoComponent implements OnInit {
     }
 
     return lista.filter(item =>
-      item.nombre.toLowerCase().includes(termino)
+      coincide(item.nombre, termino)
     );
   }
 

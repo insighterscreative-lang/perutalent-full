@@ -27,6 +27,14 @@ public class CatalogoService {
     private final DistritoRepository distritoRepository;
 
     private final CategoriasTrabajosRepository categoriasTrabajosRepository;
+    /** Orden alfabético en español (Á junto a A, Ñ después de N). */
+    private static final java.util.Comparator<CatalogoDTO> ALFABETICO;
+    static {
+        java.text.Collator c = java.text.Collator.getInstance(java.util.Locale.forLanguageTag("es-PE"));
+        c.setStrength(java.text.Collator.SECONDARY);
+        ALFABETICO = java.util.Comparator.comparing(CatalogoDTO::getNombre, c);
+    }
+
     private final HabilidadesRepository habilidadesRepository;
     private final HerramientasRepository herramientasRepository;
     private final ModalidadRepository modalidadRepository;
@@ -41,6 +49,7 @@ public class CatalogoService {
                         departamento.getId(),
                         departamento.getNombreDepartamento()
                 ))
+                .sorted(ALFABETICO)
                 .toList();
     }
 
@@ -52,6 +61,7 @@ public class CatalogoService {
                         provincia.getId(),
                         provincia.getNombreProvincia()
                 ))
+                .sorted(ALFABETICO)
                 .toList();
     }
 
@@ -63,6 +73,7 @@ public class CatalogoService {
                         distrito.getId(),
                         distrito.getNombreDistrito()
                 ))
+                .sorted(ALFABETICO)
                 .toList();
     }
 
@@ -74,6 +85,7 @@ public class CatalogoService {
                         categoria.getId(),
                         categoria.getNombreCategoria()
                 ))
+                .sorted(ALFABETICO)
                 .toList();
     }
 
@@ -85,6 +97,7 @@ public class CatalogoService {
                         habilidad.getId(),
                         habilidad.getNombreHabilidad()
                 ))
+                .sorted(ALFABETICO)
                 .toList();
     }
 
@@ -96,6 +109,7 @@ public class CatalogoService {
                         herramienta.getId(),
                         herramienta.getNombreHerramienta()
                 ))
+                .sorted(ALFABETICO)
                 .toList();
     }
 
